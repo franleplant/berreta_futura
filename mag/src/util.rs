@@ -97,6 +97,44 @@ pub(crate) fn sha256_hex(bytes: impl AsRef<[u8]>) -> String {
     hex::encode(Sha256::digest(bytes))
 }
 
+pub(crate) fn safe_slug(slug: &str, label: &str) -> Result<()> {
+    let clean = !slug.is_empty()
+        && slug != "."
+        && slug != ".."
+        && !slug.contains(['/', '\\', '\0'])
+        && crate::typeset::contained(Path::new(slug));
+    if !clean {
+        bail!("invalid {label} {slug:?}: must be a single path segment without '/' or '..'");
+    }
+    Ok(())
+}
+
+pub(crate) fn contains_word_phrase(haystack: &str, needle: &str) -> bool {
+    let needle = needle.trim().to_lowercase();
+    if needle.is_empty() {
+        return false;
+    }
+    let hay = haystack.to_lowercase();
+    let mut from = 0;
+    while let Some(rel) = hay[from..].find(&needle) {
+        let start = from + rel;
+        let end = start + needle.len();
+        let left_ok = hay[..start]
+            .chars()
+            .next_back()
+            .is_none_or(|c| !c.is_alphanumeric());
+        let right_ok = hay[end..]
+            .chars()
+            .next()
+            .is_none_or(|c| !c.is_alphanumeric());
+        if left_ok && right_ok {
+            return true;
+        }
+        from = start + hay[start..].chars().next().map_or(1, char::len_utf8);
+    }
+    false
+}
+
 pub(crate) fn parallel<T: Sync, R: Send>(
     items: &[T],
     job: impl Fn(&T) -> Result<R> + Sync,

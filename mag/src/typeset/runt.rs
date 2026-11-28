@@ -294,7 +294,9 @@ fn word(
     while !text.is_char_boundary(at) {
         at -= 1;
     }
-    let from = text[..at].rfind(&bound).map_or(0, |i| i + 1);
+    let from = text[..at].rfind(&bound).map_or(0, |i| {
+        i + text[i..at].chars().next().map_or(1, char::len_utf8)
+    });
     let to = text[at..].find(&bound).map_or(text.len(), |i| at + i);
     Some((file, from, text[from..to].to_string()))
 }

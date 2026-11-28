@@ -133,13 +133,16 @@ pub fn parse_launch(reply: &str, article: &str) -> Result<Vec<String>> {
         bail!("a launch needs both models and evidence");
     };
     ensure!(!models.is_empty(), "a launch names at least one model");
+    if evidence.split_whitespace().count() < 3 {
+        bail!("the evidence {evidence:?} is too short; copy a full sentence from the page");
+    }
     let page = squash(article);
     for (what, text) in models
         .iter()
         .map(|m| ("model", m))
         .chain([("evidence", &evidence)])
     {
-        if !page.contains(&squash(text)) {
+        if squash(text).is_empty() || !page.contains(&squash(text)) {
             bail!("the {what} {text:?} is not on the page; copy it character for character");
         }
     }
@@ -448,21 +451,24 @@ fn brief_errors(card: &Card, briefs: &[String]) -> Vec<String> {
     if briefs.len() != SEED_PROMPTS {
         errs.push(format!("write exactly {SEED_PROMPTS} prompts"));
     }
-    let first_name = card
-        .name
-        .split_whitespace()
-        .next()
-        .unwrap_or_default()
-        .to_lowercase();
+    let forbidden: Vec<String> = std::iter::once(card.lab.trim().to_string())
+        .chain(std::iter::once(card.name.trim().to_string()))
+        .chain(
+            card.name
+                .split_whitespace()
+                .filter(|w| w.chars().any(char::is_alphabetic) && w.chars().count() >= 3)
+                .map(str::to_string),
+        )
+        .filter(|w| !w.is_empty())
+        .collect();
     for (i, brief) in briefs.iter().enumerate() {
         let n = i + 1;
         if brief.split_whitespace().count() > 120 {
             errs.push(format!("prompt {n} over 120 words"));
         }
-        let lower = brief.to_lowercase();
-        if [card.lab.to_lowercase(), first_name.clone()]
+        if forbidden
             .iter()
-            .any(|w| !w.is_empty() && lower.contains(w.as_str()))
+            .any(|w| crate::util::contains_word_phrase(brief, w))
         {
             errs.push(format!("prompt {n} names the lab or the model"));
         }
@@ -594,6 +600,43 @@ fn host(url: &str) -> Option<&str> {
     Some(host.strip_prefix("www.").unwrap_or(host))
 }
 
+const SHARED_PLATFORMS: [&str; 12] = [
+    "arxiv.org",
+    "github.com",
+    "github.io",
+    "huggingface.co",
+    "linkedin.com",
+    "medium.com",
+    "reddit.com",
+    "substack.com",
+    "twitter.com",
+    "x.com",
+    "youtu.be",
+    "youtube.com",
+];
+
+const TWO_PART_TLDS: [&str; 8] = [
+    "ac.uk", "co.jp", "co.kr", "co.uk", "com.au", "com.br", "gov.uk", "org.uk",
+];
+
+fn registrable_domain(host: &str) -> Option<String> {
+    let labels: Vec<&str> = host.split('.').filter(|s| !s.is_empty()).collect();
+    if labels.len() < 2 {
+        return None;
+    }
+    let tail2 = labels[labels.len() - 2..].join(".").to_lowercase();
+    let keep = if TWO_PART_TLDS.contains(&tail2.as_str()) {
+        3
+    } else {
+        2
+    };
+    if labels.len() < keep {
+        return None;
+    }
+    let domain = labels[labels.len() - keep..].join(".").to_lowercase();
+    (!SHARED_PLATFORMS.contains(&domain.as_str())).then_some(domain)
+}
+
 pub fn lab_domains(lab: &str, source_url: &str) -> Vec<String> {
     let squashed = lab.to_lowercase().replace(' ', "");
     let mut domains: Vec<String> = LAB_SITES
@@ -601,9 +644,8 @@ pub fn lab_domains(lab: &str, source_url: &str) -> Vec<String> {
         .filter(|(key, _)| squashed.contains(key))
         .flat_map(|(_, sites)| sites.iter().map(|s| (*s).to_string()))
         .collect();
-    if let Some(h) = host(source_url) {
-        let labels: Vec<&str> = h.split('.').collect();
-        domains.push(labels[labels.len().saturating_sub(2)..].join("."));
+    if let Some(domain) = host(source_url).and_then(registrable_domain) {
+        domains.push(domain);
     }
     domains.sort();
     domains.dedup();

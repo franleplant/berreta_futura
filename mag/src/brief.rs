@@ -44,6 +44,12 @@ pub fn parse_subject(reply: &str, article: &str) -> Result<String> {
             FEATURE_SUBJECTS.join(", ")
         );
     }
+    if verdict.evidence.split_whitespace().count() < 3 {
+        bail!(
+            "the evidence {:?} is too short; copy a full sentence from the page",
+            verdict.evidence
+        );
+    }
     if !squash(article).contains(&squash(&verdict.evidence)) {
         bail!(
             "the evidence {:?} is not on the page; copy it character for character",

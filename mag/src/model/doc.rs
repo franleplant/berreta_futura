@@ -77,7 +77,6 @@ pub fn inline_text(inlines: &[Inline]) -> String {
 
 pub fn parse_publication_document(markdown: &str) -> Result<Document> {
     let (metadata, body) = split_frontmatter(markdown)?;
-    let body = fallback_glyphs(&body);
     let events: Vec<Event> = Parser::new_ext(&body, Options::ENABLE_TABLES).collect();
     let mut index = 0;
     let blocks = parse_blocks(&events, &mut index, None)?;
@@ -343,7 +342,7 @@ fn parse_inline(events: &[Event], index: &mut usize) -> Result<Inline> {
     let event = &events[*index];
     *index += 1;
     match event {
-        Event::Text(text) | Event::InlineHtml(text) => Ok(Inline::Text(text.to_string())),
+        Event::Text(text) | Event::InlineHtml(text) => Ok(Inline::Text(fallback_glyphs(text))),
         Event::Code(text) => Ok(Inline::Code(text.to_string())),
         Event::SoftBreak => Ok(Inline::LineBreak { hard: false }),
         Event::HardBreak => Ok(Inline::LineBreak { hard: true }),
@@ -513,6 +512,18 @@ pub fn is_settable(character: char, settable: &BTreeSet<u32>) -> bool {
 }
 
 pub fn settable_codepoints(fonts: &Path) -> Result<BTreeSet<u32>> {
+    static BUNDLED: std::sync::OnceLock<BTreeSet<u32>> = std::sync::OnceLock::new();
+    if fonts == crate::typeset::world::font_dir() {
+        if let Some(cached) = BUNDLED.get() {
+            return Ok(cached.clone());
+        }
+        let loaded = load_settable_codepoints(fonts)?;
+        return Ok(BUNDLED.get_or_init(|| loaded).clone());
+    }
+    load_settable_codepoints(fonts)
+}
+
+fn load_settable_codepoints(fonts: &Path) -> Result<BTreeSet<u32>> {
     let mut faces = Vec::new();
     collect_faces(fonts, &mut faces)?;
     if faces.is_empty() {
@@ -533,7 +544,10 @@ fn collect_faces(directory: &Path, into: &mut Vec<PathBuf>) -> Result<()> {
         let path = entry?.path();
         if path.is_dir() {
             collect_faces(&path, into)?;
-        } else if path.extension().is_some_and(|extension| extension == "ttf") {
+        } else if path
+            .extension()
+            .is_some_and(|extension| extension == "ttf" || extension == "otf")
+        {
             into.push(path);
         }
     }

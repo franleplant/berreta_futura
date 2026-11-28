@@ -271,8 +271,9 @@ fn standalone_card(dir: &Path) -> Result<Option<Found>> {
     }))
 }
 
-fn card_dir(slug: &str) -> PathBuf {
-    Path::new(CARDS_DIR).join(slug)
+fn card_dir(slug: &str) -> Result<PathBuf> {
+    crate::util::safe_slug(slug, "card slug")?;
+    Ok(Path::new(CARDS_DIR).join(slug))
 }
 
 fn load(path: &Path) -> Result<Card> {
@@ -280,7 +281,7 @@ fn load(path: &Path) -> Result<Card> {
 }
 
 fn write(slug: &str, sources: &[String], model: &str, name: Option<&str>) -> Result<i32> {
-    let dir = card_dir(slug);
+    let dir = card_dir(slug)?;
     std::fs::create_dir_all(&dir)?;
     write_atomic(dir.join("sources.txt"), sources.join("\n") + "\n")?;
     let text = source_text(sources)?;
@@ -315,7 +316,7 @@ fn source_text(ids: &[String]) -> Result<String> {
 }
 
 fn rewrite_briefs(slug: &str, model: &str) -> Result<()> {
-    let dir = card_dir(slug);
+    let dir = card_dir(slug)?;
     let path = dir.join("card.json");
     let mut card = load(&path)?;
     let ids: Vec<String> = read(&dir.join("sources.txt"))?
@@ -364,7 +365,7 @@ fn shelve(candidates: &Path) -> Result<()> {
 }
 
 fn art(slug: &str, gen_cmd: &str, variants: u32) -> Result<i32> {
-    let dir = card_dir(slug);
+    let dir = card_dir(slug)?;
     let card = load(&dir.join("card.json"))?;
     let candidates = dir.join("candidates");
     std::fs::create_dir_all(&candidates)?;
@@ -435,17 +436,22 @@ fn art(slug: &str, gen_cmd: &str, variants: u32) -> Result<i32> {
 }
 
 fn art_page(slug: &str, names: &[&str]) -> String {
+    let safe = crate::util::escape_html(slug);
     let figures: String = names
         .iter()
-        .map(|n| format!("<figure><img src=\"{n}.png\"><figcaption>{n}</figcaption></figure>"))
+        .map(|n| {
+            let esc = crate::util::escape_html(n);
+            format!("<figure><img src=\"{esc}.png\"><figcaption>{esc}</figcaption></figure>")
+        })
         .collect();
     format!(
-        "<!doctype html><meta charset=\"utf-8\"><title>{slug} art</title><style>body{{margin:24px;background:#1b1b1b;color:#eee;font:600 20px system-ui}}main{{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:24px}}figure{{margin:0}}img{{width:100%;display:block;border-radius:6px}}figcaption{{padding:8px 0}}</style><h1>{slug}</h1><main>{figures}</main>"
+        "<!doctype html><meta charset=\"utf-8\"><title>{safe} art</title><style>body{{margin:24px;background:#1b1b1b;color:#eee;font:600 20px system-ui}}main{{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:24px}}figure{{margin:0}}img{{width:100%;display:block;border-radius:6px}}figcaption{{padding:8px 0}}</style><h1>{safe}</h1><main>{figures}</main>"
     )
 }
 
 fn promote(slug: &str, name: &str) -> Result<i32> {
-    let dir = card_dir(slug);
+    crate::util::safe_slug(name, "candidate")?;
+    let dir = card_dir(slug)?;
     let candidate = dir.join("candidates").join(format!("{name}.png"));
     ensure!(candidate.exists(), "no candidate {}", candidate.display());
     let art = dir.join("art.jpg");
@@ -469,7 +475,7 @@ fn entry(spec: &str) -> Result<Entry> {
     let (json, default_art) = if card_part.ends_with(".json") {
         (PathBuf::from(card_part), None)
     } else {
-        let dir = card_dir(card_part);
+        let dir = card_dir(card_part)?;
         (dir.join("card.json"), Some(dir.join("art.jpg")))
     };
     let art = art

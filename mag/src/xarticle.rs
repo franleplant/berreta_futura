@@ -113,6 +113,7 @@ fn atomic(block: &Value, entities: &Value, media: &Value) -> String {
                 .find(|m| m["media_id"] == item["mediaId"])
                 .and_then(|m| m["media_info"]["original_img_url"].as_str());
             if let Some(src) = src {
+                let src = escape(src);
                 let _ = write!(
                     out,
                     "<figure><img src=\"{src}\" alt=\"{caption}\"><figcaption>{caption}</figcaption></figure>"

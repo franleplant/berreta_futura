@@ -76,6 +76,29 @@ pub fn run(args: &PublishArgs) -> Result<i32> {
     let pdf = upload(&args.pdf, "pdf", b"%PDF-", format!("{stem}.pdf"), &url)?;
     let zip = booklet_zip(&args.pdf, &staging.join("booklet"), &stem)?;
     let booklet = upload(&zip, "zip", b"PK", format!("{stem}-a4-booklet.zip"), &url)?;
+    let path = dir.join("publish.yaml");
+    if args.dry_run {
+        let epub_source = args
+            .epub
+            .clone()
+            .unwrap_or_else(|| dir.join("epub").join(format!("{stem}.epub")));
+        let mobi_source = staging.join("kindle").join(format!("{stem}.mobi"));
+        for (source, name) in [
+            (&pdf.source, &pdf.name),
+            (&epub_source, &format!("{stem}.epub")),
+            (&mobi_source, &format!("{stem}.mobi")),
+            (&booklet.source, &booklet.name),
+        ] {
+            println!(
+                "dry run, not uploading: gh release upload {tag} {} as {} to {}",
+                source.display(),
+                name,
+                site.repo
+            );
+        }
+        println!("would write {}", path.display());
+        return Ok(0);
+    }
     let epub = match &args.epub {
         Some(epub) => epub.clone(),
         None => {
@@ -94,19 +117,6 @@ pub fn run(args: &PublishArgs) -> Result<i32> {
         upload(&mobi, "mobi", b"", format!("{stem}.mobi"), &url)?,
         booklet,
     ];
-    let path = dir.join("publish.yaml");
-    if args.dry_run {
-        for one in &uploads {
-            println!(
-                "dry run, not uploading: gh release upload {tag} {} as {} to {}",
-                one.source.display(),
-                one.name,
-                site.repo
-            );
-        }
-        println!("would write {}", path.display());
-        return Ok(0);
-    }
     let spec: serde_norway::Value =
         serde_norway::from_str(&fs::read_to_string(dir.join("edition.yaml"))?)?;
     let title = spec["title"]

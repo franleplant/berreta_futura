@@ -14,8 +14,8 @@ static CHARSET_DECL: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)charset\s*=\s*[\x22']?([\w.:-]+)").unwrap());
 static META_CHARSET: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)<meta[^>]+charset\s*=\s*[\x22']?\s*([\w.:-]+)").unwrap());
-static NUMERIC_ENTITY: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"&#(x?)([0-9a-fA-F]+);").unwrap());
+static HTML_ENTITY: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"&(?:#(x?)([0-9a-fA-F]+)|([a-zA-Z0-9]+));").unwrap());
 static SR_ONLY_SPAN: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r#"(?is)<span\b[^>]*class="[^"]*\bsr-only\b[^"]*"[^>]*>.*?</span>"#).unwrap()
 });
@@ -193,6 +193,12 @@ pub(crate) fn curl_image(url: &str, dest_stem: &Path) -> Result<PathBuf> {
             bail!("image {url} came back as '{other}', not an image");
         }
     };
+    if ext == "avif" {
+        let dest = dest_stem.with_extension("png");
+        transcode_avif(&tmp, &dest, url)?;
+        let _ = fs::remove_file(&tmp);
+        return Ok(dest);
+    }
     if ext == "webp" || ext == "gif" || ext == "svg" {
         let dest = dest_stem.with_extension("png");
         let bytes = fs::read(&tmp)?;
@@ -209,6 +215,30 @@ pub(crate) fn curl_image(url: &str, dest_stem: &Path) -> Result<PathBuf> {
     let dest = dest_stem.with_extension(ext);
     fs::rename(&tmp, &dest).with_context(|| format!("writing {}", dest.display()))?;
     Ok(dest)
+}
+
+fn transcode_avif(src: &Path, dest: &Path, url: &str) -> Result<()> {
+    let sips = Command::new("sips")
+        .args(["-s", "format", "png"])
+        .arg(src)
+        .arg("--out")
+        .arg(dest)
+        .output();
+    if sips.is_ok_and(|o| o.status.success()) && dest.is_file() {
+        return Ok(());
+    }
+    let ffmpeg = Command::new("ffmpeg")
+        .args(["-y", "-loglevel", "error", "-i"])
+        .arg(src)
+        .arg(dest)
+        .output();
+    if ffmpeg.is_ok_and(|o| o.status.success()) && dest.is_file() {
+        return Ok(());
+    }
+    let _ = fs::remove_file(src);
+    bail!(
+        "image {url} is AVIF and could not be converted to PNG (neither sips nor ffmpeg succeeded)"
+    )
 }
 
 fn sniff_image(bytes: &[u8]) -> Option<&'static str> {
@@ -230,17 +260,32 @@ fn to_png(bytes: &[u8]) -> Result<Vec<u8>> {
     Ok(out)
 }
 
+static SVG_FONTS: LazyLock<std::sync::Arc<usvg::fontdb::Database>> = LazyLock::new(|| {
+    let mut db = usvg::fontdb::Database::new();
+    db.load_fonts_dir(crate::util::assets_dir().join("fonts"));
+    db.load_system_fonts();
+    std::sync::Arc::new(db)
+});
+
+const MAX_SVG_SIDE: f32 = 4096.0;
+
 pub(crate) fn svg_to_png(bytes: &[u8]) -> Result<Vec<u8>> {
-    let mut options = usvg::Options::default();
-    options.fontdb_mut().load_system_fonts();
+    let options = usvg::Options {
+        fontdb: std::sync::Arc::clone(&SVG_FONTS),
+        ..usvg::Options::default()
+    };
     let tree = usvg::Tree::from_data(bytes, &options)?;
     let size = tree.size();
-    let scale = (2400.0 / size.width()).max(1.0);
-    let mut pixmap = tiny_skia::Pixmap::new(
-        (size.width() * scale).ceil() as u32,
-        (size.height() * scale).ceil() as u32,
-    )
-    .ok_or_else(|| anyhow!("the SVG has no drawable size"))?;
+    if size.width() <= 0.0 || size.height() <= 0.0 {
+        bail!("the SVG has no drawable size");
+    }
+    let wanted = (2400.0 / size.width()).max(1.0);
+    let max_scale = (MAX_SVG_SIDE / size.width()).min(MAX_SVG_SIDE / size.height());
+    let scale = wanted.min(max_scale);
+    let width = (size.width() * scale).ceil().max(1.0) as u32;
+    let height = (size.height() * scale).ceil().max(1.0) as u32;
+    let mut pixmap = tiny_skia::Pixmap::new(width, height)
+        .ok_or_else(|| anyhow!("the SVG has no drawable size"))?;
     pixmap.fill(tiny_skia::Color::WHITE);
     resvg::render(
         &tree,
@@ -250,35 +295,42 @@ pub(crate) fn svg_to_png(bytes: &[u8]) -> Result<Vec<u8>> {
     Ok(pixmap.encode_png()?)
 }
 
-fn decode_entities(s: &str) -> String {
-    let named = [
-        ("&amp;", "&"),
-        ("&lt;", "<"),
-        ("&gt;", ">"),
-        ("&quot;", "\""),
-        ("&#39;", "'"),
-        ("&apos;", "'"),
-        ("&nbsp;", " "),
-        ("&rsquo;", "\u{2019}"),
-        ("&lsquo;", "\u{2018}"),
-        ("&rdquo;", "\u{201d}"),
-        ("&ldquo;", "\u{201c}"),
-        ("&hellip;", "\u{2026}"),
-        ("&mdash;", "\u{2014}"),
-        ("&ndash;", "\u{2013}"),
-    ];
-    let mut out = s.to_string();
-    for (from, to) in named {
-        out = out.replace(from, to);
+fn named_entity(name: &str) -> Option<&'static str> {
+    match name {
+        "amp" => Some("&"),
+        "lt" => Some("<"),
+        "gt" => Some(">"),
+        "quot" => Some("\""),
+        "apos" => Some("'"),
+        "nbsp" => Some(" "),
+        "rsquo" => Some("\u{2019}"),
+        "lsquo" => Some("\u{2018}"),
+        "rdquo" => Some("\u{201d}"),
+        "ldquo" => Some("\u{201c}"),
+        "hellip" => Some("\u{2026}"),
+        "mdash" => Some("\u{2014}"),
+        "ndash" => Some("\u{2013}"),
+        _ => None,
     }
-    NUMERIC_ENTITY
-        .replace_all(&out, |c: &regex::Captures| {
-            let radix = if c[1].is_empty() { 10 } else { 16 };
-            u32::from_str_radix(&c[2], radix)
-                .ok()
-                .and_then(char::from_u32)
-                .map(String::from)
-                .unwrap_or_default()
+}
+
+pub fn decode_entities(s: &str) -> String {
+    HTML_ENTITY
+        .replace_all(s, |c: &regex::Captures| {
+            if let Some(digits) = c.get(2) {
+                let radix = if c.get(1).is_some_and(|m| !m.is_empty()) {
+                    16
+                } else {
+                    10
+                };
+                return u32::from_str_radix(digits.as_str(), radix)
+                    .ok()
+                    .and_then(char::from_u32)
+                    .map_or_else(|| c[0].to_string(), String::from);
+            }
+            c.get(3)
+                .and_then(|m| named_entity(m.as_str()))
+                .map_or_else(|| c[0].to_string(), str::to_string)
         })
         .into_owned()
 }
@@ -1255,13 +1307,33 @@ fn localize_images(article: &str, media_dir: &Path) -> Result<(String, usize)> {
         .zip(downloads)
         .map(|(url, local)| local.map(|local| (url, local)))
         .collect::<Result<_>>()?;
-    let mut out = article.to_string();
-    for (url, local) in &mapping {
-        out = out.replace(&format!("({url})"), &format!("({local})"));
-    }
+    let lookup: std::collections::HashMap<&str, &str> = mapping
+        .iter()
+        .map(|(url, local)| (url.as_str(), local.as_str()))
+        .collect();
+    let out = MD_IMAGE
+        .replace_all(article, |c: &regex::Captures| {
+            let whole = &c[0];
+            let Some(open) = whole.rfind("](") else {
+                return whole.to_string();
+            };
+            let target = whole[open + 2..whole.len() - 1].trim();
+            let url = target.split_whitespace().next().unwrap_or(target);
+            match lookup.get(url) {
+                Some(local) => format!("![{}]({local})", &c[1]),
+                None => whole.to_string(),
+            }
+        })
+        .into_owned();
     for c in MD_IMAGE_TARGET.captures_iter(&out) {
-        if !c[1].starts_with("media/") {
-            bail!("article still references a non-local image: {}", &c[1]);
+        let valid = c[1]
+            .strip_prefix("media/")
+            .is_some_and(crate::curate::safe_media_file);
+        if !valid {
+            bail!(
+                "article still references a non-local or unsafe image: {}",
+                &c[1]
+            );
         }
     }
     Ok((out, mapping.len()))

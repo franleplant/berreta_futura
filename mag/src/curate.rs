@@ -69,6 +69,14 @@ fn parse(reply: &str, files: &[String]) -> Result<Vec<Verdict>> {
     Ok(doc.images)
 }
 
+pub fn safe_media_file(name: &str) -> bool {
+    !name.is_empty()
+        && name != "."
+        && name != ".."
+        && !name.contains(['/', '\\', '\0'])
+        && crate::typeset::contained(Path::new(name))
+}
+
 pub fn curate(article: &str, title: &str, media_dir: &Path, spec: &ModelSpec) -> Result<String> {
     let found: Vec<(String, String)> = MEDIA_LINE
         .captures_iter(article)
@@ -83,6 +91,14 @@ pub fn curate(article: &str, title: &str, media_dir: &Path, spec: &ModelSpec) ->
     if found.is_empty() {
         return Ok(article.to_string());
     }
+    for (file, _) in &found {
+        if !safe_media_file(file) {
+            bail!("unsafe media path in article: media/{file}");
+        }
+    }
+    let media_root = media_dir
+        .canonicalize()
+        .with_context(|| format!("resolving {}", media_dir.display()))?;
     let doc = fs::read_to_string(crate::util::prompts_path("figure-curation.md"))?;
     let caller = Caller::new(Path::new(".magazine/capture"));
     let mut dropped = Vec::new();
@@ -90,7 +106,16 @@ pub fn curate(article: &str, title: &str, media_dir: &Path, spec: &ModelSpec) ->
         let files: Vec<String> = chunk.iter().map(|(f, _)| f.clone()).collect();
         let images: Vec<PathBuf> = files
             .iter()
-            .map(|f| media_dir.join(f).canonicalize())
+            .map(|f| {
+                let real = media_root.join(f).canonicalize()?;
+                if !real.starts_with(&media_root) {
+                    return Err(std::io::Error::new(
+                        std::io::ErrorKind::PermissionDenied,
+                        format!("media/{f} escapes media directory"),
+                    ));
+                }
+                Ok(real)
+            })
             .collect::<std::io::Result<_>>()?;
         let mut prompt = format!("{doc}\n\nArticle: {title}\n");
         for ((file, context), path) in chunk.iter().zip(&images) {
@@ -107,7 +132,11 @@ pub fn curate(article: &str, title: &str, media_dir: &Path, spec: &ModelSpec) ->
         dropped.extend(verdicts.into_iter().filter(|v| v.verdict == "drop"));
     }
     let mut out = article.to_string();
+    let mut removed = std::collections::HashSet::new();
     for v in &dropped {
+        if !safe_media_file(&v.file) {
+            bail!("figure curation returned unsafe file {:?}", v.file);
+        }
         println!("  dropped figure media/{}: {}", v.file, v.reason);
         out = MEDIA_LINE
             .replace_all(&out, |c: &regex::Captures| {
@@ -118,7 +147,13 @@ pub fn curate(article: &str, title: &str, media_dir: &Path, spec: &ModelSpec) ->
                 }
             })
             .into_owned();
-        fs::remove_file(media_dir.join(&v.file))?;
+        if removed.insert(v.file.clone()) {
+            match fs::remove_file(media_root.join(&v.file)) {
+                Ok(()) => {}
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+                Err(e) => return Err(e.into()),
+            }
+        }
     }
     Ok(out)
 }

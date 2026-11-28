@@ -21,6 +21,7 @@ static UNSAFE_FILENAME_CHAR: LazyLock<regex::Regex> =
     LazyLock::new(|| regex::Regex::new(r"[^A-Za-z0-9._-]").unwrap());
 
 const ILLUSTRATED_ROOM: f64 = 41.0;
+const BRIEF_ROOM: f64 = 44.0;
 const PLAIN_ROOM: f64 = 55.5;
 const QUIET: usize = 4;
 const EPSILON: f64 = 1e-9;
@@ -269,9 +270,10 @@ fn sources(root: &Path, edition: &str) -> Result<Vec<(String, String, f64)>> {
     );
     let mut rows: Vec<(String, String, f64)> = Vec::new();
     for article in &manifest.articles {
-        let room = match article.opener_art {
-            None => PLAIN_ROOM,
-            Some(_) => ILLUSTRATED_ROOM,
+        let room = match (article.content_mode, &article.opener_art) {
+            (Some(crate::model::kinds::ContentMode::Brief), _) => BRIEF_ROOM,
+            (_, None) => PLAIN_ROOM,
+            (_, Some(_)) => ILLUSTRATED_ROOM,
         };
         let source_id = article.source_ids.first().unwrap_or(&article.id);
         ensure!(!source_id.is_empty(), "article without an id");
@@ -360,8 +362,18 @@ pub fn run(args: &SourceCodesArgs) -> Result<i32> {
     }
     std::fs::create_dir_all(&directory)
         .with_context(|| format!("cannot create {}", directory.display()))?;
+    let expected: std::collections::HashSet<&str> =
+        files.iter().map(|(name, _)| name.as_str()).collect();
+    for entry in std::fs::read_dir(&directory)?.flatten() {
+        let name = entry.file_name();
+        if let Some(s) = name.to_str() {
+            if !expected.contains(s) && s.starts_with("source-code-") && s.ends_with(".svg") {
+                let _ = std::fs::remove_file(entry.path());
+            }
+        }
+    }
     for (name, bytes) in &files {
-        std::fs::write(directory.join(name), bytes)
+        crate::caller::write_atomic(directory.join(name), bytes)
             .with_context(|| format!("cannot write {name}"))?;
     }
     println!(

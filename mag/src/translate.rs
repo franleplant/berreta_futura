@@ -127,6 +127,13 @@ fn parse_translation(reply: &str, english: &str, label: &str) -> Result<String> 
         bail!("{label}: markdown field is empty");
     }
 
+    if markdown
+        .lines()
+        .any(|l| !l.starts_with("```") && l.contains("[^"))
+    {
+        bail!("{label}: translation introduced CommonMark footnote syntax ([^...])");
+    }
+
     let (want, got) = (fenced_blocks(english), fenced_blocks(markdown));
     if want != got {
         let at = want.iter().zip(&got).position(|(w, g)| w != g);

@@ -221,7 +221,7 @@ pub fn run(args: &BookArgs) -> Result<i32> {
             model,
         } => rewrite(slug, run, *pages, &ModelSpec::parse(model)?),
         BookCmd::Render { slug } => {
-            let dir = book_dir(slug);
+            let dir = book_dir(slug)?;
             let pages = render(&dir, &load_record(&dir)?)?;
             println!(
                 "digest: {} ({pages} pages)",
@@ -233,8 +233,9 @@ pub fn run(args: &BookArgs) -> Result<i32> {
     }
 }
 
-fn book_dir(slug: &str) -> PathBuf {
-    Path::new(BOOKS_DIR).join(slug)
+fn book_dir(slug: &str) -> Result<PathBuf> {
+    crate::util::safe_slug(slug, "book slug")?;
+    Ok(Path::new(BOOKS_DIR).join(slug))
 }
 
 fn load_record(dir: &Path) -> Result<Record> {
@@ -255,7 +256,7 @@ fn ingest(files: &[PathBuf], title: &str, author: &str, slug: Option<&str>) -> R
         "the files yield only {words} words; a scanned PDF needs OCR first"
     );
     let slug = slug.map_or_else(|| slugify(title), str::to_string);
-    let dir = book_dir(&slug);
+    let dir = book_dir(&slug)?;
     std::fs::create_dir_all(&dir)?;
     write_atomic(dir.join("text.md"), &text)?;
     let record = Record {
@@ -517,10 +518,10 @@ fn distill(
     read_model: &ModelSpec,
     resume: Option<&Path>,
 ) -> Result<i32> {
-    let dir = book_dir(slug);
+    let dir = book_dir(slug)?;
     let record = load_record(&dir)?;
     let text = read(&dir.join("text.md"))?;
-    let (pages, most) = page_targets(&record, pages);
+    let (pages, most) = page_targets(&record, pages)?;
     let run = resume.map_or_else(|| dir.join("runs").join(now_stamp()), Path::to_path_buf);
     std::fs::create_dir_all(&run)?;
     let caller = Caller::new(&run);
@@ -540,8 +541,8 @@ fn distill(
 }
 
 fn rewrite(slug: &str, run: &Path, pages: Option<usize>, model: &ModelSpec) -> Result<i32> {
-    let record = load_record(&book_dir(slug))?;
-    let (pages, most) = page_targets(&record, pages);
+    let record = load_record(&book_dir(slug)?)?;
+    let (pages, most) = page_targets(&record, pages)?;
     let ideas = load_ideas(run)?;
     let outline: Outline = serde_json::from_str(&read(&run.join("outline.json"))?)?;
     finish(
@@ -555,12 +556,15 @@ fn rewrite(slug: &str, run: &Path, pages: Option<usize>, model: &ModelSpec) -> R
     )
 }
 
-fn page_targets(record: &Record, pages: Option<usize>) -> (usize, usize) {
-    let most = pages.map_or(MAX_PAGES, |p| (p * 13 / 10).min(MAX_PAGES));
-    (
+fn page_targets(record: &Record, pages: Option<usize>) -> Result<(usize, usize)> {
+    if let Some(p) = pages {
+        ensure!(p >= 1, "--pages must be at least 1");
+    }
+    let most = pages.map_or(MAX_PAGES, |p| (p * 13 / 10).clamp(1, MAX_PAGES));
+    Ok((
         pages.unwrap_or_else(|| (record.words / 7000).clamp(10, MAX_PAGES)),
         most,
-    )
+    ))
 }
 
 fn load_ideas(run: &Path) -> Result<Vec<Idea>> {
@@ -607,7 +611,7 @@ fn finish(
     outline: &Outline,
     (pages, most): (usize, usize),
 ) -> Result<i32> {
-    let dir = book_dir(slug);
+    let dir = book_dir(slug)?;
     let text = read(&dir.join("text.md"))?;
     let brief = brief(ideas, outline);
     write_atomic(run.join("outline.md"), &brief.0)?;
@@ -745,8 +749,11 @@ fn collate(
     );
     caller.call_with_parse("collate", spec, &sent, |reply| {
         let mut plan: Outline = json_reply(reply)?;
-        check_outline(&plan, ideas, pages * POINTS_PER_PAGE)?;
         split_apart(&mut plan, ideas);
+        for section in &mut plan.sections {
+            section.points.retain(|p| !p.ids.is_empty());
+        }
+        check_outline(&plan, ideas, pages * POINTS_PER_PAGE)?;
         Ok(plan)
     })
 }
@@ -1027,15 +1034,20 @@ fn book_talk(caller: &Caller, record: &Record, body: &str) -> Result<Vec<String>
             absent.is_empty(),
             "copy each sentence exactly as it stands in the piece; these are not in it: {absent:?}"
         );
-        Ok(talk
+        let bad_refs: Vec<&String> = talk
             .sentences
-            .into_iter()
+            .iter()
             .filter(|f| {
                 let r = f.reference.trim().to_lowercase();
-                !r.is_empty() && f.sentence.to_lowercase().contains(&r)
+                r.is_empty() || !f.sentence.to_lowercase().contains(&r)
             })
-            .map(|f| f.sentence)
-            .collect())
+            .map(|f| &f.sentence)
+            .collect();
+        ensure!(
+            bad_refs.is_empty(),
+            "each flagged sentence must name the exact substring inside it as `reference`; fix: {bad_refs:?}"
+        );
+        Ok(talk.sentences.into_iter().map(|f| f.sentence).collect())
     })
 }
 
@@ -1062,8 +1074,15 @@ fn check_digest(reply: &str, points: usize, words: usize, book: &Index) -> Resul
         words * 3 / 4
     );
     ensure!(!body.contains("[^"), "do not use footnotes");
+    let non_block_prose: String = body
+        .lines()
+        .filter(|l| !l.trim_start().starts_with('>'))
+        .collect::<Vec<_>>()
+        .join("\n");
     ensure!(
-        !QUOTED.replace_all(&body, "").contains('\u{2014}'),
+        !QUOTED
+            .replace_all(&non_block_prose, "")
+            .contains('\u{2014}'),
         "do not use em dashes in your own sentences"
     );
     let invented: Vec<String> = QUOTED
@@ -1075,10 +1094,12 @@ fn check_digest(reply: &str, points: usize, words: usize, book: &Index) -> Resul
         })
         .chain(
             body.lines()
-                .filter_map(|l| l.strip_prefix('>'))
+                .filter_map(|l| l.trim_start().strip_prefix('>'))
                 .map(str::to_string),
         )
-        .filter(|q| words_of(q).len() >= CHECKED_QUOTE_WORDS && !book.quotes(q))
+        .filter(|q| {
+            (q.contains('\u{2014}') || words_of(q).len() >= CHECKED_QUOTE_WORDS) && !book.quotes(q)
+        })
         .collect();
     ensure!(
         invented.is_empty(),
@@ -1119,7 +1140,7 @@ const MONTHS: [&str; 12] = [
 ];
 
 fn print(slug: &str, paper_mm: f64) -> Result<i32> {
-    let dir = book_dir(slug);
+    let dir = book_dir(slug)?;
     let record = load_record(&dir)?;
     let style = record.print.clone().unwrap_or_default();
     let digest = read(&dir.join("digest.md"))?;

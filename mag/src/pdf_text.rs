@@ -572,6 +572,11 @@ fn to_unicode(doc: &Document, f: &Dictionary) -> BTreeMap<u32, String> {
 }
 
 fn utf16(hex: &str) -> String {
+    if hex.len() == 2 {
+        return u8::from_str_radix(hex, 16)
+            .map(|b| char::from(b).to_string())
+            .unwrap_or_default();
+    }
     let units: Vec<u16> = (0..hex.len() / 4)
         .filter_map(|i| u16::from_str_radix(&hex[i * 4..i * 4 + 4], 16).ok())
         .collect();
@@ -591,11 +596,17 @@ fn parse_cmap(text: &str) -> BTreeMap<u32, String> {
             "beginbfchar" => mode = "char",
             "beginbfrange" => mode = "range",
             "endbfchar" | "endbfrange" => mode = "",
-            _ if mode == "char" && i + 1 < toks.len() => {
+            _ if mode == "char" && i + 1 < toks.len() && toks[i + 1] != "endbfchar" => {
                 out.insert(hexnum(&toks[i]), utf16(hexbody(&toks[i + 1])));
                 i += 1;
             }
-            _ if mode == "range" && i + 2 < toks.len() => i = bfrange(&toks, i, &mut out),
+            _ if mode == "range"
+                && i + 2 < toks.len()
+                && toks[i + 1] != "endbfrange"
+                && toks[i + 2] != "endbfrange" =>
+            {
+                i = bfrange(&toks, i, &mut out);
+            }
             _ => {}
         }
         i += 1;
@@ -624,6 +635,14 @@ fn bfrange(toks: &[String], i: usize, out: &mut BTreeMap<u32, String>) -> usize 
         return j;
     }
     let dst = hexbody(&toks[i + 2]);
+    if dst.len() == 2 {
+        let mut byte = u8::from_str_radix(dst, 16).unwrap_or(0);
+        for c in lo..=hi.min(lo + 0xFF) {
+            out.insert(c, char::from(byte).to_string());
+            byte = byte.wrapping_add(1);
+        }
+        return i + 2;
+    }
     let mut units: Vec<u16> = (0..dst.len() / 4)
         .filter_map(|k| u16::from_str_radix(&dst[k * 4..k * 4 + 4], 16).ok())
         .collect();
@@ -1351,13 +1370,18 @@ fn code(block: &[Line]) -> String {
     let pitch = block
         .windows(2)
         .map(|w| w[0].y - w[1].y)
-        .filter(|d| *d > 0.0)
+        .filter(|d| *d >= 2.0)
         .fold(f64::INFINITY, f64::min);
+    let pitch = if pitch.is_finite() { pitch } else { 12.0 };
     let mut out = vec!["```".to_string()];
     for (k, l) in block.iter().enumerate() {
         if k > 0 {
-            let blanks = ((block[k - 1].y - l.y) / pitch).round() as usize;
-            out.extend(std::iter::repeat_n(String::new(), blanks.saturating_sub(1)));
+            let gap = (block[k - 1].y - l.y).max(0.0);
+            let blanks = (gap / pitch).round() as usize;
+            out.extend(std::iter::repeat_n(
+                String::new(),
+                blanks.saturating_sub(1).min(8),
+            ));
         }
         let mut s = String::new();
         for g in &l.glyphs {

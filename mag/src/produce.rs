@@ -219,6 +219,32 @@ fn extract_body(reply: &str, label: &str) -> Result<String> {
     Ok(format!("{}\n", body.trim_end()))
 }
 
+fn validate_manuscript_rules(body: &str, sources: &[(String, String)], label: &str) -> Result<()> {
+    let mut in_fence = false;
+    let mut fence_lines: Vec<&str> = Vec::new();
+    for line in body.lines() {
+        if line.starts_with("```") {
+            if in_fence {
+                let code = fence_lines.join("\n");
+                if !code.trim().is_empty() && !sources.iter().any(|(_, src)| src.contains(&code)) {
+                    bail!(
+                        "{label}: fenced code block is not a contiguous exact run of any captured source; copy code verbatim or drop the block whole"
+                    );
+                }
+                fence_lines.clear();
+            }
+            in_fence = !in_fence;
+            continue;
+        }
+        if in_fence {
+            fence_lines.push(line);
+        } else if line.contains("[^") {
+            bail!("{label}: CommonMark footnote syntax ([^...]) is forbidden in manuscripts");
+        }
+    }
+    Ok(())
+}
+
 const TRIM_PASSES: usize = 3;
 
 fn weighted_words(body: &str, heading_cost: usize) -> usize {
@@ -233,10 +259,10 @@ fn fit_to_budget(
     prompt: &str,
     mut body: String,
     max: usize,
-    heading_cost: usize,
+    sources: &[(String, String)],
 ) -> Result<String> {
     for pass in 1..=TRIM_PASSES {
-        let weighted = weighted_words(&body, heading_cost);
+        let weighted = weighted_words(&body, 0);
         if weighted <= max {
             return Ok(body);
         }
@@ -244,24 +270,21 @@ fn fit_to_budget(
         let label = format!("{piece_id} trim{pass}");
 
         let ask = max - max / 8;
-        let heading_note = if heading_cost > 0 {
-            format!(" Every `##` heading line costs {heading_cost} words of the budget.")
-        } else {
-            String::new()
-        };
         let trim_prompt = format!(
             "{prompt}\n\n========== your draft ({words} words) ==========\n\n{body}\n\
-             \nThe print budget is {ask} words.{heading_note} Write the piece again \
+             \nThe print budget is {ask} words. Write the piece again \
              within the budget: cut whole paragraphs or sections rather than \
              compressing every sentence. Reply with the piece only, no notes about \
              what you cut."
         );
         let parse_label = label.clone();
         body = caller.call_with_parse(&label, writer_model, &trim_prompt, |r| {
-            extract_body(r, &parse_label)
+            let parsed = extract_body(r, &parse_label)?;
+            validate_manuscript_rules(&parsed, sources, &parse_label)?;
+            Ok(parsed)
         })?;
     }
-    let weighted = weighted_words(&body, heading_cost);
+    let weighted = weighted_words(&body, 0);
     if weighted > max {
         bail!("{piece_id}: still {weighted} weighted words after {TRIM_PASSES} trim passes (budget {max})");
     }
@@ -739,6 +762,20 @@ fn fetch_missing(
         .filter_map(|v| value_to_string(&v))
         .filter(|sid| !known.contains(sid.as_str()))
         .collect();
+    if let Some(updated) = plan
+        .articles
+        .iter()
+        .find(|a| a.get("id").and_then(value_to_string).as_deref() == Some(piece_id))
+    {
+        let final_path = out.join("final.md");
+        if let Ok(existing) = read(&final_path) {
+            if let Ok((_, body)) = crate::model::doc::split_frontmatter(&existing) {
+                if let Ok(fm) = article_frontmatter(updated) {
+                    let _ = write_atomic(&final_path, fm + &body);
+                }
+            }
+        }
+    }
     added
         .iter()
         .map(|sid| source_text(sid))
@@ -801,10 +838,11 @@ fn write_piece(
         ContentMode::Brief => BRIEF_MAX_WORDS,
         _ => ARTICLE_MAX_WORDS,
     };
-    let heading_cost = 0;
     let parse_label = label.clone();
     let body = caller.call_with_parse(&label, writer_model, &prompt, |r| {
-        extract_body(r, &parse_label)
+        let parsed = extract_body(r, &parse_label)?;
+        validate_manuscript_rules(&parsed, sources, &parse_label)?;
+        Ok(parsed)
     })?;
     let body = fit_to_budget(
         caller,
@@ -813,7 +851,7 @@ fn write_piece(
         &prompt,
         body,
         max_words,
-        heading_cost,
+        sources,
     )?;
     let body = fix_em_dashes(caller, writer_model, piece_id, &prompt, body, sources)?;
     write_atomic(&final_path, frontmatter + &body)?;
@@ -1210,12 +1248,13 @@ pub fn run(args: &ProduceArgs) -> Result<i32> {
     println!("{}", lines.join("\n"));
 
     if failures.is_empty() {
+        let refreshed_plan = parse_yaml::<Plan>(&read(plan_path)?).unwrap_or(scaffold_plan);
         print_next_steps(
             &caller,
             writer_model,
             &edition_dir,
             &edition_id,
-            &scaffold_plan,
+            &refreshed_plan,
             &run_dir,
         )?;
     } else {

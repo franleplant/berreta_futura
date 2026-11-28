@@ -234,7 +234,7 @@ fn inject_cast(briefs: &mut [Brief], cast: &[CastMember], license: &HashMap<ArtP
     for brief in briefs.iter_mut() {
         let named: Vec<&CastMember> = cast
             .iter()
-            .filter(|m| brief.prompt.to_lowercase().contains(&m.name.to_lowercase()))
+            .filter(|m| crate::util::contains_word_phrase(&brief.prompt, &m.name))
             .collect();
         if named.is_empty() {
             continue;
@@ -273,7 +273,7 @@ fn validate_cast_named(briefs: &[Brief], cast: &[CastMember], label: &str) -> Re
         }
         let names_one = cast
             .iter()
-            .any(|m| b.prompt.to_lowercase().contains(&m.name.to_lowercase()));
+            .any(|m| crate::util::contains_word_phrase(&b.prompt, &m.name));
         if !names_one {
             let names: Vec<&str> = cast.iter().map(|m| m.name.as_str()).collect();
             bail!(
@@ -2295,7 +2295,7 @@ fn check_targets(round_dir: &Path, cast: &[CastMember]) -> Result<Vec<CheckTarge
                 ArtPurpose::Cover | ArtPurpose::Endpaper | ArtPurpose::Card
             ) || cast
                 .iter()
-                .any(|m| b.prompt.to_lowercase().contains(&m.name.to_lowercase()));
+                .any(|m| crate::util::contains_word_phrase(&b.prompt, &m.name));
             (b.id.as_str(), (a, b.purpose))
         })
         .collect();

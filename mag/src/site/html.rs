@@ -321,13 +321,13 @@ impl Ctx<'_> {
     }
 }
 
-fn inline(inlines: &[Inline]) -> String {
+fn inline(inlines: &[Inline], epub: bool) -> String {
     inlines
         .iter()
         .map(|item| match item {
             Inline::Text(value) => prose(value),
-            Inline::Emphasis(children) => format!("<em>{}</em>", inline(children)),
-            Inline::Strong(children) => format!("<strong>{}</strong>", inline(children)),
+            Inline::Emphasis(children) => format!("<em>{}</em>", inline(children, epub)),
+            Inline::Strong(children) => format!("<strong>{}</strong>", inline(children, epub)),
             Inline::Code(value) => format!("<code>{}</code>", escape_html(value)),
             Inline::Link {
                 destination,
@@ -340,8 +340,9 @@ fn inline(inlines: &[Inline]) -> String {
                     .as_deref()
                     .map(|t| format!(" title=\"{}\"", escape_html(t)))
                     .unwrap_or_default(),
-                inline(children)
+                inline(children, epub)
             ),
+            Inline::LineBreak { hard: true } if epub => "<br/>\n".to_string(),
             Inline::LineBreak { hard: true } => "<br>\n".to_string(),
             Inline::LineBreak { hard: false } => "\n".to_string(),
         })
@@ -362,18 +363,18 @@ fn code(code: &str, info: &str) -> Result<String> {
     ))
 }
 
-fn block(item: &Block, class: &str) -> Result<String> {
+fn block(item: &Block, class: &str, epub: bool) -> Result<String> {
     Ok(match item {
         Block::Heading { level, children } => {
             let level = (*level).clamp(2, 6);
-            format!("<h{level}>{}</h{level}>", inline(children))
+            format!("<h{level}>{}</h{level}>", inline(children, epub))
         }
         Block::Paragraph(children) if !class.is_empty() => {
-            format!("<p class=\"{class}\">{}</p>", inline(children))
+            format!("<p class=\"{class}\">{}</p>", inline(children, epub))
         }
-        Block::Paragraph(children) => format!("<p>{}</p>", inline(children)),
+        Block::Paragraph(children) => format!("<p>{}</p>", inline(children, epub)),
         Block::FencedCode { code: text, info } => code(text, info)?,
-        Block::Quote(children) => format!("<blockquote>{}</blockquote>", blocks(children)?),
+        Block::Quote(children) => format!("<blockquote>{}</blockquote>", blocks(children, epub)?),
         Block::List {
             ordered,
             start,
@@ -386,20 +387,21 @@ fn block(item: &Block, class: &str) -> Result<String> {
             };
             let items = items
                 .iter()
-                .map(|item| Ok(format!("<li>{}</li>", blocks(item)?)))
+                .map(|item| Ok(format!("<li>{}</li>", blocks(item, epub)?)))
                 .collect::<Result<String>>()?;
             format!("<{tag}{start}>{items}</{tag}>")
         }
+        Block::HorizontalRule if epub => "<hr/>".to_string(),
         Block::HorizontalRule => "<hr>".to_string(),
-        Block::Table(rows) => table(rows),
+        Block::Table(rows) => table(rows, epub),
     })
 }
 
-fn table(rows: &[Vec<Vec<Inline>>]) -> String {
+fn table(rows: &[Vec<Vec<Inline>>], epub: bool) -> String {
     let row = |cells: &Vec<Vec<Inline>>, tag: &str| {
         let cells: String = cells
             .iter()
-            .map(|cell| format!("<{tag}>{}</{tag}>", inline(cell)))
+            .map(|cell| format!("<{tag}>{}</{tag}>", inline(cell, epub)))
             .collect();
         format!("<tr>{cells}</tr>")
     };
@@ -412,8 +414,8 @@ fn table(rows: &[Vec<Vec<Inline>>]) -> String {
     format!("<table><thead>{head}</thead><tbody>{body}</tbody></table>")
 }
 
-fn blocks(items: &[Block]) -> Result<String> {
-    items.iter().map(|item| block(item, "")).collect()
+fn blocks(items: &[Block], epub: bool) -> Result<String> {
+    items.iter().map(|item| block(item, "", epub)).collect()
 }
 
 fn anchored(ctx: &Ctx, language: &str, article: Option<&Article>, key: &str) -> String {
@@ -488,7 +490,7 @@ fn body_inner(ctx: &Ctx, language: &str, piece: &Piece, with_opener: bool) -> Re
             _ => "",
         };
         capped |= is_paragraph && index > 0;
-        out.push(block(item, class)?);
+        out.push(block(item, class, ctx.epub)?);
         if index == 0 && lead {
             if with_opener {
                 out.push(opener(ctx, piece));
@@ -1486,7 +1488,10 @@ mod tests {
             code,
             info: "js".into(),
         }];
-        let html: String = blocks.iter().map(|b| block(b, "").unwrap()).collect();
+        let html: String = blocks
+            .iter()
+            .map(|b| block(b, "", false).unwrap())
+            .collect();
         assert!(!html.contains('\t'), "{html}");
         assert!(
             super::markup_free(&html).contains("  if (ok) {\n    return;"),
@@ -1525,7 +1530,10 @@ mod tests {
                 info: "rust".into(),
             },
         ];
-        let html: String = blocks.iter().map(|b| block(b, "").unwrap()).collect();
+        let html: String = blocks
+            .iter()
+            .map(|b| block(b, "", false).unwrap())
+            .collect();
         let piece = Piece {
             slug: "x".into(),
             kicker: String::new(),
