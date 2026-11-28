@@ -18,11 +18,13 @@ const WORDMARK: &str = include_str!("../../assets/brand/wordmark.svg");
 const MARK: &str = include_str!("../../assets/brand/mark.svg");
 const MARK_SQUARE: &str = include_str!("../../assets/brand/mark-square.svg");
 
+type MediaKey = (PathBuf, Option<std::time::SystemTime>, u64);
+
 struct Shared {
     library: LazyHash<Library>,
     book: LazyHash<FontBook>,
     fonts: Vec<Font>,
-    media: Mutex<HashMap<FileId, FileResult<Bytes>>>,
+    media: Mutex<HashMap<MediaKey, Bytes>>,
 }
 
 static SHARED: OnceLock<Shared> = OnceLock::new();
@@ -79,7 +81,8 @@ pub fn fixture_roots() -> Vec<PathBuf> {
 }
 
 pub fn font_dir() -> &'static Path {
-    Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/assets/fonts"))
+    static FONTS: OnceLock<PathBuf> = OnceLock::new();
+    FONTS.get_or_init(|| crate::util::assets_dir().join("fonts"))
 }
 
 fn shared() -> Result<&'static Shared> {
@@ -110,9 +113,7 @@ impl Sources {
         }
         Ok(Self {
             shared: shared()?,
-            roots: vec![canonical(
-                &Path::new(env!("CARGO_MANIFEST_DIR")).join("assets"),
-            )?],
+            roots: vec![canonical(crate::util::assets_dir())?],
             main: id(ROOT)?,
             texts,
             marks,
@@ -131,7 +132,7 @@ impl Sources {
         Ok(self)
     }
 
-    fn read(&self, file: FileId, path: &str) -> FileResult<Bytes> {
+    fn read(&self, path: &str) -> FileResult<Bytes> {
         let io = |error| FileError::from_io(error, Path::new(path));
         let real = Path::new(path).canonicalize().map_err(io)?;
         if !self.roots.iter().any(|root| real.starts_with(root)) {
@@ -139,13 +140,25 @@ impl Sources {
                 format!("{path} is outside the render directory and the asset roots").into(),
             )));
         }
+        let meta = std::fs::metadata(&real).map_err(io)?;
+        let key = (real.clone(), meta.modified().ok(), meta.len());
+        if let Some(hit) = self
+            .shared
+            .media
+            .lock()
+            .expect("the media cache is not poisoned")
+            .get(&key)
+            .cloned()
+        {
+            return Ok(hit);
+        }
+        let bytes = Bytes::new(std::fs::read(&real).map_err(io)?);
         self.shared
             .media
             .lock()
             .expect("the media cache is not poisoned")
-            .entry(file)
-            .or_insert_with(|| std::fs::read(real).map(Bytes::new).map_err(io))
-            .clone()
+            .insert(key, bytes.clone());
+        Ok(bytes)
     }
 
     pub fn marks(&self, file: FileId) -> &[Mark] {
@@ -188,7 +201,7 @@ impl World for Sources {
         if let Ok(source) = self.source(file) {
             return Ok(Bytes::from_string(source.text().to_string()));
         }
-        self.read(file, path)
+        self.read(path)
     }
 
     fn font(&self, index: usize) -> Option<Font> {

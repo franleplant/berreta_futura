@@ -14,13 +14,26 @@ point is zero hand-editing between trials, not a faster renderer. Render
 scratch dirs created along the way are ordinary untracked render-* output.
 """
 
+import html
 import re
+import shutil
 import subprocess
 import sys
 import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def mag_cmd() -> list[str]:
+    found = shutil.which("mag")
+    if found:
+        return [found]
+    for profile in ("release", "debug"):
+        binary = ROOT / "mag" / "target" / profile / "mag"
+        if binary.is_file():
+            return [str(binary)]
+    return ["cargo", "run", "-q", "--manifest-path", str(ROOT / "mag" / "Cargo.toml"), "--"]
 
 
 def newest_render_dir(edition_dir: Path) -> Path:
@@ -58,36 +71,34 @@ def main() -> None:
     out_dir = edition_dir / "art" / "cover-proofs" / stamp
     out_dir.mkdir(parents=True)
 
+    picks_dir = edition_dir / "art" / "picks"
+    picks_dir.mkdir(parents=True, exist_ok=True)
+    temp_pick = picks_dir / ".coverproof-candidate.png"
     rows = []
     try:
         for cand in candidates:
-            swapped = re.sub(
-                r"(?m)^  art_path: .*$", f"  art_path: {cand.as_posix()}", original, count=1
-            )
+            shutil.copyfile(ROOT / cand, temp_pick)
+            rel_pick = temp_pick.relative_to(ROOT).as_posix()
+            swapped = re.sub(r"(?m)^  art_path: .*$", f"  art_path: {rel_pick}", original, count=1)
             manifest.write_text(swapped, encoding="utf-8")
             print(f"rendering with {cand.name} ...", flush=True)
             subprocess.run(
-                [str(ROOT / "mag" / "target" / "debug" / "mag"), "render", edition],
+                [*mag_cmd(), "render", edition],
                 cwd=ROOT,
                 check=True,
                 capture_output=True,
                 text=True,
             )
-            page = (
-                newest_render_dir(edition_dir)
-                / "en"
-                / "render-review"
-                / "reader-pages"
-                / "page-001.png"
-            )
+            page = newest_render_dir(edition_dir) / "en" / "cover.png"
             dest = out_dir / f"{cand.stem}.png"
             dest.write_bytes(page.read_bytes())
             rows.append((cand, dest.name))
     finally:
         manifest.write_text(original, encoding="utf-8")
+        temp_pick.unlink(missing_ok=True)
 
     cells = "\n".join(
-        f'<figure><img src="{name}"><figcaption>{cand.as_posix()}</figcaption></figure>'
+        f'<figure><img src="{html.escape(name)}"><figcaption>{html.escape(cand.as_posix())}</figcaption></figure>'
         for cand, name in rows
     )
     (out_dir / "proof.html").write_text(

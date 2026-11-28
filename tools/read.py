@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""read.py — read a produce run's articles in a browser before rendering the PDF.
+"""read.py: read a produce run's articles in a browser before rendering the PDF.
 
     uv run --with pyyaml tools/read.py editions/004/run-<ts> [--out path.html]
 
 Lays each piece out in a column sized to roughly A5 page proportions, with
 faint page-break guide lines every ~page height, so density and length are
-visible at a glance. This is a quick reading tool, not a renderer — the
+visible at a glance. This is a quick reading tool, not a renderer: the
 guides are approximate, and the markdown-to-HTML conversion is deliberately
 tiny. It flags the same density problems a reader would trip over: paragraphs
 over 120 words, inline code/tokens over 60 chars, and pieces with no section
@@ -265,7 +265,7 @@ def render(run_dir: Path) -> str:
     pieces = collect(run_dir)
 
     parts = [
-        f"<title>Read — {html.escape(run_dir.name)}</title>",
+        f"<title>Read: {html.escape(run_dir.name)}</title>",
         f"<style>{CSS}</style>",
         "<header><h1>Read before render</h1>",
         f"<div class='sub'>{html.escape(str(run_dir))} &nbsp;·&nbsp; {len(pieces)} pieces "
@@ -298,7 +298,7 @@ def render(run_dir: Path) -> str:
         parts.append("</div>")
         if p["headings"] == 0 and p["words"] > 600:
             parts.append(
-                f"<div class='notice'>no section headings — {p['words']} words in one block</div>"
+                f"<div class='notice'>no section headings: {p['words']} words in one block</div>"
             )
         parts.append("<div class='page-col'>")
         parts.append(page_guides(p["est_pages"]))

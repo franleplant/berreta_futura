@@ -62,8 +62,7 @@ front end.
   `sources.md` is generated from the records.
 - `editions/<edition>/` holds `plan.yaml`, `edition.yaml`, manuscripts, art,
   translations, and timestamped `run-*`/`render-*` output directories.
-- `prompts/` holds the hand-tested prompts; `templates/` the edition template;
-  `schemas/` the record schema; `profiles/` printer profiles.
+- `prompts/` holds the hand-tested prompts.
 
 ## Verification
 

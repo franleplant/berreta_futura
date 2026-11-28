@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""compare.py — read several produce runs side by side in a browser.
+"""compare.py: read several produce runs side by side in a browser.
 
     uv run --with pyyaml tools/compare.py editions/004/run-A editions/004/run-B [...]
     uv run --with pyyaml tools/compare.py --out /tmp/x.html editions/004/run-*
 
 Emits one self-contained HTML file: every piece from every run, its manuscript,
 the judge findings that survived, and what `worth` says the reader lost. No
-scores, no aggregate metrics — the point is to read the prose and read the
+scores, no aggregate metrics: the point is to read the prose and read the
 feedback, and to see what changed between variants.
 """
 
@@ -45,7 +45,7 @@ def run_label(run_dir: Path, label: str | None = None) -> tuple[str, str]:
     subtitle = match.group(0).lstrip("- ") if match else ""
     calls = re.search(r"^- (\d+ model calls[^\n]*)$", summary, re.MULTILINE)
     if calls:
-        subtitle = f"{subtitle} — {calls.group(1)}" if subtitle else calls.group(1)
+        subtitle = f"{subtitle} · {calls.group(1)}" if subtitle else calls.group(1)
     return label or run_dir.name, subtitle
 
 
@@ -180,7 +180,9 @@ def source_words(edition_plan: Path, piece_id: str) -> int:
         if article.get("id") == piece_id:
             total = 0
             for sid in article.get("source_ids") or []:
-                total += len(read(ROOT / "library/sources" / sid / "extracted.md").split())
+                base = ROOT / "library/sources" / sid
+                body = read(base / "article.md") or read(base / "extracted.md")
+                total += len(body.split())
             return total
     return 0
 
@@ -232,7 +234,7 @@ table.sum th { background:rgba(127,127,127,.1) }
 
 def _summary_cell(hit: dict | None, sw: int | None) -> str:
     if not hit:
-        return "<td>—</td>"
+        return "<td>-</td>"
     pct = f" ({round(100 * hit['words'] / sw)}% of source)" if sw else ""
     need = sum(1 for o in hit["omissions"] if o["verdict"] == "needed")
     blocking = sum(1 for f in hit["findings"] if f["severity"] in ("blocking", "major"))
@@ -297,7 +299,7 @@ def render(runs: list[tuple[str | None, Path]], plan_path: Path) -> str:
             if p["id"] not in ids:
                 ids.append(p["id"])
 
-    parts = [f"<title>Writing variants — {len(runs)} runs</title>", f"<style>{CSS}</style>"]
+    parts = [f"<title>Writing variants ({len(runs)} runs)</title>", f"<style>{CSS}</style>"]
     parts.append("<header><h1>Writing variants</h1><div class='sub'>")
     parts.append(
         " &nbsp;·&nbsp; ".join(f"<b>{html.escape(n)}</b> {html.escape(s)}" for (n, s), _, _ in data)
@@ -313,7 +315,7 @@ def render(runs: list[tuple[str | None, Path]], plan_path: Path) -> str:
     parts.append("</tr>")
     for pid in ids:
         sw = source_words(plan_path, pid)
-        parts.append(f"<tr><td>{html.escape(pid)}</td><td>{sw or '—'}</td>")
+        parts.append(f"<tr><td>{html.escape(pid)}</td><td>{sw or '-'}</td>")
         for _, pieces, _ in data:
             parts.append(_summary_cell(next((p for p in pieces if p["id"] == pid), None), sw))
         parts.append("</tr>")
@@ -335,7 +337,7 @@ def render(runs: list[tuple[str | None, Path]], plan_path: Path) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("runs", nargs="+", help="run dir, or label=run-dir for a readable column name")
-    ap.add_argument("--plan", type=Path, default=ROOT / "editions/004/plan.yaml")
+    ap.add_argument("--plan", type=Path, default=None)
     ap.add_argument("--out", type=Path, default=None)
     args = ap.parse_args()
 
@@ -343,8 +345,9 @@ def main() -> int:
     runs = [(lab, p) for lab, p in pairs if (p / "articles").exists() or (p / "editorial").exists()]
     if not runs:
         sys.exit("no run dirs with content among: " + ", ".join(str(p) for _, p in pairs))
+    plan = args.plan or (runs[0][1].parent / "plan.yaml")
     out = args.out or (runs[0][1].parent / "compare.html")
-    out.write_text(render(runs, args.plan), encoding="utf-8")
+    out.write_text(render(runs, plan), encoding="utf-8")
     print(out)
     return 0
 

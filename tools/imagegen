@@ -24,7 +24,7 @@ done
 
 instructions="Generate one illustration image with your image generation \
 tool, using the newest image model it offers (gpt-image-2.5 if it accepts a \
-model choice)${size:+ at exactly $size pixels (pass size=$size)}, and save it as a PNG to exactly this path: $out — create parent \
+model choice)${size:+ at exactly $size pixels (pass size=$size)}, and save it as a PNG to exactly this path: $out; create parent \
 directories if needed, write nothing else. If reference images are attached, \
 they are the canonical designs of the recurring characters named in the \
 prompt: they fix who the characters are (faces, hair, outfit colours, the \

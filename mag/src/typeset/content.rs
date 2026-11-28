@@ -540,6 +540,7 @@ impl Writer<'_> {
             self.ui("feature"),
             self.ui(article.content_mode.as_str())
         );
+        let labs = crate::util::assets_dir().join("labs");
         Some(format!(
             "#piece(\n  id: {},\n  kind: {},\n  short-title: {},\n  source-ids: {},\n  figure-layouts: {},\n  opener: \"plain\",\n  art: none,\n  titles: none,\n)[\n\
              #model-card-opener(kicker: {}, title: {}, card: {}, art: {}, labs: {}, date: {})\n",
@@ -552,7 +553,7 @@ impl Writer<'_> {
             self.said(&article.title),
             crate::typeset::cover::literal(&card),
             path_literal(art),
-            path_literal(&Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/labs")),
+            path_literal(&labs),
             article.dateline.as_deref().map_or("none".to_string(), string_literal),
         ) + &article.cards[1..]
             .iter()
@@ -560,7 +561,7 @@ impl Writer<'_> {
                 "#model-card-page(card: {}, art: {}, labs: {}, date: {})\n",
                 crate::typeset::cover::literal(&serde_json::to_value(&c.card).ok()?),
                 path_literal(c.art.as_ref()?),
-                path_literal(&Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/labs")),
+                path_literal(&labs),
                 article.dateline.as_deref().map_or("none".to_string(), string_literal),
             )))
             .collect::<String>())

@@ -67,7 +67,7 @@ pub fn card_png(
     roots: &[PathBuf],
     ppi: f32,
 ) -> Result<Vec<u8>> {
-    let labs = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/labs");
+    let labs = crate::util::assets_dir().join("labs");
     let source = format!(
         "#import \"/template.typ\": *\n#model-card-image(card: {}, art: {}, labs: {}, date: {})\n",
         crate::typeset::cover::literal(&serde_json::to_value(card)?),

@@ -1,7 +1,9 @@
 use anyhow::{anyhow, bail, Context, Result};
 use sha2::{Digest, Sha256};
+use std::ffi::OsStr;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 use std::thread;
 
 pub(crate) fn read(path: &Path) -> Result<String> {
@@ -55,6 +57,32 @@ impl EditionId {
 
 pub(crate) fn prompts_path(file: &str) -> PathBuf {
     PathBuf::from("prompts").join(file)
+}
+
+pub fn resolve_assets_dir(configured: Option<&OsStr>, cwd: &Path) -> PathBuf {
+    let candidates = [
+        configured.map(PathBuf::from),
+        Some(cwd.join("mag/assets")),
+        Some(cwd.join("assets")),
+    ];
+    for candidate in candidates.into_iter().flatten() {
+        if let Ok(real) = candidate.canonicalize() {
+            if real.is_dir() {
+                return real;
+            }
+        }
+    }
+    let fallback = Path::new(env!("CARGO_MANIFEST_DIR")).join("assets");
+    fallback.canonicalize().unwrap_or(fallback)
+}
+
+pub fn assets_dir() -> &'static Path {
+    static DIR: OnceLock<PathBuf> = OnceLock::new();
+    DIR.get_or_init(|| {
+        let env_dir = std::env::var_os("MAG_ASSETS_DIR");
+        let cwd = std::env::current_dir().unwrap_or_default();
+        resolve_assets_dir(env_dir.as_deref(), &cwd)
+    })
 }
 
 pub(crate) fn escape_html(value: &str) -> String {
@@ -129,5 +157,28 @@ mod tests {
         assert_eq!(EditionId::resolve(&root, "010").unwrap().as_str(), "010");
         let err = EditionId::resolve(&root, "099").unwrap_err().to_string();
         assert!(err.contains("no edition '099'"), "{err}");
+    }
+
+    #[test]
+    fn assets_dir_prefers_env_then_repo_root_then_crate_dir() {
+        let scratch = std::env::temp_dir().join(format!("mag-assets-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&scratch);
+        let custom = scratch.join("nix-store-assets");
+        let repo = scratch.join("repo");
+        fs::create_dir_all(&custom).unwrap();
+        fs::create_dir_all(repo.join("mag/assets")).unwrap();
+        assert_eq!(
+            resolve_assets_dir(Some(custom.as_os_str()), &repo),
+            custom.canonicalize().unwrap()
+        );
+        assert_eq!(
+            resolve_assets_dir(None, &repo),
+            repo.join("mag/assets").canonicalize().unwrap()
+        );
+        assert_eq!(
+            resolve_assets_dir(None, &repo.join("mag")),
+            repo.join("mag/assets").canonicalize().unwrap()
+        );
+        let _ = fs::remove_dir_all(&scratch);
     }
 }

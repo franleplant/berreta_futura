@@ -10,17 +10,17 @@ round and an explicit new selection.
 
 ## The four slots
 
-- **Cover** — one per edition, picked from a round of eight briefs drawn
+- **Cover**: one per edition, picked from a round of eight briefs drawn
   from the articles. Governed entirely by `prompts/cover-art-candidates.md`
   (the editor's approved taste, portrait 2:3, no typography). This
   document adds nothing to the cover rules; briefs for the cover restate
   that document's constraints.
-- **Article openers** — exactly one per article, placed at the article's
+- **Article openers**: exactly one per article, placed at the article's
   start. Each opener illustrates its own article's core proposition, in the
   edition's art direction. The opener frame is landscape, 348 x 203 pt (1.71:1),
   so compose for that shape with the essential subject and every head well
   inside it, legible at A5.
-- **Article tails** — exactly one per article, a wide single vignette drawn
+- **Article tails**: exactly one per article, a wide single vignette drawn
   in the whitespace at the end of an article when the final page has room.
   Whether a tail *prints* is the typesetter's call at render time; whether a
   tail *exists* is not optional. Every article must have an approved tail on
@@ -29,7 +29,7 @@ round and an explicit new selection.
   approved and waiting. Essential action stays inside the safe horizontal
   crop. An article that declares a key-ideas closing box does not print a
   tail, but still keeps one approved for the rewrite that drops the box.
-- **Closing plates** — full-page titled plates that fill the blank pages at
+- **Closing plates**: full-page titled plates that fill the blank pages at
   the end of the edition (the booklet signature rarely lands exactly). The
   render takes however many the final page count demands, up to seven.
   Each round proposes eight closing briefs, one variant each, so the editor
@@ -76,10 +76,9 @@ a separate, non-generated pipeline and are out of scope here.
 Reusable art directions live in `art-directions/<name>.yaml` with their
 reference images beside them in `art-directions/references/`. An edition
 never invents a style from nothing in a prompt: it either adopts a library
-direction or evolves one, and records the result — direction plus per-asset
-records — in the file named by `edition.yaml`'s `art_direction_path`
-(conventionally `editions/<id>/art/illustrations.yaml`, schema in
-`schemas/illustrations.schema.json`).
+direction or evolves one, and records the result (direction plus per-asset
+records) in the file named by `edition.yaml`'s `art_direction_path`
+(conventionally `editions/<id>/art/illustrations.yaml`).
 
 An evolved direction states what changed and why (edition 004 evolved
 `playful-science-vignettes` into a recurring single boy-and-robot cast for
@@ -93,7 +92,7 @@ interior direction.
 ## Recurring cast
 
 A direction may define recurring characters in a `direction.cast` list
-(each entry: `name`, `prompt`). The cast prompts are canon — written for
+(each entry: `name`, `prompt`). The cast prompts are canon, written for
 the image generator, pinning every attribute that must not vary, including
 what the character is *not*. `mag art` appends them verbatim to every
 interior generation prompt, and to cover prompts that name a cast member.
@@ -101,35 +100,35 @@ Briefs therefore never restate a cast member's appearance: they name the
 character and describe only pose, action, expression, props, and setting.
 Continuity lives in the one canonical text, never in a paraphrase.
 
-A cast entry may also carry a `reference` image path — the character's
+A cast entry may also carry a `reference` image path: the character's
 canonical sheet. `mag art` expands the gen-cmd's `{ref}` placeholder to the
 references of the briefs that carry the cast (and to nothing elsewhere), and
 `tools/imagegen` attaches them to `codex exec` with `--image=`. A cast with
 references and a gen-cmd without `{ref}` is a loud refusal, not a silent
 text-only round.
 
-The sheet itself has the same candidate → approved lifecycle as every other
+The sheet itself has the same candidate -> approved lifecycle as every other
 asset. `mag cast-sheet <direction.yaml>` renders sheet candidates into
 `art-directions/rounds/<name>/<stamp>/` from a prompt composed verbatim
 from the direction file (no brief-writer call), evolving from the current
 `reference` when one exists. Every invocation rewrites the direction's
-review page, `art-directions/rounds/<name>/showcase.html` — current canon
+review page, `art-directions/rounds/<name>/showcase.html`: current canon
 on top, every round's candidates below, the variant whose bytes match the
 installed reference badged CANON (`--showcase` rebuilds it from disk
 without generating). Approval is the editor copying the chosen variant
 over the cast's `reference:` path.
 
-A direction may also carry `direction.cast_license` — per-slot editorial
+A direction may also carry `direction.cast_license`: per-slot editorial
 license text (keyed `cover` / `opener` / `tail` / `closing`) that loosens
 cast *presentation* while identity holds. On a licensed slot the injected
 cast block says identities are canon and appends the license, explicitly
 overriding fixed outfits; unlicensed slots keep the strict "draw exactly
-as specified" regime. Openers stay strict by convention — they are the
+as specified" regime. Openers stay strict by convention, as they are the
 cast's canonical appearances; tails and closing plates are where the world
 breathes (older Pedro, painterly light, seasonal clothes).
 
 `mag cast-check <edition>` is the advisory on-model judge: a vision model
-scores each generated candidate against the cast prompts (design only —
+scores each generated candidate against the cast prompts (design only:
 pose, action, props, and setting are free), writes `cast-check.yaml` into
 the round, and the showcase badges off-model images with the reason. On
 licensed slots the judge scores identity anchors only, so a licensed
@@ -160,7 +159,7 @@ interior brief also records `subject`, `composition`, `alt_text`, and
 ## Dialog vignettes
 
 Multi-panel cast stories with speech balloons (an experiment that earned
-its keep — worked example in
+its keep; worked example in
 `art-directions/experiments/vignette-wilted-sprout/`). The recipe:
 
 1. Write one `generate.sh` of `tools/imagegen` calls, one per panel: a
@@ -174,9 +173,9 @@ its keep — worked example in
      A language change is a regeneration.
    - **Typeset**: generate the panels wordless ("compose with quiet open
      space in the upper third") and set the dialog after with
-     `python3 tools/letter.py <balloons.json>` — balloon centre, tail
+     `python3 tools/letter.py <balloons.json>` (balloon centre, tail
      target, and text per panel; one spec per language, so a Spanish
-     edition retypes the balloons without touching the art.
+     edition retypes the balloons without touching the art).
 3. Panels are independent generations: continuity props (a plant's wilt,
    a prop's position) drift between panels. Keep continuity-critical
    objects simple, or attach the previous panel as a second `--ref`.
@@ -184,29 +183,29 @@ its keep — worked example in
 
 ## Candidate rounds and the lifecycle
 
-Assets move `candidate → approved`, and only the editor moves them.
+Assets move `candidate -> approved`, and only the editor moves them.
 
-1. **Generate** — `mag art <edition> --gen-cmd …` renders N variants of each
+1. **Generate**: `mag art <edition> --gen-cmd …` renders N variants of each
    brief into a timestamped `editions/<id>/art/rounds/<stamp>/` directory
    with a proof sheet. Rounds are append-only: nothing is overwritten,
    nothing is deleted, failed variants stay on the record.
-2. **Dry run** — `mag art <edition> --dry-run` does everything except spend
+2. **Dry run**: `mag art <edition> --dry-run` does everything except spend
    image credits: it writes the slate to `briefs.yaml` and an executable
    `generate.sh` whose commands can be run later (or by hand, one prompt at
    a time) when credits exist. A dry round is marked `dry_run: true` in its
    `round.yaml`.
-3. **Review** — every `mag art` invocation rewrites
+3. **Review**: every `mag art` invocation rewrites
    `editions/<id>/art/showcase.html`: all generated candidates across all
-   rounds, grouped cover → openers → tails → closing plates, with the
+   rounds, grouped cover -> openers -> tails -> closing plates, with the
    assets `edition.yaml` currently selects badged. `mag art <edition>
    --showcase` rebuilds the page from disk without generating anything.
    Feedback names images as `brief-id vN (round)`.
-4. **Approve** — the editor copies a chosen variant's path (with `alt_text`
+4. **Approve**: the editor copies a chosen variant's path (with `alt_text`
    and `credit`) into `edition.yaml`: `cover.art_path`,
    `articles[].opener_art`, `articles[].tail_art_path`, `closing_plates[]`.
    Approval is only ever this hand edit; process approval is never
    selection.
-5. **Reuse** — `mag produce` rewrites manuscripts; `mag render` stages
+5. **Reuse**: `mag produce` rewrites manuscripts; `mag render` stages
    whatever `edition.yaml` points at. Approved art rides through unlimited
    rewrites untouched.
 
@@ -220,6 +219,6 @@ The render critic reports gaps; it never fills them and never generates:
 - sparse pages and whitespace voids are flagged for the reviewer's eye.
 
 When a rewrite meaningfully changes an article's proposition, its opener may
-no longer fit. That is a staleness question for the editor — regeneration is
+no longer fit. That is a staleness question for the editor: regeneration is
 a decision, not a reflex, and the default is always to keep the approved
 asset.

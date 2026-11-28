@@ -504,7 +504,7 @@ fn filled(cards: &[Entry]) -> Vec<Entry> {
 }
 
 fn sheet(entries: &[Entry], out: &Path, site: &str, labels: bool) -> Result<()> {
-    let labs = Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/labs");
+    let labs = crate::util::assets_dir().join("labs");
     let items = entries
         .iter()
         .map(|e| {

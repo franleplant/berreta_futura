@@ -10,7 +10,7 @@ The spec lists panels; image/out paths are relative to the spec file:
 
 cx,cy = balloon centre; tail = point the tail aims at (the speaker's
 mouth; the drawn tail is capped, tail_len overrides); size = font px.
-The balloon sizes itself around the text. One spec per language —
+The balloon sizes itself around the text. One spec per language:
 regenerating dialog never regenerates art.
 """
 
