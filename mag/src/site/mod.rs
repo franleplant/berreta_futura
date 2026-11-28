@@ -2,6 +2,7 @@ use crate::model::kinds::RenderOperation;
 mod about;
 mod cards;
 pub mod epub;
+mod feed;
 mod html;
 mod images;
 mod logo;

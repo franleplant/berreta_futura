@@ -98,6 +98,9 @@ fn the_site_is_built_from_the_newest_tracked_run_with_every_page_and_the_same_by
         "favicon.svg",
         "apple-touch-icon.png",
         "og.png",
+        "feed.xml",
+        "sitemap.xml",
+        "robots.txt",
     ] {
         assert!(a.contains_key(page), "missing {page}");
     }

@@ -23,7 +23,7 @@ const WIDE_SIZES: &str = "(min-width: 44rem) 40rem, 100vw";
 const COVER_SIZES: &str = "(min-width: 52rem) 20rem, min(22rem, calc(100vw - 2.5rem))";
 const SHELF_SIZES: &str = "(min-width: 56rem) 15rem, (min-width: 40rem) 31vw, 46vw";
 
-type Images = BTreeMap<PathBuf, Image>;
+pub(super) type Images = BTreeMap<PathBuf, Image>;
 
 fn prose(value: &str) -> String {
     escape_html(&educate_reader_quotes(value))
@@ -779,6 +779,11 @@ fn document(page: &Page, site: &SiteConfig, (name, logo): (&str, &str), root: &s
         "<meta property=\"og:image\" content=\"{base}/{image}\">"
     ));
     head.push("<meta name=\"twitter:card\" content=\"summary_large_image\">".to_string());
+    head.push(format!(
+        "<link rel=\"alternate\" type=\"application/atom+xml\" title=\"{}\" href=\"{base}/{}feed.xml\">",
+        escape_html(name),
+        prefix(&page.language)
+    ));
     let mut switch = String::new();
     if let Some((language, path)) = &page.alternate {
         head.push(format!(
@@ -817,7 +822,7 @@ fn document(page: &Page, site: &SiteConfig, (name, logo): (&str, &str), root: &s
     )
 }
 
-fn prefix(language: &str) -> String {
+pub(super) fn prefix(language: &str) -> String {
     match language {
         "en" => String::new(),
         other => format!("{other}/"),
@@ -852,7 +857,7 @@ pub(super) struct Issued<'a> {
 }
 
 impl Issued<'_> {
-    fn dir(&self) -> String {
+    pub(super) fn dir(&self) -> String {
         issue_dir(self.edition)
     }
 
@@ -881,7 +886,7 @@ impl Issued<'_> {
             })
     }
 
-    fn cover_image(&self, images: &Images) -> Option<String> {
+    pub(super) fn cover_image(&self, images: &Images) -> Option<String> {
         let art = self.edition.cover_art.as_deref()?;
         Some(images[art].large().to_string())
     }
@@ -925,7 +930,7 @@ fn download(language: &str, kind: &str, asset: &super::Asset) -> String {
     )
 }
 
-fn formats(assets: Option<&super::Assets>) -> Vec<(&'static str, &super::Asset)> {
+pub(super) fn formats(assets: Option<&super::Assets>) -> Vec<(&'static str, &super::Asset)> {
     let Some(assets) = assets else {
         return Vec::new();
     };
@@ -1359,6 +1364,14 @@ pub fn pages(
         out.push(search_page(language, &own));
         out.push(super::about::page(language, about, name, other)?);
         indexes.push(search_index(language, &own)?);
+        let subtitle = super::about::lede(language, about)?;
+        indexes.push(super::feed::atom(
+            language,
+            (site, name, subtitle),
+            &own,
+            deck,
+            images,
+        ));
         for one in &own {
             out.push(issue_page(one, images));
             for index in 0..one.pieces.len() {
@@ -1381,6 +1394,8 @@ pub fn pages(
         document(&lost_page(name), site, (name, logo), "/"),
     ));
     files.extend(indexes);
+    files.push(super::feed::sitemap(site, &out));
+    files.push(super::feed::robots(site));
     for (_, body) in &mut files {
         *body = web_typography(body);
     }

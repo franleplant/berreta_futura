@@ -63,6 +63,22 @@ fn prose(value: &str) -> String {
     escape_html(&educate_reader_quotes(value))
 }
 
+pub fn lede<'a>(language: &str, about: &'a About) -> Result<&'a str> {
+    let text = match language {
+        "es" => about
+            .about
+            .es
+            .as_ref()
+            .context("magazine.toml needs [about.es] for the Spanish about page")?,
+        _ => &about.about.en,
+    };
+    Ok(text
+        .paragraphs
+        .first()
+        .context("magazine.toml [about] paragraphs is empty")?
+        .as_str())
+}
+
 pub fn page(language: &str, about: &About, name: &str, other: Option<&str>) -> Result<Page> {
     let text = match language {
         "es" => about
@@ -95,7 +111,7 @@ pub fn page(language: &str, about: &About, name: &str, other: Option<&str>) -> R
         alternate: other.map(|o| (o.to_string(), path(o))),
         crumb: String::new(),
         body: format!(
-            "<section class=\"about\">\n<p class=\"kicker\">{}</p>\n<h1>{}</h1>\n<p class=\"lede\">{}</p>\n{paragraphs}<ul class=\"creed\">{creed}</ul>\n<p class=\"credits\">{} {} · <a href=\"mailto:{email}\">{email}</a></p>\n</section>",
+            "<section class=\"about\">\n<p class=\"kicker\">{}</p>\n<h1>{}</h1>\n<p class=\"lede\">{}</p>\n{paragraphs}<ul class=\"creed\">{creed}</ul>\n<p class=\"credits\">{} {} · <a href=\"mailto:{email}\">{email}</a> · <a href=\"../feed.xml\">RSS</a></p>\n</section>",
             label(language),
             escape_html(name),
             prose(lede),
