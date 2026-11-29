@@ -1,6 +1,8 @@
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::cell::Cell;
 
-static BOOK: AtomicBool = AtomicBool::new(false);
+thread_local! {
+    static STYLE: Cell<Style> = const { Cell::new(Style::Classic) };
+}
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Style {
@@ -17,13 +19,27 @@ impl Style {
     }
 }
 
+pub struct Reset(Style);
+
+impl Drop for Reset {
+    fn drop(&mut self) {
+        STYLE.with(|cell| cell.set(self.0));
+    }
+}
+
+pub fn scoped(style: Style) -> Reset {
+    let previous = STYLE.with(|cell| {
+        let prev = cell.get();
+        cell.set(style);
+        prev
+    });
+    Reset(previous)
+}
+
 pub fn set(style: Style) {
-    BOOK.store(style == Style::Book, Ordering::SeqCst);
+    STYLE.with(|cell| cell.set(style));
 }
 
 pub fn current() -> Style {
-    match BOOK.load(Ordering::SeqCst) {
-        true => Style::Book,
-        false => Style::Classic,
-    }
+    STYLE.with(Cell::get)
 }

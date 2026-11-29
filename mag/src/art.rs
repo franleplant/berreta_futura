@@ -2084,11 +2084,12 @@ pub fn cast_sheet_run(args: &CastSheetArgs) -> Result<i32> {
         ensure_ref_placeholder(cmd, &briefs)?;
     }
 
-    let round_dir = PathBuf::from("art-directions")
-        .join("rounds")
-        .join(&stem)
-        .join(crate::caller::now_stamp());
-    crate::caller::create_fresh_dir(&round_dir)?;
+    let round_dir = crate::caller::create_unique_dir(
+        &PathBuf::from("art-directions")
+            .join("rounds")
+            .join(&stem)
+            .join(crate::caller::now_stamp()),
+    )?;
     println!("round dir: {}", round_dir.display());
     write_atomic(
         round_dir.join("briefs.yaml"),
@@ -2757,11 +2758,12 @@ fn run_round(opts: &ArtRun) -> Result<i32> {
     }
     let edition_yaml_text = read(&edition_dir.join("edition.yaml"))?;
 
-    let round_dir = edition_dir
-        .join("art")
-        .join("rounds")
-        .join(crate::caller::now_stamp());
-    crate::caller::create_fresh_dir(&round_dir)?;
+    let round_dir = crate::caller::create_unique_dir(
+        &edition_dir
+            .join("art")
+            .join("rounds")
+            .join(crate::caller::now_stamp()),
+    )?;
 
     println!("round dir: {}", round_dir.display());
 
@@ -2880,11 +2882,12 @@ fn endpaper_round(opts: &ArtRun, edition_dir: &Path, edition_label: &str) -> Res
     let text = read(&edition_dir.join("edition.yaml"))?;
     let spec: EditionFile = parse_yaml(&text).context("parsing edition.yaml")?;
     let cover = settled_cover(&spec, edition_label)?;
-    let round_dir = edition_dir
-        .join("art")
-        .join("rounds")
-        .join(crate::caller::now_stamp());
-    crate::caller::create_fresh_dir(&round_dir)?;
+    let round_dir = crate::caller::create_unique_dir(
+        &edition_dir
+            .join("art")
+            .join("rounds")
+            .join(crate::caller::now_stamp()),
+    )?;
     println!("round dir: {}", round_dir.display());
     let prompt = build_endpaper_prompt(
         &text,
@@ -2959,11 +2962,12 @@ fn card_round(opts: &ArtRun, edition_dir: &Path, edition_label: &str) -> Result<
             });
         }
     }
-    let round_dir = edition_dir
-        .join("art")
-        .join("rounds")
-        .join(crate::caller::now_stamp());
-    crate::caller::create_fresh_dir(&round_dir)?;
+    let round_dir = crate::caller::create_unique_dir(
+        &edition_dir
+            .join("art")
+            .join("rounds")
+            .join(crate::caller::now_stamp()),
+    )?;
     println!("round dir: {}", round_dir.display());
     launch(opts, &briefs, &round_dir, edition_dir, edition_label)
 }

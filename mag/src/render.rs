@@ -163,9 +163,13 @@ pub(crate) fn resolve_field(raw: &str, manifest_dir: &Path) -> PathBuf {
     }
 }
 
-pub(crate) fn resolve_edition_dir(edition: &str) -> Result<PathBuf> {
-    let id = EditionId::resolve(Path::new("."), edition)?;
+pub(crate) fn resolve_edition_dir_in(repo_root: &Path, edition: &str) -> Result<PathBuf> {
+    let id = EditionId::resolve(repo_root, edition)?;
     Ok(Path::new("editions").join(id.as_str()))
+}
+
+pub(crate) fn resolve_edition_dir(edition: &str) -> Result<PathBuf> {
+    resolve_edition_dir_in(Path::new("."), edition)
 }
 
 pub(crate) fn magazine_toml(repo_root: &Path) -> Result<toml::Table> {
@@ -273,13 +277,14 @@ pub(crate) struct EditionInputs {
     pub(crate) article_ids: Vec<String>,
 }
 
-pub(crate) fn load_edition(edition: &str) -> Result<EditionInputs> {
-    let dir = resolve_edition_dir(edition)?;
+pub(crate) fn load_edition_in(repo_root: &Path, edition: &str) -> Result<EditionInputs> {
+    let dir = resolve_edition_dir_in(repo_root, edition)?;
     let yaml_path = dir.join("edition.yaml");
-    if !yaml_path.exists() {
+    let full_yaml_path = repo_root.join(&yaml_path);
+    if !full_yaml_path.exists() {
         bail!("{} not found", yaml_path.display());
     }
-    let yaml: EditionFile = read_spec(&yaml_path)?;
+    let yaml: EditionFile = read_spec(&full_yaml_path)?;
     ensure!(
         !yaml.articles.is_empty(),
         "edition.yaml missing 'articles' list"
@@ -303,13 +308,19 @@ pub(crate) fn load_edition(edition: &str) -> Result<EditionInputs> {
     })
 }
 
+pub(crate) fn load_edition(edition: &str) -> Result<EditionInputs> {
+    load_edition_in(Path::new("."), edition)
+}
+
 pub fn run(args: &RenderArgs) -> Result<i32> {
     let repo_root = std::env::current_dir()
         .context("resolving current directory")?
         .canonicalize()
         .context("canonicalizing repo root")?;
     let edition_dir = resolve_edition_dir(&args.edition)?;
-    let render_dir = edition_dir.join(format!("render-{}", crate::caller::now_stamp()));
+    let render_dir = crate::caller::create_unique_dir(
+        &edition_dir.join(format!("render-{}", crate::caller::now_stamp())),
+    )?;
     let request = request(args, &repo_root)?;
     let result = run_typst(&repo_root, &render_dir, &request, !args.no_legibility);
     if let Err(error) = prune_renders(&edition_dir, &render_dir) {
@@ -392,7 +403,7 @@ pub(crate) fn request(args: &RenderArgs, repo_root: &Path) -> Result<Request> {
         yaml: edition_yaml,
         id: edition_id,
         article_ids,
-    } = load_edition(&args.edition)?;
+    } = load_edition_in(&repo_root, &args.edition)?;
     crate::picks::refuse_rounds(&edition_yaml, &args.edition)?;
     if let Some(wanted) = article.filter(|_| operation == RenderOperation::MeasureArticle) {
         if !article_ids.iter().any(|id| id == wanted) {
@@ -403,10 +414,16 @@ pub(crate) fn request(args: &RenderArgs, repo_root: &Path) -> Result<Request> {
         }
     }
 
-    let content_run = pick_content_run(run_flag, &edition_dir, &article_ids, &edition_yaml)?;
+    let content_run = pick_content_run_in(
+        &repo_root,
+        run_flag,
+        &edition_dir,
+        &article_ids,
+        &edition_yaml,
+    )?;
     let mut staging = Staging::new(repo_root.clone());
     if let Some(run) = &content_run {
-        refuse_unresolved_anchors(run, &edition_yaml, &args.edition)?;
+        refuse_unresolved_anchors(&repo_root.join(run), &edition_yaml, &args.edition)?;
     }
     staging.add(&edition_yaml_path);
     stage_manuscripts(
@@ -425,7 +442,7 @@ pub(crate) fn request(args: &RenderArgs, repo_root: &Path) -> Result<Request> {
         .language
         .clone()
         .unwrap_or_else(|| "en".to_string());
-    let languages = translation_languages(&edition_dir, &primary_language, langs)?;
+    let languages = translation_languages(&repo_root.join(&edition_dir), &primary_language, langs)?;
     stage_translation(&mut staging, &edition_dir, &repo_root, &languages)?;
     stage_source_records(&mut staging, &edition_yaml, &repo_root);
     for article in &edition_yaml.articles {
@@ -500,7 +517,8 @@ fn close_typst(
     writeln!(out, "{}", next_step(out_dir))
 }
 
-pub(crate) fn pick_content_run(
+pub(crate) fn pick_content_run_in(
+    repo_root: &Path,
     run_flag: Option<&str>,
     edition_dir: &Path,
     article_ids: &[String],
@@ -509,23 +527,47 @@ pub(crate) fn pick_content_run(
     let needs_editorial = edition_yaml.editorial.is_some();
     let content_run = match run_flag {
         Some(dir) => {
-            let dir = PathBuf::from(dir);
-            if !run_is_complete(&dir, article_ids, needs_editorial) {
+            let rel = PathBuf::from(dir);
+            let check = if rel.is_absolute() {
+                rel.clone()
+            } else {
+                repo_root.join(&rel)
+            };
+            if !run_is_complete(&check, article_ids, needs_editorial) {
                 bail!(
                     "{} is not a complete run (needs articles/<id>/final.md for: {}, plus editorial/final.md when the edition declares one)",
-                    dir.display(),
+                    rel.display(),
                     article_ids.join(", ")
                 );
             }
-            Some(dir)
+            Some(rel)
         }
-        None => latest_complete_run(edition_dir, article_ids, needs_editorial),
+        None => latest_complete_run(&repo_root.join(edition_dir), article_ids, needs_editorial)
+            .map(|full| {
+                full.strip_prefix(repo_root)
+                    .map_or(full.clone(), Path::to_path_buf)
+            }),
     };
     match &content_run {
         Some(run) => println!("content: {}", run.display()),
         None => println!("content: committed edition files (no complete run found)"),
     }
     Ok(content_run)
+}
+
+pub(crate) fn pick_content_run(
+    run_flag: Option<&str>,
+    edition_dir: &Path,
+    article_ids: &[String],
+    edition_yaml: &EditionFile,
+) -> Result<Option<PathBuf>> {
+    pick_content_run_in(
+        Path::new("."),
+        run_flag,
+        edition_dir,
+        article_ids,
+        edition_yaml,
+    )
 }
 
 fn refuse_unresolved_anchors(run: &Path, edition_yaml: &EditionFile, edition: &str) -> Result<()> {
@@ -663,7 +705,7 @@ fn stage_translation(
     for language in languages.iter().skip(1) {
         let translation_dir = edition_dir.join("translations").join(language);
         let translation_yaml_path = translation_dir.join("edition.yaml");
-        let translation_yaml: TranslationFile = read_spec(&translation_yaml_path)?;
+        let translation_yaml: TranslationFile = read_spec(&repo_root.join(&translation_yaml_path))?;
         staging.add(&translation_yaml_path);
         stage_source_codes(staging, &translation_dir, repo_root);
         if let Some(editorial) = &translation_yaml.editorial {

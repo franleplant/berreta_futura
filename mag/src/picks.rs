@@ -28,6 +28,7 @@ fn resolve(raw: &str, edition_dir: &Path) -> PathBuf {
 }
 
 pub fn promote(edition_dir: &Path) -> Result<Vec<(String, String)>> {
+    let _lock = crate::caller::RepoLock::acquire()?;
     let yaml_path = edition_dir.join("edition.yaml");
     let mut text = std::fs::read_to_string(&yaml_path)?;
     let rounds: BTreeSet<String> = round_paths(&serde_norway::from_str(&text)?)
@@ -39,12 +40,17 @@ pub fn promote(edition_dir: &Path) -> Result<Vec<(String, String)>> {
         picks.len() == moves.len(),
         "two picked candidates share a file name; rename one before promoting"
     );
+    crate::util::parallel(&moves, |(pick, round)| {
+        crate::typeset::art::write_jpeg(&resolve(round, edition_dir), &resolve(pick, edition_dir))
+    })
+    .into_iter()
+    .collect::<Result<Vec<_>>>()?;
     for (pick, round) in &moves {
-        crate::typeset::art::write_jpeg(&resolve(round, edition_dir), &resolve(pick, edition_dir))?;
         text = text.replace(round.as_str(), pick);
     }
     if !moves.is_empty() {
-        std::fs::write(&yaml_path, text)?;
+        serde_norway::from_str::<EditionFile>(&text)?;
+        crate::caller::write_atomic(&yaml_path, text)?;
     }
     Ok(moves)
 }

@@ -1025,6 +1025,21 @@ struct SourceMeta<'a> {
     synopsis: &'a str,
 }
 
+fn yaml_scalar(s: &str) -> String {
+    let probe = format!("k: {s}\n");
+    let plain_ok = !s.is_empty()
+        && !s.contains(['\n', '\r'])
+        && serde_norway::from_str::<serde_norway::Value>(&probe)
+            .ok()
+            .and_then(|v| v.get("k")?.as_str().map(|parsed| parsed == s))
+            == Some(true);
+    if plain_ok {
+        s.to_string()
+    } else {
+        yaml_quote(s)
+    }
+}
+
 fn record_yaml(m: &SourceMeta) -> String {
     let author = if m.author.is_empty() {
         "''".to_string()
@@ -1038,9 +1053,9 @@ fn record_yaml(m: &SourceMeta) -> String {
     };
     let mut out = format!(
         "id: {}\ntitle: {}\nauthor: {author}\nurl: {}\n{site}captured_at: {}\n",
-        m.sid,
+        yaml_scalar(m.sid),
         yaml_quote(m.title),
-        m.url,
+        yaml_scalar(m.url),
         yaml_quote(m.captured_at),
     );
     if !m.published.is_empty() {
@@ -1051,7 +1066,7 @@ fn record_yaml(m: &SourceMeta) -> String {
     } else {
         out += "tags:\n";
         for t in m.tags {
-            out += &format!("- {t}\n");
+            out += &format!("- {}\n", yaml_scalar(t));
         }
     }
     out += &format!("synopsis: {}\n", yaml_quote(m.synopsis));
@@ -1115,34 +1130,7 @@ fn capture_prompt(html: &str, url: &str) -> Result<String> {
     ))
 }
 
-struct StateLock(PathBuf);
-
-impl StateLock {
-    fn acquire() -> Result<Self> {
-        let path = PathBuf::from(".magazine/capture.lock");
-        fs::create_dir_all(".magazine")?;
-        for _ in 0..1200 {
-            match fs::OpenOptions::new()
-                .write(true)
-                .create_new(true)
-                .open(&path)
-            {
-                Ok(_) => return Ok(Self(path)),
-                Err(_) => std::thread::sleep(std::time::Duration::from_millis(500)),
-            }
-        }
-        bail!(
-            "timed out waiting for {} (stale lock from a crashed capture? delete it)",
-            path.display()
-        );
-    }
-}
-
-impl Drop for StateLock {
-    fn drop(&mut self) {
-        let _ = fs::remove_file(&self.0);
-    }
-}
+type StateLock = caller::RepoLock;
 
 fn publish_source(
     m: &SourceMeta,
@@ -1208,6 +1196,25 @@ fn intake_edition(root: &Path) -> Result<String> {
         .context("no --edition and no [intake] edition in magazine.toml")
 }
 
+fn toml_comment_start(line: &str) -> Option<usize> {
+    let mut quote: Option<char> = None;
+    let mut escaped = false;
+    for (idx, ch) in line.char_indices() {
+        if escaped {
+            escaped = false;
+            continue;
+        }
+        match (quote, ch) {
+            (Some('"'), '\\') => escaped = true,
+            (Some(q), c) if c == q => quote = None,
+            (None, '"' | '\'') => quote = Some(ch),
+            (None, '#') => return Some(idx),
+            _ => {}
+        }
+    }
+    None
+}
+
 fn set_intake_edition(text: &str, edition: &str) -> Result<String> {
     let mut lines: Vec<String> = text.lines().map(str::to_string).collect();
     let section = lines
@@ -1221,7 +1228,7 @@ fn set_intake_edition(text: &str, edition: &str) -> Result<String> {
         .position(|l| l.split('=').next().is_some_and(|k| k.trim() == "edition"))
         .context("magazine.toml [intake] has no edition key")?;
     let line = &mut lines[section + 1 + key];
-    let comment = line.find('#').map_or("", |i| &line[i..]);
+    let comment = toml_comment_start(line).map_or("", |i| &line[i..]);
     let tail = if comment.is_empty() {
         String::new()
     } else {
@@ -1443,6 +1450,7 @@ fn served_as_pdf(url: &str) -> bool {
 }
 
 fn fetched_pdf(url: &str) -> Result<Option<PathBuf>> {
+    static PDF_SEQ: AtomicUsize = AtomicUsize::new(0);
     if !url
         .split('?')
         .next()
@@ -1454,7 +1462,8 @@ fn fetched_pdf(url: &str) -> Result<Option<PathBuf>> {
         return Ok(None);
     }
     fs::create_dir_all(RAW_DIR)?;
-    let tmp = PathBuf::from(RAW_DIR).join("fetched.pdf");
+    let seq = PDF_SEQ.fetch_add(1, Ordering::Relaxed);
+    let tmp = PathBuf::from(RAW_DIR).join(format!("fetched-{}-{seq}.pdf", std::process::id()));
     let out = Command::new("curl")
         .args(["-sL", "--max-time", "180", "-A", USER_AGENT, "--fail", "-o"])
         .arg(&tmp)
@@ -1462,13 +1471,18 @@ fn fetched_pdf(url: &str) -> Result<Option<PathBuf>> {
         .output()
         .context("spawning curl")?;
     if !out.status.success() {
+        let _ = fs::remove_file(&tmp);
         bail!(
             "fetching {url} failed (curl exit {})",
             out.status.code().unwrap_or(-1)
         );
     }
     let magic = fs::read(&tmp)?;
-    Ok(magic.starts_with(b"%PDF").then_some(tmp))
+    if !magic.starts_with(b"%PDF") {
+        let _ = fs::remove_file(&tmp);
+        return Ok(None);
+    }
+    Ok(Some(tmp))
 }
 
 fn transcribe(html: &str, url: &str, sid: &str, spec: &ModelSpec) -> Result<(Extraction, String)> {
@@ -1570,6 +1584,35 @@ fn write_raw(pdf: Option<&PathBuf>, html: &str, sid: &str) -> Result<()> {
     Ok(())
 }
 
+fn curate_source(
+    src_dir: &Path,
+    extraction_article: &str,
+    html: &str,
+    title: &str,
+    url: &str,
+    spec: &ModelSpec,
+) -> Result<(String, usize)> {
+    let media_dir = src_dir.join("media");
+    fs::create_dir_all(&media_dir)?;
+    let labeled = snap_image_urls(&label_fences(extraction_article, html), html);
+    let curated = localize_images(&labeled, &media_dir)
+        .and_then(|(article, _)| crate::curate::curate(&article, title, &media_dir, spec))
+        .and_then(|article| enough_text(&article, url).map(|()| article));
+    let article = match curated {
+        Ok(v) => v,
+        Err(e) => {
+            let _ = fs::remove_dir_all(src_dir);
+            return Err(e);
+        }
+    };
+    let image_count = fs::read_dir(&media_dir)?.count();
+    write_atomic(
+        src_dir.join("article.md"),
+        article.trim_end().to_string() + "\n",
+    )?;
+    Ok((article, image_count))
+}
+
 pub fn run(args: &CaptureArgs) -> Result<i32> {
     if let Some(sid) = &args.refresh {
         return refresh(args, sid);
@@ -1619,24 +1662,8 @@ pub fn run(args: &CaptureArgs) -> Result<i32> {
         None => transcribe(&html, url, &sid, spec)?,
     };
 
-    let media_dir = src_dir.join("media");
-    fs::create_dir_all(&media_dir)?;
-    let labeled = snap_image_urls(&label_fences(&extraction.article, &html), &html);
-    let curated = localize_images(&labeled, &media_dir)
-        .and_then(|(article, _)| crate::curate::curate(&article, &title, &media_dir, spec))
-        .and_then(|article| enough_text(&article, url).map(|()| article));
-    let article = match curated {
-        Ok(v) => v,
-        Err(e) => {
-            let _ = fs::remove_dir_all(&src_dir);
-            return Err(e);
-        }
-    };
-    let image_count = fs::read_dir(&media_dir)?.count();
-    write_atomic(
-        src_dir.join("article.md"),
-        article.trim_end().to_string() + "\n",
-    )?;
+    let (article, image_count) =
+        curate_source(&src_dir, &extraction.article, &html, &title, url, spec)?;
 
     let captured_at = iso_now();
     let author =
@@ -1662,9 +1689,14 @@ pub fn run(args: &CaptureArgs) -> Result<i32> {
         (join_article.is_none() && edition.is_some()).then(|| launch_mode(&article, &sid))?
     });
     let lock = StateLock::acquire()?;
+    let was_new_edition = edition.is_some_and(|ed| !root.join("editions").join(ed).exists());
     publish_source(&meta, &src_dir, edition, join_article, mode)?;
-    if let Some(toml) = new_toml {
-        write_atomic(root.join("magazine.toml"), toml)?;
+    if let Some(ed) = edition.filter(|_| was_new_edition || new_toml.is_some()) {
+        let fresh_toml = fs::read_to_string(root.join("magazine.toml"))?;
+        write_atomic(
+            root.join("magazine.toml"),
+            set_intake_edition(&fresh_toml, ed)?,
+        )?;
     }
     drop(lock);
 

@@ -123,6 +123,7 @@ pub fn run(args: &PublishArgs) -> Result<i32> {
         .as_str()
         .context("edition.yaml has no title")?;
     let current = current_digests(&site.repo, &tag, &format!("Issue {edition}: {title}"))?;
+    let _lock = crate::caller::RepoLock::acquire()?;
     let mut record = publish_record(&path)?;
     for one in uploads {
         match current.contains(&format!("{}:{}", one.name, one.asset.sha256)) {

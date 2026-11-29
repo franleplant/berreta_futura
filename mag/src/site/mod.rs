@@ -10,7 +10,7 @@ mod logo;
 use crate::model::manifest::{load_translation, Edition};
 use crate::model::shared::parse_yaml;
 use crate::model::spec::EditionFile;
-use crate::render::{request, resolve_edition_dir, RenderArgs};
+use crate::render::{request, resolve_edition_dir_in, RenderArgs};
 use anyhow::{bail, ensure, Context, Result};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -85,8 +85,8 @@ const FONTS: [&str; 11] = [
     "inter/LICENSE.txt",
 ];
 
-fn check_font_coverage(root: &Path, files: &[(String, String)]) -> Result<()> {
-    let text = fs::read_to_string(root.join("mag/assets/fonts/web/coverage.txt"))
+fn check_font_coverage(files: &[(String, String)]) -> Result<()> {
+    let text = fs::read_to_string(crate::util::assets_dir().join("fonts/web/coverage.txt"))
         .context("reading web/coverage.txt; run tools/webfonts.py")?;
     let bound = |s: &str| u32::from_str_radix(s, 16).unwrap_or(u32::MAX);
     let stacks: Vec<(&str, Vec<(u32, u32)>)> = text
@@ -233,14 +233,7 @@ impl SiteArgs {
 }
 
 pub struct AtHead {
-    live: PathBuf,
     _lock: fs::File,
-}
-
-impl Drop for AtHead {
-    fn drop(&mut self) {
-        std::env::set_current_dir(&self.live).ok();
-    }
 }
 
 fn git(dir: &Path, args: &[&str]) -> Result<String> {
@@ -288,11 +281,7 @@ pub fn at_head(live: &Path) -> Result<(PathBuf, AtHead)> {
         &snapshot,
         &["checkout", "--quiet", "--force", "--detach", &head],
     )?;
-    std::env::set_current_dir(&snapshot)?;
-    let guard = AtHead {
-        live: live.to_path_buf(),
-        _lock: lock,
-    };
+    let guard = AtHead { _lock: lock };
     Ok((snapshot, guard))
 }
 
@@ -335,7 +324,7 @@ fn build(args: &SiteArgs) -> Result<()> {
         &name,
         &logo.inline,
     )?;
-    check_font_coverage(&root, &files)?;
+    check_font_coverage(&files)?;
     for (path, body) in &files {
         let target = args.out.join(path);
         fs::create_dir_all(target.parent().context("a page has no parent")?)?;
@@ -348,7 +337,10 @@ fn build(args: &SiteArgs) -> Result<()> {
     fs::create_dir_all(&fonts)?;
     for font in FONTS {
         let name = font.replace("web/", "").replace('/', "-");
-        fs::copy(root.join("mag/assets/fonts").join(font), fonts.join(name))?;
+        fs::copy(
+            crate::util::assets_dir().join("fonts").join(font),
+            fonts.join(name),
+        )?;
     }
     println!(
         "site: {} pages, {} images, {} bytes in {}",
@@ -453,7 +445,7 @@ fn scratch_root() -> PathBuf {
 }
 
 pub fn issue(root: &Path, id: &str) -> Result<Issue> {
-    let dir = resolve_edition_dir(id)?;
+    let dir = resolve_edition_dir_in(root, id)?;
     let rel = dir.to_string_lossy().replace('\\', "/");
     let yaml: EditionFile = parse_yaml(&committed_text(root, &format!("{rel}/edition.yaml"))?)?;
     let articles: Vec<String> = yaml

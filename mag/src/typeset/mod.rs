@@ -72,6 +72,7 @@ pub(crate) fn run_request(
     .context("staging magazine.toml")?;
     println!("staged {rows} inputs into {}", staged.display());
     let base = layout::edition(&staged, &request.edition_id, &request.publication_name)?;
+    let _style = style::scoped(style::Style::of(base.format.typesetting.as_deref()));
     let hyphenation =
         hyphen::Hyphenation::from_settings(crate::render::magazine_toml(repo_root)?.get("render"))
             .map_err(anyhow::Error::msg)?;

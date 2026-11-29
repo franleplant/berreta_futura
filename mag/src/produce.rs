@@ -1205,11 +1205,9 @@ pub fn run(args: &ProduceArgs) -> Result<i32> {
             fs::create_dir_all(&dir)?;
             dir
         }
-        None => {
-            let dir = edition_dir.join(format!("run-{}", crate::caller::now_stamp()));
-            crate::caller::create_fresh_dir(&dir)?;
-            dir
-        }
+        None => crate::caller::create_unique_dir(
+            &edition_dir.join(format!("run-{}", crate::caller::now_stamp())),
+        )?,
     };
     write_atomic(run_dir.join("plan.yaml"), serde_norway::to_string(&plan)?)?;
     let caller = Arc::new(Caller::new(&run_dir));

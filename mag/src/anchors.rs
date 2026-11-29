@@ -167,10 +167,31 @@ fn resolve(
     )
 }
 
+fn quoted_end(value: &str, quote: char) -> usize {
+    let mut chars = value[quote.len_utf8()..].char_indices().peekable();
+    while let Some((idx, ch)) = chars.next() {
+        if quote == '\'' && ch == '\'' {
+            if chars.peek().is_some_and(|(_, next)| *next == '\'') {
+                chars.next();
+                continue;
+            }
+            return quote.len_utf8() + idx + 1;
+        }
+        if quote == '"' && ch == '\\' {
+            chars.next();
+            continue;
+        }
+        if ch == quote {
+            return quote.len_utf8() + idx + 1;
+        }
+    }
+    value.len()
+}
+
 fn inline_comment(line: &str) -> &str {
     let value = line.trim_start().trim_start_matches("anchor:").trim_start();
     let skip = match value.chars().next() {
-        Some(quote @ ('\'' | '"')) => value[1..].find(quote).map_or(value.len(), |i| i + 2),
+        Some(quote @ ('\'' | '"')) => quoted_end(value, quote),
         _ => 0,
     };
     value[skip..]
@@ -229,23 +250,23 @@ pub(crate) fn reanchor(
     model: &ModelSpec,
 ) -> Result<Vec<String>> {
     let caller = Caller::new(run);
+    let jobs: Vec<_> = edition
+        .articles
+        .iter()
+        .filter(|a| !a.id.is_empty())
+        .filter_map(|article| {
+            let manuscript = final_md(run, &article.id);
+            let headings = manuscript_headings(&manuscript);
+            let pending = pending_figures(article, &headings);
+            (!pending.is_empty()).then_some((article, manuscript, headings, pending))
+        })
+        .collect();
+    let results = crate::util::parallel(&jobs, |(article, manuscript, headings, pending)| {
+        resolve(&caller, model, &article.id, manuscript, headings, pending)
+    });
     let (mut edits, mut dropped) = (Vec::new(), Vec::new());
-    for article in edition.articles.iter().filter(|a| !a.id.is_empty()) {
-        let manuscript = final_md(run, &article.id);
-        let headings = manuscript_headings(&manuscript);
-        let pending = pending_figures(article, &headings);
-        if pending.is_empty() {
-            continue;
-        }
-        let answers = resolve(
-            &caller,
-            model,
-            &article.id,
-            &manuscript,
-            &headings,
-            &pending,
-        )?;
-        for (figure, answer) in pending.iter().zip(answers) {
+    for ((article, _, _, pending), answers) in jobs.into_iter().zip(results) {
+        for (figure, answer) in pending.iter().zip(answers?) {
             match answer {
                 Some(heading) => {
                     println!(
@@ -262,10 +283,10 @@ pub(crate) fn reanchor(
         }
     }
     if !edits.is_empty() {
-        std::fs::write(
-            yaml_path,
-            patch_anchor_lines(&std::fs::read_to_string(yaml_path)?, &edits)?,
-        )?;
+        let _lock = crate::caller::RepoLock::acquire()?;
+        let patched = patch_anchor_lines(&std::fs::read_to_string(yaml_path)?, &edits)?;
+        crate::model::shared::parse_yaml::<EditionFile>(&patched)?;
+        crate::caller::write_atomic(yaml_path, patched)?;
         println!(
             "patched {} anchor(s) in {}",
             edits.len(),

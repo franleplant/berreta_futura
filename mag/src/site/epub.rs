@@ -184,6 +184,27 @@ fn cover(args: &EpubArgs, dir: &Path, language: &str) -> Result<PathBuf> {
         })
 }
 
+fn seed_book(cover_path: &Path) -> Result<Book> {
+    let mut book = Book {
+        files: Vec::new(),
+        manifest: Vec::new(),
+    };
+    let (bytes, _, _) = jpeg(cover_path)?;
+    book.add("images/cover.jpg", "image/jpeg", "cover-image", bytes);
+    let assets = crate::util::assets_dir();
+    book.add(
+        "style.css",
+        "text/css",
+        "",
+        fs::read(assets.join("epub.css"))?,
+    );
+    for font in FONTS {
+        let bytes = fs::read(assets.join("fonts/source-serif-4").join(font))?;
+        book.add(&format!("fonts/{font}"), "font/ttf", "", bytes);
+    }
+    Ok(book)
+}
+
 pub fn run(args: &EpubArgs) -> Result<i32> {
     let root = std::env::current_dir()?.canonicalize()?;
     let (site, issue) = {
@@ -196,25 +217,9 @@ pub fn run(args: &EpubArgs) -> Result<i32> {
         .find(|e| e.language == args.lang)
         .with_context(|| format!("edition {} has no {} language", args.edition, args.lang))?;
     let language = edition.language.as_str();
-    let mut book = Book {
-        files: Vec::new(),
-        manifest: Vec::new(),
-    };
-    let dir = crate::render::resolve_edition_dir(&args.edition)?;
-    let cover = cover(args, &dir, language)?;
-    let (bytes, _, _) = jpeg(&cover)?;
-    book.add("images/cover.jpg", "image/jpeg", "cover-image", bytes);
+    let dir = crate::render::resolve_edition_dir_in(&root, &args.edition)?;
+    let mut book = seed_book(&cover(args, &dir, language)?)?;
     let images = images(edition, &mut book)?;
-    book.add(
-        "style.css",
-        "text/css",
-        "",
-        include_bytes!("../../assets/epub.css").to_vec(),
-    );
-    for font in FONTS {
-        let bytes = fs::read(root.join("mag/assets/fonts/source-serif-4").join(font))?;
-        book.add(&format!("fonts/{font}"), "font/ttf", "", bytes);
-    }
     let mut spine = Vec::new();
     let mut add_page = |book: &mut Book, name: &str, title: &str, body: &str, nav: bool| {
         spine.push(format!("f{}", book.manifest.len()));

@@ -72,13 +72,43 @@ fn referenced_source_ids(plan_text: &str) -> Result<std::collections::HashSet<St
 fn append_rows(plan_text: &str, rows: &[serde_norway::Value]) -> Result<String> {
     let before: serde_norway::Value =
         serde_norway::from_str(plan_text).context("parsing existing plan.yaml")?;
-    let before_len = before
+    let existing = before
         .get("articles")
         .and_then(|v| v.as_sequence())
-        .map(std::vec::Vec::len)
         .ok_or_else(|| anyhow!("existing plan.yaml has no articles list"))?;
+    let before_len = existing.len();
+    let mut taken: std::collections::HashSet<String> = existing
+        .iter()
+        .filter_map(|a| a.get("id").and_then(|v| v.as_str()).map(str::to_string))
+        .collect();
+    let mut deduped = rows.to_vec();
+    for row in &mut deduped {
+        let Some(map) = row.as_mapping_mut() else {
+            continue;
+        };
+        let id_key = serde_norway::Value::String("id".to_string());
+        let current = map
+            .get(&id_key)
+            .and_then(|v| v.as_str())
+            .unwrap_or_default()
+            .to_string();
+        let fallback = map
+            .get(serde_norway::Value::String("source_ids".to_string()))
+            .and_then(|v| v.as_sequence())
+            .and_then(|s| s.first())
+            .and_then(|v| v.as_str())
+            .unwrap_or(&current)
+            .to_string();
+        let chosen = if taken.contains(&current) && taken.insert(fallback.clone()) {
+            fallback
+        } else {
+            taken.insert(current.clone());
+            current
+        };
+        map.insert(id_key, serde_norway::Value::String(chosen));
+    }
 
-    let rows_text = serde_norway::to_string(&serde_norway::Value::Sequence(rows.to_vec()))?;
+    let rows_text = serde_norway::to_string(&serde_norway::Value::Sequence(deduped))?;
     let mut appended = plan_text.to_string();
     if !appended.ends_with('\n') {
         appended.push('\n');
@@ -125,12 +155,13 @@ fn join_article(plan_text: &str, article: &str, sid: &str) -> Result<String> {
         .position(|l| {
             l.trim_end() == format!("- id: {article}")
                 || l.trim_end() == format!("- id: '{article}'")
+                || l.trim_end() == format!("- id: \"{article}\"")
         })
         .ok_or_else(|| {
             let ids: Vec<String> = lines
                 .iter()
                 .filter_map(|l| l.strip_prefix("- id: "))
-                .map(|s| s.trim().trim_matches('\'').to_string())
+                .map(|s| s.trim().trim_matches(['\'', '"']).to_string())
                 .collect();
             anyhow!(
                 "plan.yaml has no article '{article}'; existing articles: {}",
@@ -285,6 +316,14 @@ pub fn run(args: &PlanArgs) -> Result<i32> {
     ids.sort();
     for sid in &ids {
         row_from_record(sid, None).with_context(|| format!("plan source {sid}"))?;
+        let article_md = PathBuf::from("library/sources")
+            .join(sid)
+            .join("article.md");
+        ensure!(
+            article_md.is_file(),
+            "source '{sid}' has record.yaml but is missing {}",
+            article_md.display()
+        );
     }
     println!(
         "{} covers {} source(s), each with a record and article; next: mag produce {}",

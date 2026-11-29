@@ -82,6 +82,29 @@ impl ModelSpec {
     }
 }
 
+pub struct RepoLock(fs::File);
+
+impl Drop for RepoLock {
+    fn drop(&mut self) {
+        let _ = self.0.unlock();
+    }
+}
+
+impl RepoLock {
+    pub fn acquire_in(root: &Path) -> Result<Self> {
+        let dir = root.join(".magazine");
+        fs::create_dir_all(&dir)?;
+        let file =
+            fs::File::create(dir.join("repo.lock")).context("creating .magazine/repo.lock")?;
+        file.lock().context("locking .magazine/repo.lock")?;
+        Ok(Self(file))
+    }
+
+    pub fn acquire() -> Result<Self> {
+        Self::acquire_in(Path::new("."))
+    }
+}
+
 pub fn create_fresh_dir(path: &Path) -> Result<()> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)?;
@@ -94,12 +117,36 @@ pub fn create_fresh_dir(path: &Path) -> Result<()> {
     })
 }
 
+pub fn create_unique_dir(base: &Path) -> Result<PathBuf> {
+    if let Some(parent) = base.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    if fs::create_dir(base).is_ok() {
+        return Ok(base.to_path_buf());
+    }
+    let stem = base
+        .file_name()
+        .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
+    for seq in 2..=999 {
+        let candidate = base.with_file_name(format!("{stem}-{seq}"));
+        if fs::create_dir(&candidate).is_ok() {
+            return Ok(candidate);
+        }
+    }
+    bail!("could not create unique directory for {}", base.display())
+}
+
 pub fn write_atomic(path: impl AsRef<Path>, bytes: impl AsRef<[u8]>) -> Result<()> {
+    static SEQ: AtomicUsize = AtomicUsize::new(0);
     let path = path.as_ref();
+    if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
+        fs::create_dir_all(parent).with_context(|| format!("creating {}", parent.display()))?;
+    }
     let name = path
         .file_name()
         .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
-    let tmp = path.with_file_name(format!(".{name}.{}.tmp", std::process::id()));
+    let seq = SEQ.fetch_add(1, Ordering::Relaxed);
+    let tmp = path.with_file_name(format!(".{name}.{}.{seq}.tmp", std::process::id()));
     fs::write(&tmp, bytes)
         .and_then(|()| fs::rename(&tmp, path))
         .inspect_err(|_| {
