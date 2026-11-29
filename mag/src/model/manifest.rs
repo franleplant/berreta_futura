@@ -324,7 +324,10 @@ fn article_identity(index: usize, row: &ArticleRow, errors: &mut Vec<String>) ->
         ("short_title", row.short_title.is_empty()),
         ("opener_variant", row.opener_variant.is_empty()),
         ("author", row.author.is_empty()),
-        ("source_ids", row.source_ids.is_empty()),
+        (
+            "source_ids",
+            row.source_ids.is_empty() && row.content_mode != Some(ContentMode::Map),
+        ),
         ("manuscript", row.manuscript.is_empty()),
     ]);
     if !missing.is_empty() {

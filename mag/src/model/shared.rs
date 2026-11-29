@@ -128,7 +128,7 @@ pub fn byline_roster(author: &str) -> String {
 }
 
 pub fn ui(language: &str, key: &str) -> String {
-    const ENGLISH: [(&str, &str); 23] = [
+    const ENGLISH: [(&str, &str); 25] = [
         ("issue", "Issue"),
         ("contents", "Contents"),
         ("sources", "Sources"),
@@ -141,6 +141,8 @@ pub fn ui(language: &str, key: &str) -> String {
         ("article", "ARTICLE"),
         ("in_a_nutshell", "IN A NUTSHELL"),
         ("explainer", "EXPLAINER"),
+        ("guide", "GUIDE"),
+        ("map", "MAP"),
         ("original_editorial", "ORIGINAL EDITORIAL"),
         ("source_introduction", "THE SOURCE"),
         ("source_record", "SOURCE RECORD"),
@@ -153,7 +155,7 @@ pub fn ui(language: &str, key: &str) -> String {
         ("model_card", "MODEL CARD"),
         ("brief", "IN BRIEF"),
     ];
-    const SPANISH: [(&str, &str); 23] = [
+    const SPANISH: [(&str, &str); 25] = [
         ("issue", "Número"),
         ("contents", "Índice"),
         ("sources", "Fuentes"),
@@ -166,6 +168,8 @@ pub fn ui(language: &str, key: &str) -> String {
         ("article", "ARTÍCULO"),
         ("in_a_nutshell", "EN POCAS PALABRAS"),
         ("explainer", "EXPLICADO"),
+        ("guide", "GUÍA"),
+        ("map", "MAPA"),
         ("original_editorial", "EDITORIAL ORIGINAL"),
         ("source_introduction", "LA FUENTE"),
         ("source_record", "REGISTRO DE FUENTE"),

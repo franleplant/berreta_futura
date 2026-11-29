@@ -14,9 +14,11 @@ side-by-side evidence, not by accretion.
 | `article.md` | `faithful_synthesis`, `faithful_edit` | general articles |
 | `in-a-nutshell.md` | `in_a_nutshell` | `{topic}` is replaced with the article title from the plan row |
 | `explainer.md` | `explainer` | multi-source teaching piece: user, developer, then internals; `{topic}` as above |
+| `guide.md` | `guide` | multi-source teaching piece on a topic or technique; `{topic}` as above |
+| `map.md` | `map` | issue-level map written after the other articles, receiving `<issue_articles>` and optional `<sources>` |
 | `brief.md` | `brief` | one-page news brief capped at 400 words |
 
-How a writer call is assembled (this is the *whole* prompt):
+How a writer call is assembled (this is the *whole* prompt; `<issue_articles>` is included for `map`, and `<editorial_notes>` when `edition.notes` or article `angle`/`notes` is set in `plan.yaml`):
 
 ```
 <sources>
