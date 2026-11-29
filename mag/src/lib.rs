@@ -12,6 +12,7 @@ pub mod highlight;
 pub mod impose;
 pub mod model;
 pub mod modelcard;
+pub mod observe;
 pub mod package;
 pub mod pdf_text;
 mod picks;

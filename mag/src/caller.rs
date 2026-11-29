@@ -345,8 +345,14 @@ impl Caller {
             };
             let (result_text, cost, seconds) = match run(&sent) {
                 Ok(v) => v,
-                Err(CallError::Timeout(e)) => bail!("{label}: model call timed out: {e}"),
+                Err(CallError::Timeout(e)) => {
+                    let _ =
+                        self.log_attempt(label, spec, 0.0, None, attempt, ("timeout", Some(&e)));
+                    bail!("{label}: model call timed out: {e}");
+                }
                 Err(CallError::Transport(e)) => {
+                    let _ =
+                        self.log_attempt(label, spec, 0.0, None, attempt, ("transport", Some(&e)));
                     transport = Some(e);
                     if attempt < CALL_RETRIES {
                         thread::sleep(self.backoff * 2u32.pow(attempt));
@@ -364,11 +370,20 @@ impl Caller {
             self.calls.fetch_add(1, Ordering::SeqCst);
             match parse(&result_text) {
                 Ok(parsed) => {
-                    self.log_and_print(label, spec, seconds, cost, attempt)?;
+                    self.log_attempt(label, spec, seconds, cost, attempt, ("ok", None))?;
                     return Ok(parsed);
                 }
                 Err(e) => {
-                    rejection = Some(e.to_string());
+                    let msg = e.to_string();
+                    let _ = self.log_attempt(
+                        label,
+                        spec,
+                        seconds,
+                        cost,
+                        attempt,
+                        ("rejected", Some(&msg)),
+                    );
+                    rejection = Some(msg);
                     last_reply = Some(result_text);
                 }
             }
@@ -401,20 +416,25 @@ impl Caller {
         Some(path)
     }
 
-    fn log_and_print(
+    fn log_attempt(
         &self,
         label: &str,
         spec: &ModelSpec,
         seconds: f64,
         cost: Option<f64>,
         attempt: u32,
+        (outcome, error): (&str, Option<&str>),
     ) -> Result<()> {
+        let short_err = error.map(crate::observe::first_line);
         let line = serde_json::json!({
+            "ts": now_stamp(),
             "label": label,
             "model": spec.full,
             "seconds": round1(seconds),
             "usd": cost.map(round4),
             "attempt": attempt,
+            "outcome": outcome,
+            "error": short_err,
         });
         {
             let _guard = self.log_lock.lock().unwrap();
@@ -425,9 +445,22 @@ impl Caller {
                 .with_context(|| format!("opening {}", self.log_path.display()))?;
             writeln!(f, "{line}")?;
         }
-        let shown = cost.map_or_else(|| "cost unknown".to_string(), |usd| format!("${usd:.2}"));
-        println!("    {label} [{}] {seconds:.0}s {shown}", spec.full);
-        std::io::stdout().flush().ok();
+        crate::observe::record_call(
+            label,
+            &spec.full,
+            attempt,
+            seconds,
+            cost,
+            outcome,
+            short_err.as_deref(),
+        );
+        if outcome == "ok" {
+            let shown = cost.map_or_else(|| "cost unknown".to_string(), |usd| format!("${usd:.2}"));
+            println!("    {label} [{}] {seconds:.0}s {shown}", spec.full);
+            std::io::stdout().flush().ok();
+        } else if let Some(err) = &short_err {
+            eprintln!("    {label} attempt {attempt} {outcome} ({seconds:.0}s): {err}");
+        }
         Ok(())
     }
 

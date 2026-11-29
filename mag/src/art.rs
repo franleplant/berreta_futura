@@ -862,6 +862,12 @@ fn generate_all(
                     "error": if ok { None } else { Some(outcome.as_str()) },
                 });
                 writeln!(log.lock().unwrap(), "{line}").ok();
+                crate::observe::record_image(
+                    &format!("{brief} v{variant}"),
+                    started.elapsed().as_secs_f64(),
+                    if ok { outcome.as_str() } else { "failed" },
+                    if ok { None } else { Some(outcome.as_str()) },
+                );
                 let item = GeneratedItem {
                     brief: brief.clone(),
                     variant: *variant,

@@ -1,10 +1,11 @@
 use anyhow::Result;
 use clap::{Parser, Subcommand};
 use mag::{
-    anchors, art, book, capture, cards, plan_cmd, print_cmd, produce, publish, render, site,
-    sourcecodes, translate,
+    anchors, art, book, capture, cards, observe, plan_cmd, print_cmd, produce, publish, render,
+    site, sourcecodes, translate,
 };
 use std::path::Path;
+use std::time::Instant;
 
 #[derive(Parser)]
 #[command(name = "mag", about = "sources in, edition content out")]
@@ -56,6 +57,42 @@ enum Cmd {
     Epub(site::epub::EpubArgs),
     /// Upload an approved edition PDF (and EPUB) to the issue GitHub Release and record the links in editions/<edition>/publish.yaml
     Publish(publish::PublishArgs),
+    /// Inspect pipeline cost, timing, retries, art waste, and gate rejections across historical runs and .magazine/events.jsonl
+    Stats(observe::StatsArgs),
+}
+
+fn cmd_meta(cmd: &Cmd) -> (&'static str, Option<String>) {
+    match cmd {
+        Cmd::Plan(a) => ("plan", Some(a.edition.clone())),
+        Cmd::Capture(a) => ("capture", a.edition.clone()),
+        Cmd::Cards(_) => ("cards", None),
+        Cmd::Book(_) => ("book", None),
+        Cmd::Print(_) => ("print", None),
+        Cmd::Produce(a) => (
+            "produce",
+            a.plan
+                .parent()
+                .and_then(|p| p.file_name())
+                .map(|n| n.to_string_lossy().into_owned()),
+        ),
+        Cmd::Translate(a) => (
+            "translate",
+            a.run_dir
+                .parent()
+                .and_then(|p| p.file_name())
+                .map(|n| n.to_string_lossy().into_owned()),
+        ),
+        Cmd::Art(a) => ("art", Some(a.edition.clone())),
+        Cmd::CastSheet(_) => ("cast-sheet", None),
+        Cmd::CastCheck(a) => ("cast-check", Some(a.edition.clone())),
+        Cmd::SourceCodes(a) => ("source-codes", Some(a.edition.clone())),
+        Cmd::Anchors(a) => ("anchors", Some(a.edition.clone())),
+        Cmd::Render(a) => ("render", a.edition.clone()),
+        Cmd::Site(_) => ("site", None),
+        Cmd::Epub(a) => ("epub", Some(a.edition.clone())),
+        Cmd::Publish(a) => ("publish", Some(a.edition.clone())),
+        Cmd::Stats(_) => ("stats", None),
+    }
 }
 
 fn main() {
@@ -68,13 +105,8 @@ fn main() {
     }
 }
 
-fn run(cli: Cli) -> Result<i32> {
-    if !Path::new("prompts").is_dir() {
-        anyhow::bail!(
-            "must run from the repo root: no ./prompts directory found in the current directory"
-        );
-    }
-    match cli.cmd {
+fn dispatch(cmd: Cmd) -> Result<i32> {
+    match cmd {
         Cmd::Plan(args) => plan_cmd::run(&args),
         Cmd::Capture(args) => capture::run(&args),
         Cmd::Cards(args) => cards::run(&args),
@@ -91,5 +123,29 @@ fn run(cli: Cli) -> Result<i32> {
         Cmd::Site(args) => site::run(&args),
         Cmd::Epub(args) => site::epub::run(&args),
         Cmd::Publish(args) => publish::run(&args),
+        Cmd::Stats(args) => observe::run(&args),
     }
+}
+
+fn run(cli: Cli) -> Result<i32> {
+    if !Path::new("prompts").is_dir() {
+        anyhow::bail!(
+            "must run from the repo root: no ./prompts directory found in the current directory"
+        );
+    }
+    let (name, edition) = cmd_meta(&cli.cmd);
+    let track = name != "stats";
+    if track {
+        observe::init(name, edition);
+    }
+    let started = Instant::now();
+    let result = dispatch(cli.cmd);
+    if track {
+        let secs = started.elapsed().as_secs_f64();
+        match &result {
+            Ok(code) => observe::record_cmd(secs, *code, None),
+            Err(e) => observe::record_cmd(secs, 1, Some(&format!("{e:#}"))),
+        }
+    }
+    result
 }
