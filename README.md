@@ -5,13 +5,18 @@ public web site. `mag`, a Rust CLI in `mag/`, runs the whole pipeline.
 
 ## Setup
 
+With [Nix](https://install.determinate.systems/nix) and [devenv](https://devenv.sh):
+
 ```sh
-git config core.hooksPath .githooks
-cd mag && cargo build --release
+devenv shell
+cargo build --release --manifest-path mag/Cargo.toml
 ```
 
-Run `mag` from the repository root. The pre-commit hook runs `cargo fmt`,
-`cargo clippy -D warnings`, `ruff` on `tools/`, and the no-comments check.
+With `direnv` installed, run `direnv allow` once to enter the environment
+automatically on `cd`. Entering the shell configures `core.hooksPath` to
+`.githooks` and puts `mag` on `PATH` from the repository root. The pre-commit
+hook runs `cargo fmt`, `cargo clippy -D warnings`, `ruff` on `tools/`, and the
+no-comments check.
 
 ## Pipeline
 

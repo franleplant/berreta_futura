@@ -1,7 +1,23 @@
 #!/bin/sh
 set -eu
 cd "$(git rev-parse --show-toplevel)"
+
+if [ -z "${DEVENV_ROOT:-}" ] && [ "${MAG_PRECOMMIT_DEVENV:-0}" != "1" ]; then
+    export PATH="$PATH:/opt/homebrew/bin:$HOME/.local/bin:$HOME/.cargo/bin:/nix/var/nix/profiles/default/bin:$HOME/.nix-profile/bin"
+    if ! command -v cargo >/dev/null 2>&1 || { ! command -v ruff >/dev/null 2>&1 && ! command -v uvx >/dev/null 2>&1; }; then
+        DEVENV_BIN="$(command -v devenv || true)"
+        if [ -n "$DEVENV_BIN" ]; then
+            MAG_PRECOMMIT_DEVENV=1 exec "$DEVENV_BIN" shell -- "$0" "$@"
+        fi
+    fi
+fi
+
 (cd mag && cargo fmt --check && cargo clippy -q --all-targets -- -D warnings)
-uvx ruff format --check tools
-uvx ruff check tools
-(cd mag && cargo test -q --test nocomments)
+if command -v ruff >/dev/null 2>&1; then
+    ruff format --check tools
+    ruff check tools
+else
+    uvx ruff format --check tools
+    uvx ruff check tools
+fi
+(cd mag && cargo test -q --test nocomments --test noemdash)

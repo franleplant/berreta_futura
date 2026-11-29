@@ -315,7 +315,12 @@ provenance bundles, no pinning, no bookkeeping beyond one small record file.
 - Never author Unicode U+2014 in prose, comments, prompts, or copy. Preserve it
   only inside captured source text or an exact quotation.
 - Keep `.magazine/`, `output/`, run scratch, and credentials out of Git.
-- Setup, once per clone: `git config core.hooksPath .githooks`. The
+- Setup: `devenv.nix`, `devenv.yaml`, and `.envrc` define the reproducible
+  toolchain (stable Rust with `clippy` and `rustfmt`, Python 3.12 with the
+  `tools/` libraries, `uv`, `ruff`, `poppler-utils`, `tesseract`, `nodejs`,
+  `gh`, `curl`, `git`, and a `mag` wrapper on `PATH`). Enter with `devenv shell`
+  (or `direnv allow` interactively; `devenv shell -- <cmd>` from non-interactive
+  shells), which also sets `git config core.hooksPath .githooks`. The
   pre-commit hook then runs `cargo fmt --check`, `cargo clippy -D warnings`,
   `ruff format --check` and `ruff check` on `tools/`, and the no-comments
   test; a commit that fails any of them does not land. Zero warnings is the

@@ -27,6 +27,7 @@ editions/*/production/agent/
 # mag run/render outputs inside edition dirs; promote finals into the edition proper.
 # runs are tracked: they are the content of record. renders stay local.
 editions/*/render-*/
+editions/*/run-*/failed-replies/
 
 # Cover proof sheets are reproducible render output (tools/coverproof.py).
 editions/*/art/cover-proofs/
@@ -48,3 +49,9 @@ books/*/text.md
 books/*/runs/
 books/*/digest.pdf
 books/*/print/
+
+# Nix devenv and direnv local state; devenv.nix, devenv.yaml, devenv.lock, and .envrc are tracked.
+.devenv*
+devenv.local.nix
+devenv.local.yaml
+.direnv/
