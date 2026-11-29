@@ -1625,4 +1625,100 @@ mod tests {
         assert!(at("id=\"figure-f1\"") < at("Later"));
         assert!(dropped(&piece, &html).is_empty());
     }
+
+    fn assert_strict_xml(xhtml: &str) {
+        let mut stack: Vec<String> = Vec::new();
+        let mut idx = 0;
+        let bytes = xhtml.as_bytes();
+        while idx < bytes.len() {
+            if bytes[idx] == b'&' {
+                let semi = xhtml[idx..].find(';').expect("unterminated XML entity");
+                let entity = &xhtml[idx + 1..idx + semi];
+                let valid = matches!(entity, "amp" | "lt" | "gt" | "quot" | "apos")
+                    || entity
+                        .strip_prefix("#x")
+                        .is_some_and(|h| !h.is_empty() && h.bytes().all(|b| b.is_ascii_hexdigit()))
+                    || entity
+                        .strip_prefix('#')
+                        .is_some_and(|d| !d.is_empty() && d.bytes().all(|b| b.is_ascii_digit()));
+                assert!(valid, "invalid XML entity &{entity}; in {xhtml}");
+                idx += semi + 1;
+                continue;
+            }
+            if bytes[idx] != b'<' {
+                assert_ne!(bytes[idx], b'>');
+                idx += 1;
+                continue;
+            }
+            let close = xhtml[idx..].find('>').expect("unclosed '<'");
+            let tag_body = xhtml[idx + 1..idx + close].trim();
+            idx += close + 1;
+            if tag_body.starts_with('?') || tag_body.starts_with('!') {
+                continue;
+            }
+            if let Some(closing) = tag_body.strip_prefix('/') {
+                let expected = stack.pop().expect("unexpected closing tag");
+                assert_eq!(
+                    closing.trim(),
+                    expected,
+                    "mismatched XML tag </{closing}> vs <{expected}>"
+                );
+                continue;
+            }
+            let self_closing = tag_body.ends_with('/');
+            let core = tag_body.trim_end_matches('/').trim();
+            let name = core.split_whitespace().next().expect("empty tag");
+            assert!(
+                !matches!(name, "br" | "hr" | "img" | "meta" | "link") || self_closing,
+                "HTML void element <{name}> must be self-closed in EPUB XHTML: {xhtml}"
+            );
+            if !self_closing {
+                stack.push(name.to_string());
+            }
+        }
+        assert!(stack.is_empty(), "unclosed XML tags {stack:?} in {xhtml}");
+    }
+
+    #[test]
+    fn epub_xhtml_is_strict_xml_and_conserves_prose_and_exact_code_blocks() {
+        let md = "\
+## Heading & \"Quotes\"
+
+First line  \nsecond line with `a < b & c` and [link](https://example.com?a=1&b=2 \"T & Q\").
+
+---
+
+```rust
+let delta = alpha \u{2212} beta;
+let literal = \"&amp;lt;tag&gt;\";
+```
+
+> Quoted paragraph with \u{2013} dash.
+
+| Col A | Col B |
+| --- | --- |
+| 1 < 2 | 3 & 4 |
+";
+        let doc = super::parse_publication_document(md).unwrap();
+        let Block::FencedCode {
+            code: parsed_code, ..
+        } = &doc.blocks[3]
+        else {
+            panic!("expected fenced code block");
+        };
+        assert!(
+            parsed_code.contains('\u{2212}'),
+            "fenced code must preserve U+2212 verbatim"
+        );
+        assert!(parsed_code.contains("&amp;lt;tag&gt;"));
+
+        let web = super::blocks(&doc.blocks, false).unwrap();
+        let epub = super::blocks(&doc.blocks, true).unwrap();
+        assert!(web.contains("<br>\n") && web.contains("<hr>"));
+        assert!(epub.contains("<br/>\n") && epub.contains("<hr/>"));
+        let wrapped = format!(
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?><html xmlns=\"http://www.w3.org/1999/xhtml\"><body>{epub}</body></html>"
+        );
+        assert_strict_xml(&wrapped);
+    }
 }

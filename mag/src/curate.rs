@@ -192,4 +192,22 @@ mod tests {
         let context = context_of(article, whole.start(), whole.end());
         assert!(context.starts_with("Before text.") && context.ends_with("After text."));
     }
+
+    #[test]
+    fn safe_media_file_rejects_traversal_separators_and_nulls() {
+        assert!(safe_media_file("001.png"));
+        assert!(safe_media_file("fig-2.webp"));
+        for bad in [
+            "",
+            ".",
+            "..",
+            "../secret.png",
+            "sub/001.png",
+            "sub\\001.png",
+            "/etc/passwd",
+            "001\0.png",
+        ] {
+            assert!(!safe_media_file(bad), "accepted {bad:?}");
+        }
+    }
 }

@@ -77,7 +77,7 @@ pub fn section_plan(
             let mut padded: Vec<Option<usize>> = body
                 .into_iter()
                 .chain(std::iter::repeat_n(None, odd))
-                .chain([Some(page_count - 2)])
+                .chain((page_count > 4).then_some(Some(page_count - 2)))
                 .collect();
             padded.resize(padded.len().div_ceil(4) * 4, None);
             booklet_spreads(padded.len())

@@ -588,4 +588,31 @@ mod tests {
         assert_eq!(source.matches(NO_BREAK).count(), 1, "{source}");
         assert_eq!(last_lines(&doc)[0], "malformed BMP.");
     }
+
+    #[test]
+    fn word_slices_cleanly_across_multibyte_utf8_boundaries() {
+        let text = "caf\u{00e9}\u{2022}na\u{00ef}ve\u{1f980}rust";
+        let tree = Tree {
+            files: vec![File {
+                path: "main.typ".into(),
+                source: format!("#p[{text}]\n"),
+            }],
+            ..Tree::default()
+        };
+        let sources = crate::typeset::template::world(&tree).unwrap();
+        let file = crate::typeset::world::id("/main.typ").unwrap();
+        let root = sources.source(file).unwrap();
+        let para = root
+            .root()
+            .children()
+            .find(|n| n.kind() == typst_syntax::SyntaxKind::FuncCall)
+            .unwrap();
+        let span = para.span();
+        for offset in 0..=root.text().len() + 4 {
+            let result = word(&sources, (span, offset), |c| {
+                matches!(c, '\u{2022}' | '\u{1f980}' | '[' | ']' | '\n')
+            });
+            assert!(result.is_some());
+        }
+    }
 }

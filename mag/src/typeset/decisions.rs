@@ -154,7 +154,9 @@ impl Decisions {
                 self.released.insert(id);
             }
             Choice::Float(id, on) => {
-                self.floats.insert(id, on);
+                if self.floats.get(&id) != Some(&false) {
+                    self.floats.insert(id, on);
+                }
             }
         }
     }
@@ -446,5 +448,91 @@ mod tests {
             .err()
             .expect("refused");
         assert!(format!("{error:#}").contains("survived"), "{error:#}");
+    }
+
+    fn decision_rank(d: &Decisions, slots: usize) -> usize {
+        let mut rank = 0;
+        for id in 0..slots {
+            rank += if d.released.contains(&id) {
+                2
+            } else {
+                usize::from(d.cuts.contains(&id))
+            };
+            rank += match d.floats.get(&id) {
+                None => 0,
+                Some(true) => 1,
+                Some(false) => 2,
+            };
+            rank += d.text.get(&id).map_or(0, BTreeSet::len);
+        }
+        rank
+    }
+
+    #[test]
+    fn decisions_form_a_strict_idempotent_semilattice_with_no_cycles() {
+        let choices = [
+            Choice::Cut(0),
+            Choice::Uncut(0),
+            Choice::Float(0, true),
+            Choice::Float(0, false),
+            Choice::Cut(1),
+            Choice::Uncut(1),
+            Choice::Float(1, true),
+            Choice::Float(1, false),
+        ];
+        let splices = [
+            (
+                0,
+                Splice {
+                    from: 0,
+                    to: 1,
+                    with: "\\u{a0}",
+                },
+            ),
+            (
+                1,
+                Splice {
+                    from: 2,
+                    to: 3,
+                    with: "",
+                },
+            ),
+        ];
+        let mut frontier = vec![Decisions::default()];
+        let mut visited = Vec::new();
+        while let Some(state) = frontier.pop() {
+            if visited.contains(&state) {
+                continue;
+            }
+            let before_rank = decision_rank(&state, 2);
+            for choice in choices {
+                let mut next = state.clone();
+                next.choose(choice);
+                let mut twice = next.clone();
+                twice.choose(choice);
+                assert_eq!(next, twice, "choice must be idempotent");
+                let after_rank = decision_rank(&next, 2);
+                if next == state {
+                    assert_eq!(after_rank, before_rank);
+                } else {
+                    assert!(after_rank > before_rank, "state transition must ascend");
+                    frontier.push(next);
+                }
+            }
+            for (unit_id, splice) in splices {
+                let mut next = state.clone();
+                next.splice(unit_id, splice);
+                let mut twice = next.clone();
+                twice.splice(unit_id, splice);
+                assert_eq!(next, twice, "splice must be idempotent");
+                let after_rank = decision_rank(&next, 2);
+                if next != state {
+                    assert!(after_rank > before_rank);
+                    frontier.push(next);
+                }
+            }
+            visited.push(state);
+        }
+        assert_eq!(visited.len(), 3usize.pow(4) * 4);
     }
 }

@@ -2078,4 +2078,93 @@ mod tests {
             "editorial, two articles and a section"
         );
     }
+
+    fn assert_inert_typst_content(node: &SyntaxNode) {
+        let forbidden = [
+            SyntaxKind::Error,
+            SyntaxKind::FuncCall,
+            SyntaxKind::LetBinding,
+            SyntaxKind::CodeBlock,
+            SyntaxKind::Equation,
+            SyntaxKind::Label,
+            SyntaxKind::Ref,
+            SyntaxKind::Strong,
+            SyntaxKind::Emph,
+            SyntaxKind::Raw,
+            SyntaxKind::Heading,
+            SyntaxKind::ListItem,
+            SyntaxKind::EnumItem,
+            SyntaxKind::TermItem,
+            SyntaxKind::LineComment,
+            SyntaxKind::BlockComment,
+        ];
+        assert!(
+            !forbidden.contains(&node.kind()),
+            "escaped prose produced {:?}: {:?}",
+            node.kind(),
+            node.leaf_text()
+        );
+        for child in node.children() {
+            assert_inert_typst_content(child);
+        }
+    }
+
+    fn find_kind(node: &SyntaxNode, wanted: SyntaxKind) -> Option<&SyntaxNode> {
+        if node.kind() == wanted {
+            return Some(node);
+        }
+        node.children().find_map(|child| find_kind(child, wanted))
+    }
+
+    #[test]
+    fn escape_markup_neutralizes_every_typst_construct_across_adversarial_inputs() {
+        let mut samples: Vec<String> = vec![
+            "#panic(\"boom\") #let x = 1 #[nested] ] #panic(\"breakout\")".into(),
+            "$x^2 + y_1 = z$ @citation <sec:label>".into(),
+            "*strong* _emph_ `raw` ```rust fn main() {}```".into(),
+            "= H1\n== H2\n- bullet\n+ numbered\n/ term: def".into(),
+            "// line comment\n/* block comment */ \\ \\n \\u{0}".into(),
+            "\"smart\" 'quotes' ~ --- -- ... a \u{2212} b \u{2013} c \u{1f980} caf\u{00e9}".into(),
+        ];
+        let alphabet: Vec<char> = "#[]$*`_\\=@<>~-\"'/!+0123456789ab \n\u{2212}\u{00e9}\u{1f980}"
+            .chars()
+            .collect();
+        let mut state: u64 = 0x9e37_79b9_7f4a_7c15;
+        for len in 1..=48 {
+            let mut s = String::new();
+            for _ in 0..len {
+                state = state
+                    .wrapping_mul(6_364_136_223_846_793_005)
+                    .wrapping_add(1);
+                let idx = (state >> 32) as usize % alphabet.len();
+                s.push(alphabet[idx]);
+            }
+            samples.push(s);
+        }
+        for sample in &samples {
+            let escaped = escape_markup(sample);
+            let direct = typst_syntax::parse(&escaped);
+            let (errors, _) = direct.errors_and_warnings();
+            assert!(
+                errors.is_empty(),
+                "syntax errors for {sample:?}: {errors:?}"
+            );
+            assert_inert_typst_content(&direct);
+
+            let wrapped = format!("#[{escaped}]");
+            let root = typst_syntax::parse(&wrapped);
+            let (w_errors, _) = root.errors_and_warnings();
+            assert!(
+                w_errors.is_empty(),
+                "wrapped syntax errors for {sample:?}: {w_errors:?}"
+            );
+            assert_eq!(
+                root.children().count(),
+                2,
+                "escaped text broke out of #[...]: {sample:?}"
+            );
+            let block = find_kind(&root, SyntaxKind::ContentBlock).expect("content block");
+            assert_inert_typst_content(block);
+        }
+    }
 }

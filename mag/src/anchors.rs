@@ -384,6 +384,9 @@ mod tests {
             yaml.replace("Old # note", "New # note")
         );
         assert_eq!(inline_comment("    anchor: \"A # b\" # c"), " # c");
+        assert_eq!(inline_comment("    anchor: 'it''s #1' # keep"), " # keep");
+        assert_eq!(inline_comment("    anchor: 'it''s #1'"), "");
+        assert_eq!(inline_comment("    anchor: \"say \\\" #1\" # c"), " # c");
         assert_eq!(inline_comment("    anchor: A # c"), " # c");
         assert_eq!(inline_comment("    anchor: A"), "");
     }
