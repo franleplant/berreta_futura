@@ -170,13 +170,15 @@ pub fn paginate(
     hyphenation: Hyphenation,
     roots: &[PathBuf],
 ) -> Result<(Tree, PagedDocument)> {
-    let (mut tree, bare) = crate::typeset::runt::bound(tree, hyphenation, roots)?;
+    let mut sources = world_in(&tree, roots)?;
+    let (mut tree, bare) = crate::typeset::runt::bound_with(tree, hyphenation, &mut sources)?;
     let content =
         bare.pages().len().checked_sub(2).ok_or_else(|| {
             anyhow::anyhow!("the bare document has fewer than the two cover pages")
         })?;
     tree.decisions.closing = Some(content);
-    let plated = document(&world_in(&tree, roots)?)?;
+    sources.update(&tree)?;
+    let plated = document(&sources)?;
     let plates = plated
         .introspector()
         .elements()

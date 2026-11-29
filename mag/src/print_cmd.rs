@@ -23,6 +23,9 @@ static H1_OPEN: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)<h1[\s>]").u
 static HTML_COMMENT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?s)<!--.*?-->").unwrap());
 static STYLE_BLOCK: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?is)<style\b[^>]*>.*?</style>").unwrap());
+static TAG_ATTR: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r#"([A-Za-z_:][-A-Za-z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)')"#).unwrap()
+});
 
 const JUNK: &str = "script, noscript, iframe, video, audio, embed, object, form, button, input, \
 select, textarea, canvas, dialog, template, .related-posts, .related-wrapper, .related, \
@@ -187,28 +190,57 @@ pub fn run(args: &PrintArgs) -> Result<i32> {
     strip_empty(&mut doc);
     let page = reader_content(&doc);
     let (page, images) = localize_images(&page, &base, &out_dir)?;
-    let index = out_dir.join("index.html");
     let pdf = out_dir.join("print.pdf");
     let chrome = chrome_binary(args.chrome.as_deref())?;
     let caps = args.image_cap.map_or_else(|| CAPS_MM.to_vec(), |c| vec![c]);
-    let mut best: Option<(u32, usize)> = None;
-    for cap in caps {
-        fs::write(&index, finish(&page, &base, &title, cap, lay))?;
-        print_pdf(&chrome, &index, &pdf)?;
-        let pages = pdf_pages(&pdf)?;
-        if best.is_none_or(|(_, p)| pages < p) {
-            best = Some((cap, pages));
-        }
-    }
-    let (cap, pages) = best.unwrap();
-    fs::write(&index, finish(&page, &base, &title, cap, lay))?;
-    print_pdf(&chrome, &index, &pdf)?;
+    let (cap, pages) = render_densest(&chrome, &out_dir, (&page, &base, &title, lay), &caps)?;
     println!(
         "printable: {} ({pages} pages, images fit to {cap}mm, {images} images localized)",
         pdf.display()
     );
     println!("next: open {} and print it", pdf.display());
     Ok(0)
+}
+
+fn render_densest(
+    chrome: &Path,
+    out_dir: &Path,
+    (page, base, title, lay): (&str, &Url, &str, &Layout),
+    caps: &[u32],
+) -> Result<(u32, usize)> {
+    let index = out_dir.join("index.html");
+    let pdf = out_dir.join("print.pdf");
+    if let [cap] = caps {
+        fs::write(&index, finish(page, base, title, *cap, lay))?;
+        print_pdf(chrome, &index, &pdf)?;
+        return Ok((*cap, pdf_pages(&pdf)?));
+    }
+    let trials = parallel(caps, |&cap| {
+        let trial_html = out_dir.join(format!("trial-{cap}.html"));
+        let trial_pdf = out_dir.join(format!("trial-{cap}.pdf"));
+        fs::write(&trial_html, finish(page, base, title, cap, lay))?;
+        print_pdf(chrome, &trial_html, &trial_pdf)?;
+        let pages = pdf_pages(&trial_pdf)?;
+        Ok((cap, pages, trial_html, trial_pdf))
+    })
+    .into_iter()
+    .collect::<Result<Vec<_>>>()?;
+    let mut winner_idx = 0;
+    for (idx, (_, pages, _, _)) in trials.iter().enumerate().skip(1) {
+        if *pages < trials[winner_idx].1 {
+            winner_idx = idx;
+        }
+    }
+    let (cap, pages, win_html, win_pdf) = &trials[winner_idx];
+    fs::rename(win_html, &index)?;
+    fs::rename(win_pdf, &pdf)?;
+    for (idx, (_, _, h, p)) in trials.iter().enumerate() {
+        if idx != winner_idx {
+            let _ = fs::remove_file(h);
+            let _ = fs::remove_file(p);
+        }
+    }
+    Ok((*cap, *pages))
 }
 
 fn pdf_pages(pdf: &Path) -> Result<usize> {
@@ -392,10 +424,14 @@ fn related(doc: &Html, a: NodeId, b: NodeId) -> bool {
 }
 
 fn attr(tag: &str, name: &str) -> Option<String> {
-    Regex::new(&format!(r#"(?i)\b{name}\s*=\s*["']([^"']*)["']"#))
-        .expect("an attribute name makes a valid pattern")
-        .captures(tag)
-        .map(|c| c[1].to_string())
+    TAG_ATTR.captures_iter(tag).find_map(|c| {
+        c[1].eq_ignore_ascii_case(name).then(|| {
+            c.get(2)
+                .or_else(|| c.get(3))
+                .map_or("", |m| m.as_str())
+                .to_string()
+        })
+    })
 }
 
 fn img_source(tag: &str, base: &Url) -> Option<String> {
@@ -427,10 +463,10 @@ fn largest_srcset(srcset: &str) -> Option<String> {
 }
 
 fn rebuild_img(tag: &str, src: &str) -> String {
-    let mut out = format!("<img src=\"{src}\"");
+    let mut out = format!("<img src=\"{}\"", escape_html(src));
     for k in ["alt", "width", "height"] {
         if let Some(v) = attr(tag, k) {
-            out += &format!(" {k}=\"{v}\"");
+            out += &format!(" {k}=\"{}\"", escape_html(&v));
         }
     }
     out + ">"

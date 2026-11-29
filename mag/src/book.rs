@@ -1171,14 +1171,27 @@ fn print(slug: &str, paper_mm: f64) -> Result<i32> {
             typst_markup(rest),
         ))
     };
-    let pages_at = |size: f64| interior(size, 0).map(|d| d.pages().len());
-    let size = if pages_at(10.6)? < pages_at(10.75)? {
-        10.6
+    let (doc_small, doc_large) = std::thread::scope(|scope| {
+        let a = scope.spawn(|| interior(10.6, 0));
+        let b = scope.spawn(|| interior(10.75, 0));
+        let a = a
+            .join()
+            .map_err(|_| anyhow::anyhow!("10.6pt compile panicked"))??;
+        let b = b
+            .join()
+            .map_err(|_| anyhow::anyhow!("10.75pt compile panicked"))??;
+        Ok::<_, anyhow::Error>((a, b))
+    })?;
+    let (size, unpadded) = if doc_small.pages().len() < doc_large.pages().len() {
+        (10.6, doc_small)
     } else {
-        10.75
+        (10.75, doc_large)
     };
-    let pages = pages_at(size)?;
-    let document = interior(size, (4 - pages % 4) % 4)?;
+    let pad = (4 - unpadded.pages().len() % 4) % 4;
+    let document = match pad {
+        0 => unpadded,
+        _ => interior(size, pad)?,
+    };
     let pages = document.pages().len();
     let out = dir.join("print");
     std::fs::create_dir_all(&out)?;

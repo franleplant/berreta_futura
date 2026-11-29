@@ -462,19 +462,20 @@ pub fn issue(root: &Path, id: &str) -> Result<Issue> {
         fs::remove_dir_all(&scratch)?;
     }
     let args = RenderArgs {
-        edition: id.to_string(),
+        edition: Some(id.to_string()),
         operation: RenderOperation::RenderEdition,
         article: None,
         langs: None,
         run: Some(format!("{rel}/{run}")),
         no_legibility: true,
+        prune: false,
     };
     let request = request(&args, root)?;
     let staged = scratch.join("staged");
     for row in &request.inputs {
         let target = staged.join(&row.target_path);
         fs::create_dir_all(target.parent().context("a staged file has no parent")?)?;
-        fs::copy(&row.source_path, &target)?;
+        crate::util::link_or_copy(&row.source_path, &target)?;
     }
     let base =
         crate::typeset::layout::edition(&staged, &request.edition_id, &request.publication_name)?;

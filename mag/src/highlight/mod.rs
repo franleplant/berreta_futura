@@ -9,12 +9,26 @@ use std::sync::OnceLock;
 
 pub type Span = (String, String);
 
+type LazyLexer = (Value, OnceLock<std::result::Result<engine::Lexer, String>>);
+
 struct Tables {
     aliases: Vec<String>,
     names: HashMap<String, String>,
     mimetypes: HashMap<String, String>,
-    lexers: HashMap<String, engine::Lexer>,
+    lexers: HashMap<String, LazyLexer>,
     classes: HashMap<String, String>,
+}
+
+impl Tables {
+    fn lexer(&self, name: &str) -> Result<&engine::Lexer> {
+        let (spec, cell) = self
+            .lexers
+            .get(name)
+            .ok_or_else(|| anyhow!("unknown highlight lexer {name}"))?;
+        cell.get_or_init(|| engine::Lexer::new(spec).map_err(|e| format!("{e:#}")))
+            .as_ref()
+            .map_err(|e| anyhow!("highlight lexer {name}: {e}"))
+    }
 }
 
 fn tables() -> Result<&'static Tables> {
@@ -39,8 +53,8 @@ fn load(raw: &str) -> Result<Tables> {
         .as_object()
         .ok_or_else(|| anyhow!("no lexers"))?
         .iter()
-        .map(|(name, table)| Ok((name.clone(), engine::Lexer::new(table)?)))
-        .collect::<Result<_>>()?;
+        .map(|(name, table)| (name.clone(), (table.clone(), OnceLock::new())))
+        .collect();
     Ok(Tables {
         aliases: serde_json::from_value(data["aliases"].clone())?,
         names: strings("names"),
@@ -81,7 +95,7 @@ fn lex(tables: &Tables, name: &str, text: &str) -> Result<Vec<(String, String)>>
     Ok(match name {
         "json" => json::tokens(text, &tables.classes),
         "text" => vec![(String::new(), text.to_owned())],
-        lexer => tables.lexers[lexer].tokens(text)?,
+        lexer => tables.lexer(lexer)?.tokens(text)?,
     })
 }
 

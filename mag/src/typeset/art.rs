@@ -25,15 +25,15 @@ pub fn cap_print_pixels(path: &Path) -> Result<()> {
         PRINT_MAX_PX,
         image::imageops::FilterType::Lanczos3,
     );
+    let mut bytes = Vec::new();
     match ext.as_str() {
-        "png" => image.save(path)?,
-        _ => std::fs::write(path, {
-            let mut bytes = Vec::new();
-            JpegEncoder::new_with_quality(&mut bytes, QUALITY).encode_image(&image.to_rgb8())?;
-            bytes
-        })?,
+        "png" => image.write_to(
+            &mut std::io::Cursor::new(&mut bytes),
+            image::ImageFormat::Png,
+        )?,
+        _ => JpegEncoder::new_with_quality(&mut bytes, QUALITY).encode_image(&image.to_rgb8())?,
     }
-    Ok(())
+    crate::caller::write_atomic(path, bytes)
 }
 
 pub fn print_art(mut edition: Edition, staged: &Path) -> Result<Edition> {
@@ -93,11 +93,17 @@ mod tests {
     fn a_staged_image_past_full_page_print_size_shrinks_to_it() {
         let dir = std::env::temp_dir().join(format!("mag-cap-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let (big, small) = (dir.join("big.png"), dir.join("small.png"));
-        image::RgbImage::new(3840, 2160).save(&big).unwrap();
+        let (big, small, origin) = (
+            dir.join("big.png"),
+            dir.join("small.png"),
+            dir.join("origin.png"),
+        );
+        image::RgbImage::new(3840, 2160).save(&origin).unwrap();
+        std::fs::hard_link(&origin, &big).unwrap();
         image::RgbImage::new(1200, 800).save(&small).unwrap();
         cap_print_pixels(&big).unwrap();
         cap_print_pixels(&small).unwrap();
+        assert_eq!(image::image_dimensions(&origin).unwrap(), (3840, 2160));
         assert_eq!(image::image_dimensions(&big).unwrap(), (2480, 1395));
         assert_eq!(image::image_dimensions(&small).unwrap(), (1200, 800));
         std::fs::remove_dir_all(&dir).unwrap();

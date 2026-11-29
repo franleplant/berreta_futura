@@ -72,9 +72,15 @@ fn widths(width: u32) -> Vec<u32> {
 }
 
 static CODE_DIGEST: LazyLock<String> = LazyLock::new(|| {
-    let mut code = include_bytes!("../../Cargo.lock").to_vec();
-    code.extend_from_slice(include_bytes!("images.rs"));
-    crate::util::sha256_hex(code)
+    let lock = include_str!("../../Cargo.lock");
+    let mut relevant = String::new();
+    for pkg in lock.split("[[package]]") {
+        if pkg.contains("name = \"image\"") || pkg.contains("name = \"webp\"") {
+            relevant.push_str(pkg);
+        }
+    }
+    relevant.push_str(include_str!("images.rs"));
+    crate::util::sha256_hex(relevant)
 });
 
 #[derive(Serialize, Deserialize)]

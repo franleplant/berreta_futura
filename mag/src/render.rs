@@ -242,7 +242,8 @@ fn print_summary(outcome: &Outcome, out_dir: &Path) {
 
 #[derive(clap::Args)]
 pub struct RenderArgs {
-    pub edition: String,
+    #[arg(required_unless_present = "prune")]
+    pub edition: Option<String>,
     #[arg(
         long,
         value_enum,
@@ -267,6 +268,11 @@ pub struct RenderArgs {
         help = "Render without the tesseract legibility check: figure layouts stay as declared"
     )]
     pub no_legibility: bool,
+    #[arg(
+        long,
+        help = "Prune old untracked render-* directories (for the given edition, or every edition when omitted) without rendering"
+    )]
+    pub prune: bool,
 }
 
 pub(crate) struct EditionInputs {
@@ -317,7 +323,21 @@ pub fn run(args: &RenderArgs) -> Result<i32> {
         .context("resolving current directory")?
         .canonicalize()
         .context("canonicalizing repo root")?;
-    let edition_dir = resolve_edition_dir(&args.edition)?;
+    if args.prune {
+        let dirs = match args.edition.as_deref() {
+            Some(ed) => vec![resolve_edition_dir(ed)?],
+            None => crate::util::edition_names(&repo_root)?
+                .into_iter()
+                .map(|id| PathBuf::from("editions").join(id))
+                .collect(),
+        };
+        for dir in dirs {
+            prune_renders(&dir, Path::new(""))?;
+        }
+        return Ok(0);
+    }
+    let edition = args.edition.as_deref().context("missing edition")?;
+    let edition_dir = resolve_edition_dir(edition)?;
     let render_dir = crate::caller::create_unique_dir(
         &edition_dir.join(format!("render-{}", crate::caller::now_stamp())),
     )?;
@@ -330,10 +350,17 @@ pub fn run(args: &RenderArgs) -> Result<i32> {
 }
 
 fn is_render_stamp(name: &str) -> bool {
-    let Some(stamp) = name.strip_prefix("render-") else {
+    let Some(rest) = name.strip_prefix("render-") else {
         return false;
     };
-    stamp.len() == 19
+    let Some(stamp) = rest.get(..19) else {
+        return false;
+    };
+    let suffix_ok = rest.len() == 19
+        || rest[19..]
+            .strip_prefix('-')
+            .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()));
+    suffix_ok
         && stamp.bytes().enumerate().all(|(at, byte)| match at {
             4 | 7 => byte == b'-',
             10 => byte == b'T',
@@ -397,14 +424,15 @@ pub(crate) fn request(args: &RenderArgs, repo_root: &Path) -> Result<Request> {
     }
 
     let repo_root = repo_root.to_path_buf();
+    let edition_arg = args.edition.as_deref().context("missing edition")?;
     let EditionInputs {
         dir: edition_dir,
         yaml_path: edition_yaml_path,
         yaml: edition_yaml,
         id: edition_id,
         article_ids,
-    } = load_edition_in(&repo_root, &args.edition)?;
-    crate::picks::refuse_rounds(&edition_yaml, &args.edition)?;
+    } = load_edition_in(&repo_root, edition_arg)?;
+    crate::picks::refuse_rounds(&edition_yaml, edition_arg)?;
     if let Some(wanted) = article.filter(|_| operation == RenderOperation::MeasureArticle) {
         if !article_ids.iter().any(|id| id == wanted) {
             bail!(
@@ -423,7 +451,7 @@ pub(crate) fn request(args: &RenderArgs, repo_root: &Path) -> Result<Request> {
     )?;
     let mut staging = Staging::new(repo_root.clone());
     if let Some(run) = &content_run {
-        refuse_unresolved_anchors(&repo_root.join(run), &edition_yaml, &args.edition)?;
+        refuse_unresolved_anchors(&repo_root.join(run), &edition_yaml, edition_arg)?;
     }
     staging.add(&edition_yaml_path);
     stage_manuscripts(

@@ -3,9 +3,8 @@ use crate::typeset::decisions::{locate, Splice};
 use crate::typeset::geometry::geometry;
 use crate::typeset::hyphen::Hyphenation;
 use crate::typeset::measure::Metrics;
-use crate::typeset::template::{document, world_in};
+use crate::typeset::template::document;
 use anyhow::{bail, ensure, Result};
-use std::path::PathBuf;
 use typst::introspection::{Location, Tag};
 use typst::layout::{FrameItem, Point, Transform};
 use typst::text::TextItem;
@@ -387,18 +386,30 @@ pub fn ladder_warnings(doc: &PagedDocument, edition: &str) -> Vec<String> {
 
 type Edit = (FileId, usize, usize, &'static str);
 
+#[cfg(test)]
 pub fn bound(
+    tree: Tree,
+    hyphenation: Hyphenation,
+    roots: &[std::path::PathBuf],
+) -> Result<(Tree, PagedDocument)> {
+    let mut sources = crate::typeset::template::world_in(&tree, roots)?;
+    bound_with(tree, hyphenation, &mut sources)
+}
+
+pub fn bound_with(
     mut tree: Tree,
     hyphenation: Hyphenation,
-    roots: &[PathBuf],
+    sources: &mut crate::typeset::world::Sources,
 ) -> Result<(Tree, PagedDocument)> {
-    for _ in 0..PASSES {
-        let sources = world_in(&tree, roots)?;
-        let doc = document(&sources)?;
-        let runts = binds(&doc, &sources, &Metrics, hyphenation.english)?;
+    for pass in 0..PASSES {
+        if pass > 0 {
+            sources.update(&tree)?;
+        }
+        let doc = document(sources)?;
+        let runts = binds(&doc, sources, &Metrics, hyphenation.english)?;
         let stuck = runts.len();
         let ladders = match hyphenation.limit_ladders {
-            true => laddered(&doc, &sources),
+            true => laddered(&doc, sources),
             false => Vec::new(),
         };
         let edits: Vec<Edit> = runts
@@ -411,7 +422,7 @@ pub fn bound(
             let (unit, from, to) = locate(sources.marks(file), a, b)?;
             tree.decisions.splice(unit, Splice { from, to, with });
         }
-        for choice in crate::typeset::flow::choices(&doc, &sources, &tree) {
+        for choice in crate::typeset::flow::choices(&doc, sources, &tree) {
             tree.decisions.choose(choice);
         }
         if tree.decisions == before {

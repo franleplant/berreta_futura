@@ -162,12 +162,74 @@ struct SourcePage {
     crop: [f64; 4],
 }
 
+pub struct LoadedPdf {
+    doc: Document,
+    sources: Vec<SourcePage>,
+    weights: Vec<usize>,
+}
+
+impl LoadedPdf {
+    pub fn load(reader_pdf: &Path) -> Result<Self> {
+        let doc = Document::load(reader_pdf)
+            .with_context(|| format!("reading {}", reader_pdf.display()))?;
+        let page_ids: Vec<ObjectId> = doc.get_pages().into_values().collect();
+        let sources = page_ids
+            .iter()
+            .map(|id| source_page(&doc, *id))
+            .collect::<Result<Vec<_>>>()?;
+        let weights = image_weights(&doc);
+        Ok(Self {
+            doc,
+            sources,
+            weights,
+        })
+    }
+
+    pub fn page_count(&self) -> usize {
+        self.sources.len()
+    }
+
+    pub fn impose_section(&self, output: &Path, section: &str) -> Result<(PathBuf, usize)> {
+        let plan = section_plan(self.page_count(), section)?;
+        let sides = plan.len();
+        self.impose_plan(output, section, &plan)?;
+        Ok((output.to_path_buf(), sides))
+    }
+
+    pub fn impose_interior_parts(&self, stem: &Path) -> Result<Vec<(PathBuf, usize)>> {
+        let plan = section_plan(self.page_count(), "interior")?;
+        let part = |n: usize| stem.with_file_name(format!("booklet-a4-interior-part-{n}.pdf"));
+        split_sheets(&plan, |page| self.weights[page - 1] + 1)
+            .iter()
+            .zip(1..)
+            .map(|(sheets, n)| {
+                let out = part(n);
+                self.impose_plan(&out, "interior", sheets)?;
+                Ok((out, sheets.len()))
+            })
+            .collect()
+    }
+
+    pub fn impose_plan(
+        &self,
+        output: &Path,
+        section: &str,
+        plan: &[(Option<usize>, Option<usize>)],
+    ) -> Result<PathBuf> {
+        let mut doc = self.doc.clone();
+        let sheets = plan
+            .iter()
+            .map(|spread| sheet(&self.sources, *spread))
+            .collect::<Result<Vec<_>>>()?;
+        write_sheets(&mut doc, sheets, section, output)?;
+        Ok(output.to_path_buf())
+    }
+}
+
 pub fn impose_a5_on_a4(reader_pdf: &Path, output: &Path, section: &str) -> Result<PathBuf> {
-    let pages = Document::load(reader_pdf)
-        .with_context(|| format!("reading {}", reader_pdf.display()))?
-        .get_pages()
-        .len();
-    impose_plan(reader_pdf, output, section, &section_plan(pages, section)?)
+    LoadedPdf::load(reader_pdf)?
+        .impose_section(output, section)
+        .map(|(path, _)| path)
 }
 
 pub fn impose_booklet_marking_blanks(
@@ -180,41 +242,15 @@ pub fn impose_booklet_marking_blanks(
         .into_iter()
         .map(|(left, right)| (keep(left), keep(right)))
         .collect();
-    impose_plan(reader_pdf, output, "all", &plan)
+    LoadedPdf::load(reader_pdf)?.impose_plan(output, "all", &plan)
 }
 
 pub fn impose_interior_parts(reader_pdf: &Path, stem: &Path) -> Result<Vec<PathBuf>> {
-    let doc =
-        Document::load(reader_pdf).with_context(|| format!("reading {}", reader_pdf.display()))?;
-    let weights = image_weights(&doc);
-    let plan = section_plan(weights.len(), "interior")?;
-    let part = |n: usize| stem.with_file_name(format!("booklet-a4-interior-part-{n}.pdf"));
-    split_sheets(&plan, |page| weights[page - 1] + 1)
-        .iter()
-        .zip(1..)
-        .map(|(sheets, n)| impose_plan(reader_pdf, &part(n), "interior", sheets))
-        .collect()
-}
-
-fn impose_plan(
-    reader_pdf: &Path,
-    output: &Path,
-    section: &str,
-    plan: &[(Option<usize>, Option<usize>)],
-) -> Result<PathBuf> {
-    let mut doc =
-        Document::load(reader_pdf).with_context(|| format!("reading {}", reader_pdf.display()))?;
-    let page_ids: Vec<ObjectId> = doc.get_pages().into_values().collect();
-    let sources = page_ids
-        .iter()
-        .map(|id| source_page(&doc, *id))
-        .collect::<Result<Vec<_>>>()?;
-    let sheets = plan
-        .iter()
-        .map(|spread| sheet(&sources, *spread))
-        .collect::<Result<Vec<_>>>()?;
-    write_sheets(&mut doc, sheets, section, output)?;
-    Ok(output.to_path_buf())
+    Ok(LoadedPdf::load(reader_pdf)?
+        .impose_interior_parts(stem)?
+        .into_iter()
+        .map(|(path, _)| path)
+        .collect())
 }
 
 fn source_page(doc: &Document, id: ObjectId) -> Result<SourcePage> {

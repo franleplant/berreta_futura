@@ -7,9 +7,7 @@ use serde_json::{json, Value};
 use crate::critic::inspect::{PageInspection, RASTER_DPI};
 use crate::critic::rules::{self, Critique, Inputs, PageAnnotation};
 use crate::critic::text::Run;
-use crate::impose::{
-    cover_wrap_plan, impose_a5_on_a4, imposed_reader_page_plan, A4_LANDSCAPE_POINTS,
-};
+use crate::impose::{cover_wrap_plan, imposed_reader_page_plan, LoadedPdf, A4_LANDSCAPE_POINTS};
 use crate::package::contact::write_contact_sheets;
 use crate::package::preflight::{inspect_package, FigurePlacement, PackagePdfs, Pdf};
 
@@ -324,20 +322,51 @@ fn inspect(release: &Release, legs: &Legs) -> Result<(PathBuf, Vec<PathBuf>)> {
     Ok((path, artifacts))
 }
 
+struct ImposedBundle {
+    booklet: (PathBuf, usize),
+    interior: (PathBuf, usize),
+    cover: (PathBuf, usize),
+    parts: Vec<(PathBuf, usize)>,
+}
+
+fn impose_bundle(wrap: &Path, root: &Path, endpaper: Option<&Path>) -> Result<ImposedBundle> {
+    let loaded = LoadedPdf::load(wrap)?;
+    let interior_path = root.join("booklet-a4-interior.pdf");
+    std::thread::scope(|scope| {
+        let b = scope.spawn(|| loaded.impose_section(&root.join("booklet-a4.pdf"), "all"));
+        let i = scope.spawn(|| loaded.impose_section(&interior_path, "interior"));
+        let c = scope.spawn(|| {
+            let (path, mut sides) =
+                loaded.impose_section(&root.join("booklet-a4-cover.pdf"), "cover")?;
+            if let Some(ep) = endpaper {
+                crate::impose::append_endpaper(&path, ep)?;
+                sides += 1;
+            }
+            Ok::<_, anyhow::Error>((path, sides))
+        });
+        let p = scope.spawn(|| loaded.impose_interior_parts(&interior_path));
+        let join = |msg: &str| anyhow::anyhow!("{msg} thread panicked");
+        Ok(ImposedBundle {
+            booklet: b.join().map_err(|_| join("booklet"))??,
+            interior: i.join().map_err(|_| join("interior"))??,
+            cover: c.join().map_err(|_| join("cover"))??,
+            parts: p.join().map_err(|_| join("parts"))??,
+        })
+    })
+}
+
 pub fn package_release(release: Release) -> Result<Vec<PathBuf>> {
     let root = release.destination;
     std::fs::create_dir_all(root).with_context(|| format!("cannot create {}", root.display()))?;
     let reader = root.join("reader.pdf");
     std::fs::copy(release.reader_pdf, &reader)
         .with_context(|| format!("cannot copy {}", release.reader_pdf.display()))?;
-    let wrap = release.wrap_pdf;
-    let booklet = impose_a5_on_a4(wrap, &root.join("booklet-a4.pdf"), "all")?;
-    let interior = impose_a5_on_a4(wrap, &root.join("booklet-a4-interior.pdf"), "interior")?;
-    let cover = impose_a5_on_a4(wrap, &root.join("booklet-a4-cover.pdf"), "cover")?;
-    if let Some(endpaper) = release.endpaper {
-        crate::impose::append_endpaper(&cover, endpaper)?;
-    }
-    let parts = crate::impose::impose_interior_parts(wrap, &interior)?;
+    let bundle = impose_bundle(release.wrap_pdf, root, release.endpaper)?;
+    let (booklet, booklet_sides) = bundle.booklet;
+    let (interior, interior_sides) = bundle.interior;
+    let (cover, cover_sides) = bundle.cover;
+    let part_sheets: Vec<usize> = bundle.parts.iter().map(|(_, sides)| sides / 2).collect();
+    let parts: Vec<PathBuf> = bundle.parts.into_iter().map(|(path, _)| path).collect();
     let manifest = root.join("edition-manifest.json");
     write(&manifest, &json_text(&release.manifest))?;
     let legs = Legs {
@@ -358,21 +387,18 @@ pub fn package_release(release: Release) -> Result<Vec<PathBuf>> {
         &printing_instructions(
             release.language,
             Pdf::read(&reader)?.page_count(),
-            Pdf::read(&booklet)?.page_count() / 2,
-            Pdf::read(&interior)?.page_count() / 2,
-            Pdf::read(&cover)?.page_count(),
+            booklet_sides / 2,
+            interior_sides / 2,
+            cover_sides,
             release.spine_mm,
-            &parts
-                .iter()
-                .map(|part| Ok(Pdf::read(part)?.page_count() / 2))
-                .collect::<Result<Vec<_>>>()?,
+            &part_sheets,
         ),
     )?;
     let studio = root.join("studio").join("README.md");
     std::fs::create_dir_all(root.join("studio"))?;
     write(&studio, studio_note(release.language))?;
     let preflight = root.join("preflight.json");
-    let facts = inspect_package(
+    let mut facts = inspect_package(
         &PackagePdfs {
             reader: &reader,
             booklet: &booklet,
@@ -384,7 +410,6 @@ pub fn package_release(release: Release) -> Result<Vec<PathBuf>> {
         release.figure_placements,
         release.language,
     )?;
-    let mut facts = facts;
     relativize_paths(&mut facts, &root.canonicalize()?)?;
     write(&preflight, &json_text(&facts))?;
     let mut files: Vec<PathBuf> = [
@@ -403,12 +428,13 @@ pub fn package_release(release: Release) -> Result<Vec<PathBuf>> {
     .chain(artifacts)
     .collect();
     files.sort_by_key(|path| relative(path, root));
-    let mut sums = String::new();
-    for path in &files {
-        sums.push_str(&format!("{}  {}\n", sha256(path)?, relative(path, root)));
-    }
+    let lines = crate::util::parallel(&files, |path| {
+        Ok(format!("{}  {}\n", sha256(path)?, relative(path, root)))
+    })
+    .into_iter()
+    .collect::<Result<String>>()?;
     let checksums = root.join("SHA256SUMS");
-    write(&checksums, &sums)?;
+    write(&checksums, &lines)?;
     files.push(checksums);
     Ok(files)
 }

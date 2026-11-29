@@ -40,7 +40,7 @@ fn stage(request: &Request, into: &Path) -> Result<usize> {
         let target = into.join(&row.target_path);
         let parent = target.parent().context("a staged target has no parent")?;
         fs::create_dir_all(parent).with_context(|| format!("creating {}", parent.display()))?;
-        fs::copy(&row.source_path, &target)
+        crate::util::link_or_copy(&row.source_path, &target)
             .with_context(|| format!("staging {} into {}", row.source_path, target.display()))?;
         art::cap_print_pixels(&target)?;
     }

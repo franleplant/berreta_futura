@@ -97,6 +97,14 @@ pub(crate) fn sha256_hex(bytes: impl AsRef<[u8]>) -> String {
     hex::encode(Sha256::digest(bytes))
 }
 
+pub(crate) fn link_or_copy(src: impl AsRef<Path>, dst: impl AsRef<Path>) -> std::io::Result<()> {
+    let (src, dst) = (src.as_ref(), dst.as_ref());
+    if dst.exists() {
+        let _ = fs::remove_file(dst);
+    }
+    fs::hard_link(src, dst).or_else(|_| fs::copy(src, dst).map(|_| ()))
+}
+
 pub(crate) fn safe_slug(slug: &str, label: &str) -> Result<()> {
     let clean = !slug.is_empty()
         && slug != "."

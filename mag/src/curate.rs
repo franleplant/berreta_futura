@@ -101,8 +101,8 @@ pub fn curate(article: &str, title: &str, media_dir: &Path, spec: &ModelSpec) ->
         .with_context(|| format!("resolving {}", media_dir.display()))?;
     let doc = fs::read_to_string(crate::util::prompts_path("figure-curation.md"))?;
     let caller = Caller::new(Path::new(".magazine/capture"));
-    let mut dropped = Vec::new();
-    for chunk in found.chunks(BATCH) {
+    let chunks: Vec<&[(String, String)]> = found.chunks(BATCH).collect();
+    let batch_verdicts = crate::util::parallel(&chunks, |chunk| {
         let files: Vec<String> = chunk.iter().map(|(f, _)| f.clone()).collect();
         let images: Vec<PathBuf> = files
             .iter()
@@ -125,12 +125,17 @@ pub fn curate(article: &str, title: &str, media_dir: &Path, spec: &ModelSpec) ->
                 path.display()
             );
         }
-        let verdicts =
-            caller.call_with_parse_images("curate figures", spec, &prompt, &images, |r| {
-                parse(r, &files)
-            })?;
-        dropped.extend(verdicts.into_iter().filter(|v| v.verdict == "drop"));
-    }
+        caller.call_with_parse_images("curate figures", spec, &prompt, &images, |r| {
+            parse(r, &files)
+        })
+    })
+    .into_iter()
+    .collect::<Result<Vec<_>>>()?;
+    let dropped: Vec<Verdict> = batch_verdicts
+        .into_iter()
+        .flatten()
+        .filter(|v| v.verdict == "drop")
+        .collect();
     let mut out = article.to_string();
     let mut removed = std::collections::HashSet::new();
     for v in &dropped {

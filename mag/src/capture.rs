@@ -335,7 +335,21 @@ pub fn decode_entities(s: &str) -> String {
         .into_owned()
 }
 
+static STRIP_BLOCKS: LazyLock<[(&'static str, Regex); 6]> = LazyLock::new(|| {
+    ["script", "style", "svg", "noscript", "button", "head"].map(|tag| {
+        (
+            tag,
+            Regex::new(&format!(r"(?is)<{tag}\b.*?</{tag}>")).unwrap(),
+        )
+    })
+});
+static REGION_SEL: LazyLock<scraper::Selector> =
+    LazyLock::new(|| scraper::Selector::parse("article, main").unwrap());
+
 fn strip_block(html: &str, tag: &str) -> String {
+    if let Some((_, re)) = STRIP_BLOCKS.iter().find(|(name, _)| *name == tag) {
+        return re.replace_all(html, " ").into_owned();
+    }
     Regex::new(&format!(r"(?is)<{tag}\b.*?</{tag}>"))
         .expect("a tag name makes a valid pattern")
         .replace_all(html, " ")
@@ -424,8 +438,7 @@ fn page_text(html: &str) -> String {
 
 fn is_chrome(el: scraper::ElementRef) -> bool {
     let value = el.value();
-    let region = scraper::Selector::parse("article, main").unwrap();
-    if matches!(value.name(), "article" | "main") || el.select(&region).next().is_some() {
+    if matches!(value.name(), "article" | "main") || el.select(&REGION_SEL).next().is_some() {
         return false;
     }
     let marked = [

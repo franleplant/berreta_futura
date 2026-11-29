@@ -132,6 +132,29 @@ impl Sources {
         Ok(self)
     }
 
+    pub fn update(&mut self, tree: &Tree) -> Result<()> {
+        let template_id = id(TEMPLATE)?;
+        let mut marks = HashMap::new();
+        for (path, rendered) in render_tree(tree, PRELUDE)? {
+            let file = id(&format!("/{path}"))?;
+            match self.texts.get_mut(&file) {
+                Some(source) if source.text() == rendered.text => {}
+                Some(source) => {
+                    source.replace(&rendered.text);
+                }
+                None => {
+                    self.texts.insert(file, Source::new(file, rendered.text));
+                }
+            }
+            marks.insert(file, rendered.marks);
+        }
+        self.texts.retain(|file, _| {
+            *file == self.main || *file == template_id || marks.contains_key(file)
+        });
+        self.marks = marks;
+        Ok(())
+    }
+
     fn read(&self, path: &str) -> FileResult<Bytes> {
         let io = |error| FileError::from_io(error, Path::new(path));
         let real = Path::new(path).canonicalize().map_err(io)?;
