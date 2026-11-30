@@ -36,10 +36,12 @@ static SRC_ATTR: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"\bsrc="([^"]*)
 static BLANK_LINE_RUN: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\n{3,}").unwrap());
 static PRE_BLOCK: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?is)<pre\b[^>]*>(.*?)</pre>").unwrap());
-static PRE_BUTTON: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(?is)<button\b[^>]*>.*?</button>").unwrap());
+static PRE_BUTTON: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r#"(?is)<button\b[^>]*>.*?</button>|<div\b[^>]*\bclass="ln"[^>]*>\s*\d*\s*</div>"#)
+        .unwrap()
+});
 static PRE_LINE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r#"(?i)<div\b[^>]*\bclass="line"[^>]*>"#).unwrap());
+    LazyLock::new(|| Regex::new(r#"(?i)<div\b[^>]*\bclass="(?:ec-)?line"[^>]*>"#).unwrap());
 static LANGUAGE_CLASS: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"^(?:language|lang|highlight-source|highlight)-([\w+#.-]+)$").unwrap()
 });
@@ -2161,6 +2163,24 @@ mod tests {
         );
         let pres = pre_runs(&html);
         let exact = "# T\nB\n\n```js\nimport x\n\nx()\n```";
+        assert!(fidelity_gate(exact, &page_text(&html), &pres, &[]).is_ok());
+    }
+
+    #[test]
+    fn gate_reads_expressive_code_lines_without_gutter() {
+        let line = |n: u8, body: &str| {
+            format!(
+                "<div class=\"ec-line\"><div class=\"gutter\"><div class=\"ln\" aria-hidden=\"true\">{n}</div></div><div class=\"code\">{body}</div></div>"
+            )
+        };
+        let html = format!(
+            "<html><pre><code>{}{}{}</code></pre></html>",
+            line(1, "<span>CONSTANT Locks</span>"),
+            line(2, "\n"),
+            line(3, "VARIABLE locks")
+        );
+        let pres = pre_runs(&html);
+        let exact = "# T\nB\n\n```\nCONSTANT Locks\n\nVARIABLE locks\n```";
         assert!(fidelity_gate(exact, &page_text(&html), &pres, &[]).is_ok());
     }
 
