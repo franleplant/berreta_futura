@@ -25,7 +25,7 @@ pub struct ArtArgs {
     pub edition: String,
     #[arg(long = "gen-cmd", default_value = DEFAULT_GEN_CMD, help = "Shell command for one image; {prompt}, {out}, {ref}, {size} must each be a whole word (bare or quoted) and expand to quoted MAG_* variables")]
     pub gen_cmd: String,
-    #[arg(long, default_value_t = 4, help = "How many candidates per art brief")]
+    #[arg(long, default_value_t = 2, help = "How many candidates per art brief")]
     pub candidates: u32,
     #[arg(long, default_value_t = DEFAULT_JOBS, help = "How many images to generate at once")]
     pub jobs: usize,
