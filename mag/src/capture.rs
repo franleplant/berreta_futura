@@ -166,7 +166,9 @@ pub fn decode_page(body: &[u8], content_type: &str) -> Result<String> {
 pub(crate) fn curl_image(url: &str, dest_stem: &Path) -> Result<PathBuf> {
     let tmp = dest_stem.with_extension("tmp");
     let out = Command::new("curl")
-        .args(["-sL", "--max-time", "120", "-A", USER_AGENT, "--fail", "-o"])
+        .args(["-sL", "--max-time", "120", "--retry", "3"])
+        .arg("--retry-all-errors")
+        .args(["-A", USER_AGENT, "--fail", "-o"])
         .arg(&tmp)
         .args(["-w", "%{content_type}", url])
         .output()
