@@ -1428,6 +1428,13 @@ fn pdf_to_extraction(pdf: &Path) -> Result<Extraction> {
     if article.split_whitespace().count() < 50 {
         bail!("got almost no text out of {}", pdf.display());
     }
+    let unreadable = article.matches(pdf_text::UNREADABLE).count();
+    if unreadable > 0 {
+        println!(
+            "  {unreadable} math glyph(s) in TeX fonts carry no Unicode mapping; set as {} in article.md",
+            pdf_text::UNREADABLE
+        );
+    }
     let tail = article.split("Abstract").nth(1).unwrap_or(&article);
     let synopsis = tail
         .split_whitespace()

@@ -10,10 +10,17 @@ use unicode_normalization::UnicodeNormalization;
 
 static TYPE1_ENCODING_1: LazyLock<regex::Regex> =
     LazyLock::new(|| regex::Regex::new(r"dup\s+(\d+)\s*/([^\s/\[\]{}()<>]+)\s+put").unwrap());
+static TEX_MATH_FONT: LazyLock<regex::Regex> = LazyLock::new(|| {
+    regex::Regex::new(
+        r"(?i)^(?:[A-Z]{6}\+)?(?:cm|ms[ab]m|tex-|eu[fsr]m|rsfs|stmary|wasy|line|lcircle|esint)",
+    )
+    .unwrap()
+});
 static CMAP_TOKEN: LazyLock<regex::Regex> =
     LazyLock::new(|| regex::Regex::new(r"<([0-9A-Fa-f\s]*)>|\[|\]|[A-Za-z]+").unwrap());
 
 type M = [f64; 6];
+pub const UNREADABLE: &str = "\u{FFFD}";
 const ID: M = [1.0, 0.0, 0.0, 1.0, 0.0, 0.0];
 
 #[derive(Clone, Debug)]
@@ -102,6 +109,13 @@ fn read_page(doc: &Document, id: ObjectId, fonts: &mut FontCache) -> Result<Vec<
             it.images
         );
     }
+    if it.skewed > it.glyphs.len() {
+        bail!(
+            "{} glyphs are set at an angle and only {} level; only horizontal and right-angle text is read",
+            it.skewed,
+            it.glyphs.len()
+        );
+    }
     if it.glyphs.is_empty() && it.images > 0 {
         bail!("the page is an image with no text layer (a scan?); OCR is not transcription");
     }
@@ -121,6 +135,7 @@ fn interpret_page<'a>(
         rules: Vec::new(),
         voids: Vec::new(),
         invisible: 0,
+        skewed: 0,
         hidden,
         images: 0,
         gs: Gs::fresh(),
@@ -196,6 +211,7 @@ pub struct Font {
     missing: f64,
     codes: BTreeMap<u32, String>,
     mono: bool,
+    tex: bool,
 }
 
 type FontCache = BTreeMap<ObjectId, Rc<Font>>;
@@ -247,16 +263,31 @@ fn load_font(doc: &Document, f: &Dictionary) -> Result<Font> {
     Ok(Font {
         mono: is_mono(desc, &widths),
         codes: match type3 {
-            true => to_unicode(doc, f),
+            true => type3_codes(doc, f),
             false => simple_codes(doc, f, desc),
         },
         scale: matrix[3].abs() * 1000.0,
+        tex: TEX_MATH_FONT.is_match(&name),
         type3,
         cid: false,
         name,
         widths,
         missing,
     })
+}
+
+fn type3_codes(doc: &Document, f: &Dictionary) -> BTreeMap<u32, String> {
+    let named = f
+        .get(b"Encoding")
+        .ok()
+        .and_then(|e| deref(doc, e).as_dict().ok())
+        .map(|d| differences(doc, d))
+        .unwrap_or_default()
+        .into_iter()
+        .filter_map(|(c, n)| Some((c, agl(&n).filter(|s| usable(s))?)));
+    let mut codes: BTreeMap<u32, String> = named.collect();
+    codes.extend(to_unicode(doc, f));
+    codes
 }
 
 fn is_mono(desc: Option<&Dictionary>, widths: &BTreeMap<u32, f64>) -> bool {
@@ -275,7 +306,7 @@ fn cid_font(doc: &Document, f: &Dictionary, name: String) -> Result<Font> {
         bail!("font {name}: CID encoding {enc:?} is not supported (only Identity-H with a ToUnicode map)");
     }
     let codes = to_unicode(doc, f);
-    if codes.is_empty() {
+    if codes.is_empty() && !TEX_MATH_FONT.is_match(&name) {
         bail!("font {name}: a CID font with no usable /ToUnicode map, its glyphs cannot be read as text");
     }
     let desc = f
@@ -296,6 +327,7 @@ fn cid_font(doc: &Document, f: &Dictionary, name: String) -> Result<Font> {
         cid: true,
         type3: false,
         scale: 1.0,
+        tex: TEX_MATH_FONT.is_match(&name),
         name,
         widths,
         codes,
@@ -454,7 +486,10 @@ const TEX_GLYPHS: &str =
     parenrightBigg;0029 parenrightex;007C pertenthousand;2031 phi;03D5 phi1;03C6 pi1;03D6 \
     precedesequal;227C prime;2032 productdisplay;220F producttext;220F punctdash;2014 \
     radicalbig;221A radicalBig;221A radicalbigg;221A radicalBigg;221A radicalbt;221A \
-    rangedash;2013 Rfractur;211C rho1;03F1 sharp;266F similarequal;2243 slashbig;2215 \
+    rangedash;2013 Rfractur;211C mapsto;21A6 arrowhookleft;21A9 arrowhookright;21AA \
+    arrowdblbt;21D3 Gammaslanted;0393 Deltaslanted;0394 square;25A1 squaresolid;25A0 \
+    rhombus;25CA lessorequalslant;2A7D greaterorequalslant;2A7E maltesecross;2720 complement;2201 \
+    rho1;03F1 sharp;266F similarequal;2243 slashbig;2215 \
     slashBig;2215 slashbigg;2215 slashBigg;2215 slurabove;2322 slurbelow;2323 star;22C6 \
     subsetsqequal;2291 summationdisplay;2211 summationtext;2211 supersetsqequal;2292 tie;2040 \
     tildewide;0303 tildewider;0303 tildewiderr;0303 triangle;25B3 triangleinv;25BD \
@@ -695,6 +730,7 @@ struct Interp<'a> {
     rules: Vec<Rule>,
     voids: Vec<(Glyph, String)>,
     invisible: usize,
+    skewed: usize,
     hidden: bool,
     images: usize,
     gs: Gs,
@@ -878,13 +914,15 @@ impl Interp<'_> {
             &[g.size * g.th, 0.0, 0.0, g.size * font.scale, 0.0, g.rise],
             &concat(&g.tm, &g.ctm),
         );
-        let text = font.codes.get(&code).with_context(|| match font.type3 {
-            true => format!(
+        let text = match font.codes.get(&code) {
+            Some(t) => t.as_str(),
+            None if font.tex => UNREADABLE,
+            None if font.type3 => bail!(
                 "Type3 font {}: code {code:#x} is a drawn glyph with no ToUnicode entry",
                 font.name
             ),
-            false => format!("font {}: code {code:#x} has no Unicode mapping", font.name),
-        })?;
+            None => bail!("font {}: code {code:#x} has no Unicode mapping", font.name),
+        };
         let text: String = text.chars().flat_map(expand).collect();
         if text.chars().any(rtl) {
             bail!(
@@ -892,7 +930,9 @@ impl Interp<'_> {
                 font.name
             );
         }
-        if matches!(g.mode, 3 | 7) && !self.hidden {
+        if off_axis(&trm) {
+            self.skewed += 1;
+        } else if matches!(g.mode, 3 | 7) && !self.hidden {
             self.invisible += 1;
         } else if text.is_empty() {
             let at = place(&trm, w0, text, false, false)?;
@@ -974,12 +1014,13 @@ fn expand(c: char) -> Vec<char> {
     }
 }
 
-fn place(trm: &M, w0: f64, text: String, mono: bool, spaced: bool) -> Result<Glyph> {
+fn off_axis(trm: &M) -> bool {
     let angle = trm[1].atan2(trm[0]).to_degrees();
-    let q = (angle / 90.0).round();
-    if (angle - q * 90.0).abs() > 1.0 {
-        bail!("text set at {angle:.1} degrees; only horizontal and right-angle text is read");
-    }
+    (angle - (angle / 90.0).round() * 90.0).abs() > 1.0
+}
+
+fn place(trm: &M, w0: f64, text: String, mono: bool, spaced: bool) -> Result<Glyph> {
+    let q = (trm[1].atan2(trm[0]).to_degrees() / 90.0).round();
     if trm[0] * trm[3] - trm[1] * trm[2] < 0.0 {
         bail!("mirrored text (a negative text matrix) is not read");
     }
@@ -1450,17 +1491,13 @@ mod tests {
         assert!(error.to_string().contains("/F1"), "{error}");
     }
 
-    #[test]
-    fn hidden_text_is_read_only_when_asked_for() {
+    fn one_font_page(content: &[u8], base_font: &str) -> (Document, ObjectId) {
         let mut doc = Document::with_version("1.5");
-        let content = doc.add_object(lopdf::Stream::new(
-            Dictionary::new(),
-            b"BT /F1 12 Tf 3 Tr 10 700 Td (Cover) Tj ET".to_vec(),
-        ));
+        let content = doc.add_object(lopdf::Stream::new(Dictionary::new(), content.to_vec()));
         let mut font = Dictionary::new();
         font.set("Type", "Font");
         font.set("Subtype", "Type1");
-        font.set("BaseFont", "Helvetica");
+        font.set("BaseFont", base_font);
         let mut fonts = Dictionary::new();
         fonts.set("F1", Object::Dictionary(font));
         let mut resources = Dictionary::new();
@@ -1469,6 +1506,18 @@ mod tests {
         page.set("Contents", Object::Reference(content));
         page.set("Resources", Object::Dictionary(resources));
         let id = doc.add_object(Object::Dictionary(page));
+        (doc, id)
+    }
+
+    fn text_of(doc: &Document, id: ObjectId) -> String {
+        let mut fonts = BTreeMap::new();
+        let it = interpret_page(doc, id, &mut fonts, false).expect("page reads");
+        it.glyphs.iter().map(|g| g.text.as_str()).collect()
+    }
+
+    #[test]
+    fn hidden_text_is_read_only_when_asked_for() {
+        let (doc, id) = one_font_page(b"BT /F1 12 Tf 3 Tr 10 700 Td (Cover) Tj ET", "Helvetica");
         let read = |hidden| {
             interpret_page(&doc, id, &mut BTreeMap::new(), hidden)
                 .expect("page reads")
@@ -1476,5 +1525,30 @@ mod tests {
                 .len()
         };
         assert_eq!((read(false), read(true)), (0, 5));
+    }
+
+    #[test]
+    fn figure_lettering_at_an_angle_is_skipped_and_level_text_kept() {
+        let (doc, id) = one_font_page(
+            b"BT /F1 12 Tf 10 700 Td (Body) Tj ET BT /F1 9 Tf 0.7 0.7 -0.7 0.7 50 50 Tm (axis) Tj ET",
+            "Helvetica",
+        );
+        assert_eq!(text_of(&doc, id), "Body");
+        let (doc, id) = one_font_page(
+            b"BT /F1 9 Tf 0.7 0.7 -0.7 0.7 50 50 Tm (Body) Tj ET",
+            "Helvetica",
+        );
+        let error =
+            read_page(&doc, id, &mut BTreeMap::new()).expect_err("an all-angled page is refused");
+        assert!(error.to_string().contains("at an angle"), "{error}");
+    }
+
+    #[test]
+    fn tex_math_glyphs_map_by_name_or_read_as_unreadable() {
+        assert_eq!(agl("mapsto").as_deref(), Some("\u{21A6}"));
+        let (doc, id) = one_font_page(b"BT /F1 12 Tf 10 700 Td <00> Tj ET", "ABCDEF+CMSY10");
+        assert_eq!(text_of(&doc, id), UNREADABLE);
+        let (doc, id) = one_font_page(b"BT /F1 12 Tf 10 700 Td <00> Tj ET", "Helvetica");
+        assert!(interpret_page(&doc, id, &mut BTreeMap::new(), false).is_err());
     }
 }
