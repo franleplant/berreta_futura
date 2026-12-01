@@ -236,7 +236,7 @@ fn strip_frontmatter(text: &str) -> &str {
 
 const ARTICLE_MAX_WORDS: usize = 1450;
 const BRIEF_MAX_WORDS: usize = 400;
-const GUIDE_MAX_WORDS: usize = 2200;
+const GUIDE_MAX_WORDS: usize = 1650;
 
 fn max_words(mode: ContentMode) -> usize {
     match mode {
