@@ -25,7 +25,7 @@ cover:
   label_style: seal
   deck: Unit tests, property tests, fuzzers, planted mutants, state machines, simulated clusters, chaos and Jepsen, types and contracts, solvers, TLA+, proof assistants, and the proofs AI now writes for us
   back_text: 'WANTED: one guard dog that barks at burglars. Ours has never barked once, which we found very reassuring until Tuesday.'
-  art_path: editions/025/art/picks/cover-cars-nose-to-nose-v1.jpg
+  art_path: editions/025/art/picks/cover-checkmark-under-interrogation-v1.jpg
 articles:
 - id: a-map-of-software-verification
   title: A map of software verification
@@ -462,7 +462,7 @@ articles:
     path: editions/025/art/picks/opener-star-shaped-gate-v1.jpg
     alt_text: 'Pedro passes a star-shaped block through a star-shaped hole in a garden gate kept by Maro, while Flopaz holds a lumpy block that will not fit.'
     credit: Illustration generated for this edition.
-  tail_art_path: editions/025/art/picks/tail-star-cookies-v2.jpg
+  tail_art_path: editions/025/art/picks/tail-sealed-once-jars-v1.jpg
 - id: symbolic-execution-and-bounded-model-checking
   title: Symbolic execution and bounded model checking
   short_title: Symbolic execution

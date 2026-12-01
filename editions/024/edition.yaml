@@ -169,7 +169,7 @@ articles:
     path: editions/024/art/picks/opener-vmcp-hatch-v1.jpg
     alt_text: Maro leans out of a garden-shed hatch and slides a hammer to Pedro while Flopaz waits her turn for a paintbrush.
     credit: Illustration generated for this edition.
-  tail_art_path: editions/024/art/picks/tail-vmcp-tool-cart-v1.jpg
+  tail_art_path: editions/024/art/picks/tail-vmcp-jobs-done-v2.jpg
 - id: what-happens-when-everyone-in-your-company-can-s
   title: What Happens When Everyone in Your Company Can Ship Code?
   short_title: Everyone in Your Company Can Ship Code?
@@ -419,8 +419,8 @@ articles:
   - a-practical-guide-to-shipping-with-claude-code-635637f5
   manuscript: editions/024/articles/a-practical-guide-to-shipping-with-claude-code.md
   opener_art:
-    path: editions/024/art/picks/opener-stepping-stones-v1.jpg
-    alt_text: Pedro lays a stepping stone across a shallow stream, Maro hands him the next one, and Flopaz tests each stone with her foot.
+    path: editions/024/art/picks/opener-guide-block-bridge-v1.jpg
+    alt_text: 'Pedro and Flopaz build a toy-block bridge across a puddle one section at a time while Maro rolls a marble over the finished part to test it.'
     credit: Illustration generated for this edition.
   tail_art_path: editions/024/art/picks/tail-guide-model-boat-v1.jpg
 - id: how-uber-evals-1-million-agent-skill-invocations
@@ -709,7 +709,7 @@ articles:
     path: editions/024/art/picks/opener-siren-sandbox-v1.jpg
     alt_text: Inside a sandbox, Maro points out a loose plank with a honey jar just beyond it while Pedro and Flopaz lean over to look.
     credit: Illustration generated for this edition.
-  tail_art_path: editions/024/art/picks/tail-siren-mend-plank-v2.jpg
+  tail_art_path: editions/024/art/picks/tail-siren-pot-returned-v1.jpg
 - id: migrating-our-messages-api-to-rust
   title: Migrating our Messages API to Rust
   short_title: Migrating our Messages API to Rust

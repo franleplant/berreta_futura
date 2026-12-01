@@ -224,7 +224,7 @@ articles:
     path: editions/026/art/picks/opener-database-pin-v1.jpg
     alt_text: 'Pedro and Maro move crates from an old handcart to a new one while Flopaz pins one crate to the old cart with a big pushpin.'
     credit: Illustration generated for this edition.
-  tail_art_path: editions/026/art/picks/tail-database-pin-v1.jpg
+  tail_art_path: editions/026/art/picks/tail-database-pin-procession-v1.jpg
 - id: principles-of-outcome-engineering
   title: Principles of Outcome Engineering
   short_title: Principles of Outcome Engineering
@@ -609,7 +609,7 @@ articles:
     path: editions/026/art/picks/opener-code-execution-mcp-v1.jpg
     alt_text: 'Pedro carries water to a plant in a tiny teacup while Flopaz and Maro connect a garden hose straight from the tap to the pot.'
     credit: Illustration generated for this edition.
-  tail_art_path: editions/026/art/picks/tail-code-execution-mcp-v1.jpg
+  tail_art_path: editions/026/art/picks/tail-code-execution-net-v2.jpg
 - id: how-we-continuously-validate-formal-specificatio
   title: How we continuously validate formal specifications in production
   short_title: formal specifications in production
@@ -767,8 +767,8 @@ articles:
   tail_art_path: editions/026/art/picks/tail-compression-intelligence-v1.jpg
 tail_art_fit: contain
 closing_plates:
-- title: 'Called It'
-  art_path: editions/026/art/picks/closing-called-it-v1.jpg
+- title: 'Straight to the juicer'
+  art_path: editions/026/art/picks/closing-straight-to-the-juicer-v1.jpg
 - title: 'Squash the Stack'
   art_path: editions/026/art/picks/closing-squash-the-stack-v1.jpg
 - title: 'Pocket Piano'
