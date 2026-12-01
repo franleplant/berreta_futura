@@ -24,6 +24,7 @@ cover:
   deck: Five rules for slowing the frontier, swarms and their scaling law, software factories at four companies, skills evaluated a million times a month, sandboxes models want out of, a Rust rewrite checked against live traffic, proofs that accepted False, protein binders, faster quantum circuits, and a fresh look at neurons.
   back_text: 'Dare: write a program, then prove it does what you meant. Bonus round: prove you meant it.'
   art_path: editions/024/art/picks/cover-claw-cat-v1.jpg
+  endpaper_path: editions/024/art/picks/endpaper-sleeping-cat-hills-v1.jpg
 articles:
 - id: dario-amodei-we-must-pace-the-frontier-part-2
   title: We Must Pace the Frontier, Part 2

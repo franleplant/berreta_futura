@@ -24,6 +24,7 @@ cover:
   deck: Skills, tasks and Code Mode over MCP, a search endpoint for every domain, LSM trees on Durable Objects, a live Oracle-to-MySQL move, retry storms stopped at the source, evals, simulation, formal monitors and agent-written tests that found decades-old bugs, and what predicts vibe coding skill
   back_text: 'Your horoscope: a mistake you made long ago is about to be found by someone extremely patient. Lucky color: red. Lucky test: the one you skipped.'
   art_path: editions/026/art/picks/cover-claimed-lightning-v1.jpg
+  endpaper_path: editions/026/art/picks/endpaper-tagged-and-tossed-v1.jpg
 articles:
 - id: why-i-like-working-on-hard-problems
   title: Why I Like Working on Hard Problems
