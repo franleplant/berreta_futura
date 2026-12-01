@@ -23,7 +23,7 @@ cover:
   headline: Lost and Found
   deck: Skills, tasks and Code Mode over MCP, a search endpoint for every domain, LSM trees on Durable Objects, a live Oracle-to-MySQL move, retry storms stopped at the source, evals, simulation, formal monitors and agent-written tests that found decades-old bugs, and what predicts vibe coding skill
   back_text: 'Your horoscope: a mistake you made long ago is about to be found by someone extremely patient. Lucky color: red. Lucky test: the one you skipped.'
-  art_path: editions/026/art/picks/cover-acorn-oak-v1.jpg
+  art_path: editions/026/art/picks/cover-claimed-lightning-v1.jpg
 articles:
 - id: why-i-like-working-on-hard-problems
   title: Why I Like Working on Hard Problems
@@ -31,7 +31,7 @@ articles:
   display_emphasis: Hard Problems
   opener_variant: stepped_title
   author: Riccardo Busetti
-  author_note: Software engineer who writes on a personal blog.
+  author_note: Software engineer at Supabase, where he leads the ETL team.
   content_mode: article
   source_ids:
   - why-i-like-working-on-hard-problems-fb345909
@@ -47,7 +47,7 @@ articles:
   display_emphasis: Search for Agents
   opener_variant: stepped_title
   author: Celso Martinho, Gabriel Massadas, Nelson Duarte
-  author_note: Engineers at a web infrastructure and security company.
+  author_note: Engineers at Cloudflare.
   content_mode: article
   source_ids:
   - introducing-search-for-agents-48919c55
@@ -106,7 +106,7 @@ articles:
   #   anchor: Start using Search for Agents
   #   layout: evidence_band
   opener_art:
-    path: editions/026/art/picks/opener-search-for-agents-v1.jpg
+    path: editions/026/art/picks/opener-search-for-agents-v2.jpg
     alt_text: 'Maro stands on tiptoe at a small hatch in a house front, which hands him a card, while Pedro and Flopaz lean in delighted.'
     credit: Illustration generated for this edition.
   tail_art_path: editions/026/art/picks/tail-search-for-agents-v1.jpg
@@ -116,7 +116,7 @@ articles:
   display_emphasis: shaledb
   opener_variant: stepped_title
   author: Dillon Mulroy
-  author_note: Software engineer who builds databases on Cloudflare Workers.
+  author_note: Principal Systems Engineer at Cloudflare.
   content_mode: article
   source_ids:
   - how-shaledb-works-0d17fe4a
@@ -132,7 +132,7 @@ articles:
   display_emphasis: LSM trees
   opener_variant: stepped_title
   author: Dillon Mulroy
-  author_note: Software engineer who builds databases on Cloudflare Workers.
+  author_note: Principal Systems Engineer at Cloudflare.
   content_mode: article
   source_ids:
   - how-lsm-trees-work-e67193ca
@@ -148,7 +148,7 @@ articles:
   display_emphasis: Database Pin
   opener_variant: stepped_title
   author: Krithika R.
-  author_note: Writes for a professional network's engineering blog.
+  author_note: Works on LinkedIn Business Platform, which runs LinkedIn's payments and billing systems.
   content_mode: article
   source_ids:
   - the-database-pin-zero-downtime-database-migratio-4ed63d10
@@ -231,13 +231,13 @@ articles:
   display_emphasis: Outcome Engineering
   opener_variant: stepped_title
   author: Nader Dabit
-  author_note: Developer educator and author.
+  author_note: Works on growth and developer education at Cognition, maker of Devin; formerly at AWS.
   content_mode: article
   source_ids:
   - principles-of-outcome-engineering-ffb6f17f
   manuscript: editions/026/articles/principles-of-outcome-engineering.md
   opener_art:
-    path: editions/026/art/picks/opener-outcome-engineering-v1.jpg
+    path: editions/026/art/picks/opener-outcome-engineering-v2.jpg
     alt_text: 'Maro stands proudly by three empty holes while Pedro and Flopaz point delightedly at the one sapling that has sprouted.'
     credit: Illustration generated for this edition.
   tail_art_path: editions/026/art/picks/tail-outcome-engineering-v1.jpg
@@ -247,7 +247,7 @@ articles:
   display_emphasis: Agent-Native Products
   opener_variant: stepped_title
   author: Eito Miyamura
-  author_note: Founder of an AI security startup.
+  author_note: Builds Sealgate, authentication and access-control infrastructure for AI agents.
   content_mode: article
   source_ids:
   - building-best-in-class-agent-native-products-mcp-6541401a
@@ -295,7 +295,7 @@ articles:
   display_emphasis: Retry Storms
   opener_variant: stepped_title
   author: Deepanshu Mehndiratta, Alok Srivastava, Vibhor Dhingra, Ankit Srivastava
-  author_note: Engineers at the ride-hailing company.
+  author_note: Engineers at Uber.
   content_mode: article
   source_ids:
   - how-uber-protects-against-retry-storms-8d664c9f
@@ -420,7 +420,7 @@ articles:
   display_emphasis: MCP
   opener_variant: stepped_title
   author: Philipp Schmid
-  author_note: Developer relations engineer at Google DeepMind.
+  author_note: Leads developer experience for Gemini and Gemma at Google DeepMind; formerly at Hugging Face.
   content_mode: article
   source_ids:
   - why-i-m-bullish-on-mcp-for-2027-1ef37fdd
@@ -475,7 +475,7 @@ articles:
   display_emphasis: Eval-driven development
   opener_variant: stepped_title
   author: Sergii Makarevych
-  author_note: Publishes long-form posts on social media.
+  author_note: Writes on X as @sermakarevich about building AI agents.
   content_mode: article
   source_ids:
   - eval-driven-development-how-to-choose-model-retr-dca2b9d1
@@ -491,7 +491,7 @@ articles:
   display_emphasis: Deterministic simulation testing
   opener_variant: stepped_title
   author: Shikhar Bhushan
-  author_note: Cofounder and CEO of a serverless streams startup.
+  author_note: Cofounder and CEO of S2, the serverless API for durable streams.
   content_mode: article
   source_ids:
   - deterministic-simulation-testing-for-async-rust-8caa0dec
@@ -507,7 +507,7 @@ articles:
   display_emphasis: MCP servers
   opener_variant: stepped_title
   author: Anthropic
-  author_note: AI safety and research company.
+  author_note: Makers of Claude and Claude Code; created the Model Context Protocol.
   content_mode: article
   source_ids:
   - mcp-servers-can-now-ship-skills-run-tasks-and-mo-8befc30a
@@ -541,7 +541,7 @@ articles:
   display_emphasis: Code Mode
   opener_variant: stepped_title
   author: Matt Carey
-  author_note: Engineer at a web infrastructure and security company.
+  author_note: Software engineer at Cloudflare.
   content_mode: article
   source_ids:
   - code-mode-give-agents-an-entire-api-in-1-000-tok-30cc8723
@@ -589,7 +589,7 @@ articles:
   display_emphasis: Code execution
   opener_variant: stepped_title
   author: Adam Jones and Conor Kelly
-  author_note: Members of technical staff at an AI safety and research company.
+  author_note: Engineers at Anthropic.
   content_mode: article
   source_ids:
   - code-execution-with-mcp-for-efficient-agents-9b15778f
@@ -616,7 +616,7 @@ articles:
   display_emphasis: formal specifications
   opener_variant: stepped_title
   author: Nicolas Couvrat
-  author_note: Engineer at a cloud monitoring and security company.
+  author_note: Engineer at Datadog who works on Husky, the company's event database.
   content_mode: article
   source_ids:
   - how-we-continuously-validate-formal-specificatio-07fc94e0
@@ -643,7 +643,7 @@ articles:
   display_emphasis: Ephyra
   opener_variant: stepped_title
   author: Alp Keles
-  author_note: Researcher at a cloud monitoring and security company.
+  author_note: Software engineer at Datadog; earned his PhD at the University of Maryland.
   content_mode: article
   source_ids:
   - ephyra-a-new-agentic-property-based-testing-libr-e197f1c3
@@ -702,7 +702,7 @@ articles:
   display_emphasis: Compression
   opener_variant: stepped_title
   author: Ryan Greene
-  author_note: Writes essays on a personal website.
+  author_note: Researcher at OpenAI who has worked on GPT-4, o1, and OpenAI's embedding models.
   content_mode: article
   source_ids:
   - compression-and-intelligence-f377dac7

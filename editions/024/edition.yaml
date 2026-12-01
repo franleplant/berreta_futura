@@ -23,7 +23,7 @@ cover:
   headline: Check Your Mirrors
   deck: Five rules for slowing the frontier, swarms and their scaling law, software factories at four companies, skills evaluated a million times a month, sandboxes models want out of, a Rust rewrite checked against live traffic, proofs that accepted False, protein binders, faster quantum circuits, and a fresh look at neurons.
   back_text: 'Dare: write a program, then prove it does what you meant. Bonus round: prove you meant it.'
-  art_path: editions/024/art/picks/cover-teapot-shadow-v1.jpg
+  art_path: editions/024/art/picks/cover-claw-cat-v1.jpg
 articles:
 - id: dario-amodei-we-must-pace-the-frontier-part-2
   title: We Must Pace the Frontier, Part 2
@@ -31,7 +31,7 @@ articles:
   display_emphasis: Pace the Frontier
   opener_variant: stepped_title
   author: Dario Amodei
-  author_note: CEO and cofounder of Anthropic.
+  author_note: Cofounder and CEO of Anthropic; trained as a biologist before moving into AI in 2014.
   content_mode: article
   source_ids:
   - dario-amodei-we-must-pace-the-frontier-part-2-7137582c
@@ -47,7 +47,7 @@ articles:
   display_emphasis: Agent Swarms
   opener_variant: stepped_title
   author: Philipp Schmid
-  author_note: Works on developer relations at Google DeepMind.
+  author_note: AI developer relations engineer at Google DeepMind; formerly technical lead at Hugging Face.
   content_mode: article
   source_ids:
   - what-are-agent-swarms-f7198cf3
@@ -92,7 +92,7 @@ articles:
   display_emphasis: Software factories
   opener_variant: stepped_title
   author: Zach Lloyd
-  author_note: Founder and CEO of Warp.
+  author_note: Founder and CEO of Warp, the agentic development environment.
   content_mode: article
   source_ids:
   - software-factories-vs-agent-teams-6104a1c1
@@ -108,7 +108,7 @@ articles:
   display_emphasis: human attention
   opener_variant: stepped_title
   author: Jason Harding, Jay Agrawal, Alok Dhamanaskar
-  author_note: Work on Kiro at Amazon Web Services.
+  author_note: Engineers at AWS who build the agent inside Kiro.
   content_mode: article
   source_ids:
   - building-a-software-factory-around-human-attenti-69454d2a
@@ -142,7 +142,7 @@ articles:
   display_emphasis: vMCP
   opener_variant: stepped_title
   author: Zohar Einy
-  author_note: CEO and cofounder of Port, the internal developer portal.
+  author_note: Cofounder and CEO of Port.
   content_mode: article
   source_ids:
   - vmcp-inside-the-software-factory-07fd986d
@@ -176,7 +176,7 @@ articles:
   display_emphasis: Ship Code
   opener_variant: stepped_title
   author: Ashesh Jain
-  author_note: Cofounder and CEO of Coco Robotics.
+  author_note: Cofounder and CEO of Coram; previously built a team of about 70 engineers at Lyft Level 5.
   content_mode: article
   source_ids:
   - what-happens-when-everyone-in-your-company-can-s-4951e022
@@ -280,7 +280,7 @@ articles:
   display_emphasis: 100+ PRs
   opener_variant: stepped_title
   author: Will Larson
-  author_note: CTO at Imprint and writes the Irrational Exuberance blog.
+  author_note: Writes the Irrational Exuberance blog; CTO at Imprint.
   content_mode: article
   source_ids:
   - shipping-100-prs-to-production-in-a-week-f0836679
@@ -314,7 +314,7 @@ articles:
   display_emphasis: Management
   opener_variant: stepped_title
   author: Stay SaaSy
-  author_note: Blog by tech executives writing about building and running companies.
+  author_note: Anonymous blog and podcast by SaaS product and engineering leaders on scaling startups.
   content_mode: article
   source_ids:
   - management-in-the-age-of-ai-bae690b3
@@ -330,7 +330,7 @@ articles:
   display_emphasis: 'skills'
   opener_variant: stepped_title
   author: Thariq Shihipar
-  author_note: Works at Anthropic.
+  author_note: Member of technical staff at Anthropic, working on Claude Code.
   content_mode: article
   source_ids:
   - lessons-from-building-claude-code-how-we-use-ski-a6ef45f7
@@ -413,7 +413,7 @@ articles:
   display_emphasis: Claude Code
   opener_variant: stepped_title
   author: Addy Osmani
-  author_note: Engineering leader and author known for books on JavaScript design patterns.
+  author_note: Works on Claude Code at Anthropic after 14 years leading developer experience at Google.
   content_mode: article
   source_ids:
   - a-practical-guide-to-shipping-with-claude-code-635637f5
@@ -429,7 +429,7 @@ articles:
   display_emphasis: Agent Skill Invocations
   opener_variant: stepped_title
   author: Uber Engineering
-  author_note: Official account of the ride-hailing company's technical teams.
+  author_note: Engineers behind aifx, the agent and skills tooling used across Uber.
   content_mode: article
   source_ids:
   - how-uber-evals-1-million-agent-skill-invocations-a8a06cd3
@@ -533,7 +533,7 @@ articles:
   display_emphasis: Claude Ship
   opener_variant: stepped_title
   author: Anthropic
-  author_note: AI safety and research company.
+  author_note: Makes the Claude models, Claude Code, and Claude Ship; an AI safety and research lab.
   content_mode: article
   source_ids:
   - introducing-claude-ship-b5129d6f
@@ -610,7 +610,7 @@ articles:
   display_emphasis: Superintelligence
   opener_variant: stepped_title
   author: Alexandr Wang
-  author_note: Chief AI Officer at Meta and cofounder of Scale AI.
+  author_note: Chief AI Officer at Meta, leading Meta Superintelligence Labs; founder of Scale AI.
   content_mode: article
   source_ids:
   - superintelligence-is-arriving-3e312e0f
@@ -626,7 +626,7 @@ articles:
   display_emphasis: Siren
   opener_variant: stepped_title
   author: Oscar O’Rahilly, Darya Kaviani
-  author_note: Researchers on Anthropic's Safeguards team.
+  author_note: Researchers on the Safeguards team at Anthropic.
   content_mode: article
   source_ids:
   - measuring-and-mitigating-agent-sandbox-escape-wi-85b4aa73
@@ -716,7 +716,7 @@ articles:
   display_emphasis: Rust
   opener_variant: stepped_title
   author: Lance Martin, Jake Eaton, et al.
-  author_note: Engineers and researchers at Anthropic.
+  author_note: Staff at Anthropic, the company that makes Claude.
   content_mode: article
   source_ids:
   - migrating-our-messages-api-to-rust-69fbec99
@@ -848,7 +848,7 @@ articles:
   display_emphasis: formal verification
   opener_variant: stepped_title
   author: formalverification.fail
-  author_note: Website examining the limits of machine-checked proofs about software.
+  author_note: Catalog of bugs that proofs missed, from Percolator and FSCQ to WPA2, Chapar, IronFleet, and Verdi.
   content_mode: article
   source_ids:
   - what-formal-verification-is-in-reality-a337fba4

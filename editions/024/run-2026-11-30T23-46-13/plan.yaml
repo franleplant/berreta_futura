@@ -85,6 +85,7 @@ articles:
   content_mode: model_card
   source_ids:
   - glm-5-4-toward-generalized-coding-with-our-first-f1db7ce9
+  - glm-5-4-cea67d0b
 - id: superintelligence-is-arriving
   title: Superintelligence is Arriving
   author: Alexandr Wang

@@ -47,3 +47,31 @@
 {"attempt":1,"error":null,"label":"introducing-claude-ship figure anchors","model":"haiku","outcome":"ok","seconds":6.2,"ts":"2026-11-30T23-49-43","usd":0.0011}
 {"attempt":1,"error":null,"label":"migrating-our-messages-api-to-rust figure anchors","model":"haiku","outcome":"ok","seconds":6.9,"ts":"2026-11-30T23-49-44","usd":0.0012}
 {"attempt":0,"error":null,"label":"front-matter","model":"opus","outcome":"ok","seconds":27.3,"ts":"2026-11-30T23-50-11","usd":0.3259}
+{"attempt":0,"error":null,"label":"glm-5-4-toward-generalized-coding-with-our-first write","model":"opus","outcome":"ok","seconds":27.0,"ts":"2026-12-01T13-29-27","usd":0.1374}
+{"attempt":0,"error":"fix every problem:","label":"glm-5-4-toward-generalized-coding-with-our-first card","model":"opus","outcome":"rejected","seconds":18.8,"ts":"2026-12-01T13-29-47","usd":0.1203}
+{"attempt":1,"error":null,"label":"glm-5-4-toward-generalized-coding-with-our-first card","model":"opus","outcome":"ok","seconds":16.1,"ts":"2026-12-01T13-30-03","usd":0.1185}
+{"attempt":0,"error":null,"label":"glm-5-4-toward-generalized-coding-with-our-first card art 1-figure","model":"opus","outcome":"ok","seconds":20.7,"ts":"2026-12-01T13-30-24","usd":0.0924}
+{"attempt":0,"error":null,"label":"glm-5-4-toward-generalized-coding-with-our-first card sources","model":"sonnet","outcome":"ok","seconds":40.3,"ts":"2026-12-01T13-31-04","usd":0.1528}
+{"attempt":0,"error":"fix every problem:","label":"glm-5-4-toward-generalized-coding-with-our-first card, more sources","model":"opus","outcome":"rejected","seconds":20.9,"ts":"2026-12-01T13-32-43","usd":0.2232}
+{"attempt":1,"error":"fix every problem:","label":"glm-5-4-toward-generalized-coding-with-our-first card, more sources","model":"opus","outcome":"rejected","seconds":16.8,"ts":"2026-12-01T13-33-00","usd":0.209}
+{"attempt":2,"error":null,"label":"glm-5-4-toward-generalized-coding-with-our-first card, more sources","model":"opus","outcome":"ok","seconds":22.2,"ts":"2026-12-01T13-33-22","usd":0.0669}
+{"attempt":0,"error":null,"label":"glm-5-4-toward-generalized-coding-with-our-first card, more sources art 1-figure","model":"opus","outcome":"ok","seconds":18.7,"ts":"2026-12-01T13-33-41","usd":0.1946}
+{"attempt":0,"error":null,"label":"author-bio-software-factories-vs-agent-teams","model":"opus","outcome":"ok","seconds":6.9,"ts":"2026-12-01T13-34-18","usd":0.1116}
+{"attempt":0,"error":null,"label":"author-bio-dario-amodei-we-must-pace-the-frontier-part-2","model":"opus","outcome":"ok","seconds":7.4,"ts":"2026-12-01T13-34-18","usd":0.1728}
+{"attempt":0,"error":null,"label":"author-bio-shipping-100-prs-to-production-in-a-week","model":"opus","outcome":"ok","seconds":8.0,"ts":"2026-12-01T13-34-19","usd":0.1122}
+{"attempt":0,"error":null,"label":"author-bio-introducing-claude-ship","model":"opus","outcome":"ok","seconds":8.2,"ts":"2026-12-01T13-34-19","usd":0.1171}
+{"attempt":0,"error":null,"label":"author-bio-vmcp-inside-the-software-factory","model":"opus","outcome":"ok","seconds":9.5,"ts":"2026-12-01T13-34-20","usd":0.113}
+{"attempt":0,"error":null,"label":"author-bio-what-happens-when-everyone-in-your-company-can-s","model":"opus","outcome":"ok","seconds":9.5,"ts":"2026-12-01T13-34-20","usd":0.1134}
+{"attempt":0,"error":null,"label":"author-bio-lessons-from-building-claude-code-how-we-use-ski","model":"opus","outcome":"ok","seconds":9.7,"ts":"2026-12-01T13-34-21","usd":0.1127}
+{"attempt":0,"error":null,"label":"author-bio-measuring-and-mitigating-agent-sandbox-escape-wi","model":"opus","outcome":"ok","seconds":9.8,"ts":"2026-12-01T13-34-21","usd":0.1169}
+{"attempt":0,"error":null,"label":"author-bio-migrating-our-messages-api-to-rust","model":"opus","outcome":"ok","seconds":9.8,"ts":"2026-12-01T13-34-21","usd":0.1161}
+{"attempt":0,"error":null,"label":"author-bio-building-a-software-factory-around-human-attenti","model":"opus","outcome":"ok","seconds":10.2,"ts":"2026-12-01T13-34-21","usd":0.114}
+{"attempt":0,"error":"bio: drop \"uber\": the bio never repeats the byline or describes the article; drop \"agent\": the bio never repeats the byline or describes the article","label":"author-bio-how-uber-evals-1-million-agent-skill-invocations","model":"opus","outcome":"rejected","seconds":12.1,"ts":"2026-12-01T13-34-23","usd":0.1224}
+{"attempt":1,"error":"bio: drop \"engineering\": the bio never repeats the byline or describes the article","label":"author-bio-how-uber-evals-1-million-agent-skill-invocations","model":"opus","outcome":"rejected","seconds":5.5,"ts":"2026-12-01T13-34-29","usd":0.1566}
+{"attempt":0,"error":null,"label":"author-bio-superintelligence-is-arriving","model":"opus","outcome":"ok","seconds":17.7,"ts":"2026-12-01T13-34-29","usd":0.2195}
+{"attempt":0,"error":"bio: drop \"formal\": the bio never repeats the byline or describes the article; drop \"verification\": the bio never repeats the byline or describes the article; \"Catalogs bugs that slipped past formal v","label":"author-bio-what-formal-verification-is-in-reality","model":"opus","outcome":"rejected","seconds":18.1,"ts":"2026-12-01T13-34-29","usd":0.217}
+{"attempt":0,"error":null,"label":"author-bio-a-practical-guide-to-shipping-with-claude-code","model":"opus","outcome":"ok","seconds":20.7,"ts":"2026-12-01T13-34-32","usd":0.2206}
+{"attempt":0,"error":null,"label":"author-bio-management-in-the-age-of-ai","model":"opus","outcome":"ok","seconds":21.7,"ts":"2026-12-01T13-34-33","usd":0.2108}
+{"attempt":0,"error":null,"label":"author-bio-what-are-agent-swarms","model":"opus","outcome":"ok","seconds":23.2,"ts":"2026-12-01T13-34-34","usd":0.2216}
+{"attempt":2,"error":"bio: drop \"uber\": the bio never repeats the byline or describes the article","label":"author-bio-how-uber-evals-1-million-agent-skill-invocations","model":"opus","outcome":"rejected","seconds":7.1,"ts":"2026-12-01T13-34-36","usd":0.156}
+{"attempt":1,"error":null,"label":"author-bio-what-formal-verification-is-in-reality","model":"opus","outcome":"ok","seconds":14.7,"ts":"2026-12-01T13-34-44","usd":0.2075}

@@ -1,6 +1,6 @@
 {
   "name": "GLM-5.4",
-  "model_id": null,
+  "model_id": "glm-5.4",
   "lab": "Z.ai",
   "cost": [],
   "type_line": {
@@ -10,9 +10,9 @@
     ]
   },
   "traits": [
-    "First flagship model built on the Loop Transformer architecture.",
     "Loops 28 layers of the GLM-5 base model for two iterations.",
-    "Reasons more deeply without adding parameters by reusing shared layers."
+    "Reasons more deeply without adding parameters.",
+    "Adds vision capabilities and stronger general coding abilities."
   ],
   "effort": null,
   "advice": [
@@ -21,16 +21,20 @@
       "value": "daily work"
     }
   ],
-  "strength": "Video, games and mechanical design through code",
+  "strength": "Coding videos, games, CAD and mechanical design",
   "weakness": "Gets caught in overly long marathon thinking loops",
-  "resistance": "Weights held back until safety hardening is done",
-  "benchmark": null,
+  "resistance": "Open weights held until safety hardening is done",
+  "benchmark": {
+    "name": "Win rate vs Kimi K3.1",
+    "score": "41.8",
+    "unit": "%"
+  },
   "flavor": null,
   "released": null,
   "art_briefs": [
-    "A tall figure of brushed copper and translucent amber walks a vast double-looped ribbon of light that circles back on itself, a faint ghost of the same figure trailing one lap behind. Its two hands guide a gleaming six-jointed robotic arm assembling itself from floating gears and struts in midair. Seen from a low three-quarter angle against a deep burnt-orange dusk sky, warm rim light catching every joint, the scene is bold, clean and dominated by the striding figure.",
-    "Viewed from high above, a giant figure of clear green glass kneels over a sprawling miniature world it is building by hand: rolling hills, a winding river, tiny warriors clashing, boulders tumbling down slopes. Glowing lattice lines trace from its fingertips into the terrain as each piece snaps into place. Bright midday sunlight, saturated emerald and gold tones, crisp shadows, and the huge kneeling figure filling most of the frame above its toy landscape.",
-    "A slender figure woven from strands of violet and cyan light dances mid-leap on a dark stage, arms flung wide, mouth open in song. Long ribbons of blank film frames spiral outward from its body, each frame holding only colour and motion, while sound waves ripple visibly through a haze of magenta smoke. Shot from the front at stage level under hard neon spotlights against deep black, the composition is electric, rhythmic and centred on the singing dancer.",
-    "In an endless pale salt flat at dawn, a lean figure of polished silver stone and glowing seams runs along a raised spiral track that coils inward toward a distant bright core. Its footprints glow behind it, marking lap after lap of the same path, its face calm and fixed ahead. Seen from far behind and slightly above, the figure dominates the foreground in soft icy blues, pearl whites and a single warm gold light at the spiral's centre."
+    "A towering figure of smoked glass and liquid indigo light walks a colossal double ring that loops through a starless void, its path passing the same arch twice. Inside its translucent body a faint second self moves half a step ahead, refining every stride. Two great luminous gates along the ring open wider on the second pass, spilling amber light across the figure's calm face and outstretched arms. Seen from a low, distant angle, the ring dominates against deep violet darkness. Palette of indigo, amber and black.",
+    "Seen from below in a pale, high-ceilinged workshop flooded with cool morning light, a tall figure made of brushed copper filaments and soft white glow stands with legs braced wide. With both hands it guides floating wireframe parts together into a gleaming six-jointed robotic arm that rises beside it like a partner. Translucent gears, shafts and bearings hang in exact alignment around them. Clean composition, strong diagonal of the arm against the figure's upright body. Palette of copper, chalk white and teal.",
+    "A giant figure with skin of mossy stone veined in glowing coral strides across a floating island it is building, viewed from high above at a steep aerial angle. One hand sculpts mountains and rivers from the ground like clay; the other flicks a boulder into a perfect arc. Tiny armoured warriors clash on the plains below its feet, and fresh cliffs, forests and paths unfurl in its wake. Bright noon sun, crisp shadows, saturated greens, sky blue and coral.",
+    "At night on a vast mirrored stage, a lithe figure woven from ribbons of magenta and gold light dances in mid-leap, shown in full profile. Its arms sweep through the air, and wherever they pass, pure geometric forms bloom: spinning spheres, folding polyhedra, rippling waves of sound made visible. A single spotlight from above casts a long reflection beneath it. Dark velvet background, bold silhouette, rhythmic swirl of shapes around the body. Palette of magenta, gold and deep plum."
   ]
 }

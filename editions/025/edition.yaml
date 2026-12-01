@@ -10,7 +10,7 @@ issue_number: 25
 #   - Four Billion Doors (the input space no example test can walk through, which property tests, fuzzers, solvers, model checkers and proofs each try to cover a slice of)
 #   - Crash Test Dummies (the stand-ins every technique relies on, from stubs and fake clocks to state-machine models, specs and simulated system calls, and the risk they differ from the real thing)
 #   - The Lifeguard Can't Swim (a joke about trusting a watcher that may itself be broken, from agent-written tests and harnesses to buggy proof kernels and weakened assertions)
-title: Who Tests the Smoke Detector?
+title: The Verification Special
 subtitle: Unit tests, property tests, fuzzers, planted mutants, state machines, simulated clusters, chaos and Jepsen, types and contracts, solvers, TLA+, proof assistants, and the proofs AI now writes for us
 publication_date: '2026-12-01'
 status: draft
@@ -20,7 +20,9 @@ format:
 art_direction_path: art-directions/story-led-boy-and-robot.yaml
 cover:
   layout: footer_caption
-  headline: Who Tests the Smoke Detector?
+  headline: The Verification Special
+  edition_label: Special issue
+  label_style: plate
   deck: Unit tests, property tests, fuzzers, planted mutants, state machines, simulated clusters, chaos and Jepsen, types and contracts, solvers, TLA+, proof assistants, and the proofs AI now writes for us
   back_text: 'WANTED: one guard dog that barks at burglars. Ours has never barked once, which we found very reassuring until Tuesday.'
   art_path: editions/025/art/picks/cover-cars-nose-to-nose-v1.jpg
@@ -31,7 +33,7 @@ articles:
   display_emphasis: software verification
   opener_variant: stepped_title
   author: Marc Brooker, Hillel Wayne, Martin Kleppmann
-  author_note: AWS engineer, formal methods writer, and University of Cambridge researcher.
+  author_note: Distinguished Engineer at AWS; writes Computer Things; professor at the University of Cambridge.
   content_mode: map
   source_ids:
   - systems-correctness-practices-at-amazon-web-serv-09a9df5b
@@ -70,7 +72,7 @@ articles:
   display_emphasis: end-to-end tests
   opener_variant: stepped_title
   author: Martin Fowler, Ham Vocke, Kent Beck
-  author_note: Thoughtworks colleagues and the creator of Extreme Programming.
+  author_note: Thoughtworks Chief Scientist; ex-Stack Overflow engineering manager; created Extreme Programming.
   content_mode: guide
   source_ids:
   - the-practical-test-pyramid-93dce576
@@ -220,7 +222,7 @@ articles:
   display_emphasis: Property-based
   opener_variant: stepped_title
   author: John Hughes, David MacIver, Hillel Wayne
-  author_note: Creators of QuickCheck and Hypothesis, plus a formal methods writer.
+  author_note: Chalmers professor and Quviq cofounder; creator of Hypothesis; writes Computer Things.
   content_mode: guide
   source_ids:
   - in-praise-of-property-based-testing-increment-te-3068aed6
@@ -272,7 +274,7 @@ articles:
   display_emphasis: Fuzzing
   opener_variant: stepped_title
   author: Andreas Zeller, Michał Zalewski, John Regehr
-  author_note: Professors at CISPA and the University of Utah, and the creator of AFL.
+  author_note: CISPA faculty, The Fuzzing Book; creator of AFL; professor at the University of Utah.
   content_mode: guide
   source_ids:
   - fuzzing-breaking-things-with-random-inputs-the-f-cc5f5453
@@ -316,7 +318,7 @@ articles:
   display_emphasis: Mutation testing
   opener_variant: stepped_title
   author: Goran Petrović, Mark Harman
-  author_note: Engineers at Google and at Meta; the second is also a professor at UCL.
+  author_note: Engineer at Google; research scientist at Meta and professor at University College London.
   content_mode: guide
   source_ids:
   - revolutionizing-software-testing-introducing-llm-6cab903c
@@ -352,7 +354,7 @@ articles:
   display_emphasis: Model-based testing
   opener_variant: stepped_title
   author: David Khourshid, John Hughes
-  author_note: Frontend developer writing for CSS-Tricks, and the co-creator of QuickCheck.
+  author_note: Creator of XState and founder of Stately; professor at Chalmers and cofounder of Quviq.
   content_mode: guide
   source_ids:
   - model-based-testing-in-react-with-state-machines-23c41f3f
@@ -409,7 +411,7 @@ articles:
   display_emphasis: Deterministic simulation
   opener_variant: stepped_title
   author: Phil Eaton, Shikhar Bhushan, Oskar Wickström
-  author_note: Engineers who write about databases and distributed systems.
+  author_note: Runs the Software Internals Discord; cofounder and CEO of S2; engineer at TigerBeetle.
   content_mode: guide
   source_ids:
   - what-s-the-big-deal-about-deterministic-simulati-1eea3b7a
@@ -429,7 +431,7 @@ articles:
   display_emphasis: Fault injection
   opener_variant: stepped_title
   author: Kyle Kingsbury, Ali Basiri, Casey Rosenthal
-  author_note: Distributed systems researcher and former Netflix reliability leads.
+  author_note: Creator of Jepsen; engineers on the Netflix Traffic and Chaos Team.
   content_mode: guide
   source_ids:
   - principles-of-chaos-engineering-principles-of-ch-88244ac9
@@ -449,7 +451,7 @@ articles:
   display_emphasis: contracts
   opener_variant: stepped_title
   author: Alexis King, Hillel Wayne, Martin Leucker
-  author_note: Haskell programmer, formal methods writer, and University of Lübeck professor.
+  author_note: GHC engineer at Tweag; writes the Computer Things newsletter; professor at the University of Lübeck.
   content_mode: guide
   source_ids:
   - parse-don-t-validate-17065581
@@ -467,7 +469,7 @@ articles:
   display_emphasis: Symbolic execution
   opener_variant: stepped_title
   author: Cristian Cadar, Daniel Dunbar, Dawson Engler
-  author_note: Creators of KLEE, at Imperial College London and Stanford.
+  author_note: Professor at Imperial College London; LLVM developer, formerly at Apple; professor at Stanford.
   content_mode: guide
   source_ids:
   - how-open-source-projects-are-using-kani-to-write-256c6476
@@ -485,7 +487,7 @@ articles:
   display_emphasis: TLA+
   opener_variant: stepped_title
   author: Hillel Wayne, Marc Brooker, Heidi Howard
-  author_note: Formal methods writer, AWS engineer, and distributed systems researcher.
+  author_note: Writes Computer Things and Learn TLA+; Distinguished Engineer at AWS; researcher at Microsoft.
   content_mode: guide
   source_ids:
   - conceptual-overview-learn-tla-e4833a30
@@ -517,7 +519,7 @@ articles:
   display_emphasis: Proof assistants
   opener_variant: stepped_title
   author: Gernot Heiser, Xavier Leroy, K. Rustan M. Leino
-  author_note: seL4 lead at UNSW, CompCert creator, and the creator of Dafny.
+  author_note: UNSW professor behind seL4; Collège de France professor who built CompCert; Dafny creator at AWS.
   content_mode: guide
   source_ids:
   - getting-started-with-dafny-a-guide-047aecea
@@ -577,7 +579,7 @@ articles:
   display_emphasis: machine-checked proofs
   opener_variant: stepped_title
   author: Kevin Buzzard, Leonardo de Moura
-  author_note: Imperial College London mathematician and the creator of Lean.
+  author_note: Professor at Imperial College London; creator of Lean and chief architect at the Lean FRO.
   content_mode: guide
   source_ids:
   - and-the-proof-is-checked-in-lean-178e94b9
@@ -622,7 +624,7 @@ articles:
   display_emphasis: AI-written code
   opener_variant: stepped_title
   author: Lauren Tan, Addy Osmani
-  author_note: Engineers who write about building software with AI agents.
+  author_note: Builds agent skills at Cursor; member of the Claude Code team at Anthropic.
   content_mode: guide
   source_ids:
   - loops-you-can-trust-7bbcc756
