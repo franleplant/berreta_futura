@@ -33,6 +33,6 @@ describes, never copying the sheet's clean digital line or flat fills.
 
 $prompt"
 
-codex "$@" "$instructions"
+timeout 900 codex "$@" "$instructions"
 
 [ -s "$out" ] || { echo "imagegen: codex exited ok but $out is missing or empty" >&2; exit 1; }
