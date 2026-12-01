@@ -236,6 +236,15 @@ fn strip_frontmatter(text: &str) -> &str {
 
 const ARTICLE_MAX_WORDS: usize = 1450;
 const BRIEF_MAX_WORDS: usize = 400;
+const GUIDE_MAX_WORDS: usize = 2200;
+
+fn max_words(mode: ContentMode) -> usize {
+    match mode {
+        ContentMode::Brief => BRIEF_MAX_WORDS,
+        ContentMode::Guide | ContentMode::Map => GUIDE_MAX_WORDS,
+        _ => ARTICLE_MAX_WORDS,
+    }
+}
 
 fn is_bold_label(line: &str) -> bool {
     let t = line.trim();
@@ -939,10 +948,7 @@ fn write_piece(
     let label = format!("{piece_id} write");
     let prompt = writer_prompt(article, sources, ctx.edition_notes, ctx.issue_articles)?;
     let frontmatter = article_frontmatter(article)?;
-    let max_words = match mode {
-        ContentMode::Brief => BRIEF_MAX_WORDS,
-        _ => ARTICLE_MAX_WORDS,
-    };
+    let max_words = max_words(mode);
     let parse_label = label.clone();
     let draft = ctx
         .caller
@@ -2494,6 +2500,8 @@ mod tests {
     #[test]
     fn guide_and_map_prompt_files_and_empty_map_sources() {
         assert_eq!(writer_prompt_file(ContentMode::Guide).unwrap(), "guide.md");
+        assert!(max_words(ContentMode::Guide) > max_words(ContentMode::Article));
+        assert_eq!(max_words(ContentMode::Map), max_words(ContentMode::Guide));
         assert_eq!(writer_prompt_file(ContentMode::Map).unwrap(), "map.md");
         let row: serde_norway::Value =
             serde_norway::from_str("id: map\ntitle: Map\ncontent_mode: map\n").unwrap();
