@@ -432,6 +432,38 @@ mod tests {
         );
     }
 
+    fn opening_runs(body: &str) -> Vec<(String, f64)> {
+        let tree = synthetic(format!(
+            "#doc-paragraph(standfirst: true, roster: false)[{body}]\n"
+        ));
+        let world = Sources::fixture(&tree, BOOK_TEMPLATE_TYP, ROOT_TYP).unwrap();
+        let mut out = vec![];
+        for page in document(&world).unwrap().pages() {
+            marks(&page.frame, Point::zero(), &mut out);
+        }
+        out.into_iter().map(|m| (m.text, m.size)).collect()
+    }
+
+    #[test]
+    fn a_drop_cap_takes_only_a_capital_and_a_lowercase_opening_word_keeps_its_case() {
+        let capital = opening_runs("After you open the log, the writer appends.");
+        assert!(
+            capital
+                .iter()
+                .any(|(text, size)| text == "A" && *size > 20.0),
+            "{capital:?}"
+        );
+        let lower = opening_runs("shaledb is a log-structured merge tree on Cloudflare.");
+        assert!(
+            lower.iter().all(|(_, size)| *size < 20.0),
+            "a lowercase opening word sets no drop cap: {lower:?}"
+        );
+        assert!(
+            lower.iter().any(|(text, _)| text.starts_with("shaledb")),
+            "{lower:?}"
+        );
+    }
+
     #[test]
     fn a_model_card_opener_is_one_page_of_its_own() {
         let card: serde_json::Value = serde_json::from_str(r#"{"name": "Example 2 Long Context Preview", "model_id": "example-2-long-context-preview-2026-11-17", "lab": "OpenAI", "cost": [{"label": "in", "value": "$12.50"}, {"label": "cached", "value": "$0.125"}, {"label": "out", "value": "$100"}], "type_line": {"kind": "Frontier Model", "roles": ["Coder", "Analyst"]}, "traits": ["Uses fewer output tokens on demanding tasks and long agentic runs.", "Matches its tools and effort to the workflow."], "effort": ["Low", "High"], "advice": [{"key": "Use it for", "value": "your hardest projects"}], "strength": "Spreadsheets and slides", "weakness": null, "resistance": "Blocks high-risk cyber help", "benchmark": {"name": "FrontierCode", "score": "49.1", "unit": "%"}, "flavor": null, "released": null, "art_briefs": []}"#).unwrap();
@@ -1221,6 +1253,45 @@ mod tests {
             cut += usize::from(!tree.decisions.cuts.is_empty());
         }
         assert!(cut > 0, "no step needed a cut");
+    }
+
+    #[test]
+    fn a_plate_near_the_end_keeps_its_heading_and_text_on_the_page_before_it() {
+        let _book = crate::typeset::style::scoped(crate::typeset::style::Style::Book);
+        for lead in [4, 10, 16] {
+            let block =
+                |k: usize, body: String| format!("{}#doc-paragraph[{body}]\n", hole('c', k));
+            let before: String = (0..lead)
+                .map(|k| block(k + 1, format!("Lead {k}.")))
+                .collect();
+            let after: String = (0..3)
+                .map(|k| block(lead + 2 + k, format!("w{k} ").repeat(40)))
+                .collect();
+            let tree = synthetic(format!(
+                "#piece(id: \"p\", kind: \"article\", short-title: \"P\", opener: \"plain\")[\n\
+                 {before}{}#doc-heading(level: 2)[Anchor]\n#figure-block(id: \"f\",{} source-id: \"s\", \
+                 anchor: \"Anchor\", layout: \"rotated_plate\", word: \"Figure\", alt: \"a\", path: \"{}\", \
+                 pixels: (2842, 1357))[#figure-caption[Cap.]]\n{after}]\n",
+                hole('c', lead + 1),
+                hole('f', 0),
+                fixture_png()
+            ));
+            let (_, pages) = settled(tree);
+            let (heading, y, _) = at(&pages, |m| m.text == "Anchor")[0];
+            let plate = at(&pages, |m| m.text == "Cap.")[0].0;
+            assert!(
+                at(&pages, |m| m.text.starts_with("w0"))
+                    .iter()
+                    .any(|(page, below, _)| *page == heading && *below > y),
+                "lead {lead}: the heading ends page {heading}"
+            );
+            assert!(
+                at(&pages, |m| m.text.starts_with("w2"))
+                    .iter()
+                    .all(|(page, ..)| *page > plate),
+                "lead {lead}: the plate on page {plate} falls past the piece's end"
+            );
+        }
     }
 
     #[test]

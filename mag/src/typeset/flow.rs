@@ -253,17 +253,26 @@ fn stale_cuts(
     edits
 }
 
-fn plate_cuts(doc: &PagedDocument, world: &Sources, cuts: &BTreeSet<usize>) -> Vec<Choice> {
+fn blocks(doc: &PagedDocument) -> Spread {
+    let (mut open, mut out) = (Vec::new(), Spread::new());
+    for (page, p) in doc.pages().iter().enumerate() {
+        spread(body(&p.frame), Point::zero(), page + 1, &mut open, &mut out);
+    }
+    out
+}
+
+fn plate_cuts(
+    doc: &PagedDocument,
+    world: &Sources,
+    cuts: &BTreeSet<usize>,
+    out: &Spread,
+) -> Vec<Choice> {
     let plates: Vec<usize> = marks(doc, "mag-figure-box")
         .iter()
         .filter(|b| b.flag("turned") == Some(true))
         .map(|b| b.page)
         .collect();
-    let (mut open, mut out) = (Vec::new(), Spread::new());
-    for (page, p) in doc.pages().iter().enumerate() {
-        spread(body(&p.frame), Point::zero(), page + 1, &mut open, &mut out);
-    }
-    let mut edits = stale_cuts(&out, &plates, world, cuts);
+    let mut edits = stale_cuts(out, &plates, world, cuts);
     for &plate in plates
         .iter()
         .filter(|p| **p > 1 && !plates.contains(&(**p - 1)))
@@ -291,11 +300,26 @@ fn plate_cuts(doc: &PagedDocument, world: &Sources, cuts: &BTreeSet<usize>) -> V
     edits
 }
 
-fn plates_past_end(doc: &PagedDocument, world: &Sources, tree: &Tree) -> Vec<Choice> {
+fn last_block_cut(world: &Sources, out: &Spread, hole: usize, end: usize) -> Option<usize> {
+    world.files().into_iter().find_map(|file| {
+        let marks = world.marks(file);
+        let at = marks.iter().find(|m| m.kind == 'f' && m.id == hole)?.at;
+        let last = out
+            .values()
+            .filter(|(pages, (_, span, _))| {
+                span.id() == Some(file) && pages.first().is_some_and(|p| *p <= end)
+            })
+            .filter_map(|(_, (_, span, offset))| Some(world.range(*span)?.start + offset))
+            .filter(|start| *start > at)
+            .max()?;
+        let text = world.source(file).ok()?.text().to_string();
+        cut_before(marks, &text, last)
+    })
+}
+
+fn plates_past_end(doc: &PagedDocument, world: &Sources, tree: &Tree, out: &Spread) -> Vec<Choice> {
     let ends: Vec<usize> = marks(doc, "mag-piece-end").iter().map(|m| m.page).collect();
     let flows = flows(doc);
-    let files: Vec<typst::syntax::FileId> = world.files();
-
     let mut seen: HashMap<String, usize> = HashMap::new();
     let mut boxes: HashMap<String, Vec<Mark>> = HashMap::new();
     for mark in marks(doc, "mag-figure-box") {
@@ -322,22 +346,9 @@ fn plates_past_end(doc: &PagedDocument, world: &Sources, tree: &Tree) -> Vec<Cho
         let (Some(placed), Some(slot)) = (placed, slot) else {
             continue;
         };
-        if placed.flag("turned") != Some(true) || placed.page < end {
-            continue;
+        if placed.flag("turned") == Some(true) && placed.page >= end {
+            edits.extend(last_block_cut(world, out, slot.hole, end).map(Choice::Cut));
         }
-        let hole = files.iter().find_map(|file| {
-            let marks = world.marks(*file);
-            let at = marks
-                .iter()
-                .find(|m| m.kind == 'f' && m.id == slot.hole)?
-                .at;
-            marks
-                .iter()
-                .filter(|m| m.kind == 'c' && m.at > at)
-                .min_by_key(|m| m.at)
-                .map(|m| m.id)
-        });
-        edits.extend(hole.map(Choice::Cut));
     }
     edits
 }
@@ -356,10 +367,11 @@ pub fn choices(doc: &PagedDocument, world: &Sources, tree: &Tree) -> Vec<Choice>
         above: HEADING_ABOVE + d.paragraph_after,
         lines: d.body_leading,
     };
+    let out = blocks(doc);
     [
         floats(doc, tree, &g),
-        plate_cuts(doc, world, &tree.decisions.cuts),
-        plates_past_end(doc, world, tree),
+        plate_cuts(doc, world, &tree.decisions.cuts, &out),
+        plates_past_end(doc, world, tree, &out),
     ]
     .concat()
 }

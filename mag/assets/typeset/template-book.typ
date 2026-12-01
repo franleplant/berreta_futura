@@ -618,6 +618,15 @@
 
 #let cover-spine-layer(body) = place(top + left, [#block(width: COVER-W * 1pt, height: COVER-H * 1pt, body)<mag-spine>])
 
+#let cover-tab(d, label) = {
+  let word = cover-run("bold", 8.5, upper(label), fill: rgb(d.color.paper), tracking: 1.8, edges: ("cap-height", "baseline"))
+  let (w, h) = (measure(word).width.pt() - 1.8, measure(word).height.pt())
+  let (pad-x, pad-y) = (12, 7)
+  let x = COVER-W - w - 2 * pad-x
+  cover-put(x, 22, cover-box(w + 2 * pad-x + 1.5, h + 2 * pad-y, fill: rgb(d.color.orange)))
+  cover-put(x + pad-x, 22 + pad-y, word)
+}
+
 #let cover-front-page(spec) = {
   let d = spec.design
   d.spine.wrap = cover-spine-wrap(d)
@@ -625,6 +634,7 @@
   let modes = (framed: cover-framed, footer_caption: cover-caption, honored_plate: cover-plate)
   assert(spec.layout in modes, message: "Unknown cover layout '" + spec.layout + "': expected framed, footer_caption, or honored_plate")
   (modes.at(spec.layout))(d, spec.text, spec)
+  if spec.text.at("label", default: none) != none { cover-tab(d, spec.text.label) }
   cover-spine-layer({
     cover-put(-1.5, -1.5, cover-box(d.spine.wrap + 1.5, COVER-H + 3, fill: rgb(d.color.at(d.spine.color))))
     cover-spine-ticks(d, cover-spine-mm(d) * 36 / 25.4)
@@ -1148,15 +1158,17 @@
   let parts = if body.has("children") { body.children } else { (body,) }
   let count = parts.position(p => not ((p.func() != link and p.has("text")) or p == [ ]))
   let count = if count == none { parts.len() } else { count }
+  let capital(c) = upper(c) == c
   if count == 0 and parts.first().func() == strong and plain-text(parts.first().body).len() > 1 {
     let letters = plain-text(parts.first().body).clusters()
+    if not capital(letters.first()) { return none }
     return (cap: letters.first(), lead: [], rest: (strong(letters.slice(1).join(default: "")),) + parts.slice(1))
   }
   if count == 0 or parts.first().func() != text { return none }
   let lead-text = parts.slice(0, count).map(p => if p == [ ] { " " } else { p.text }).join()
   let letters = lead-text.clusters()
   let lead = letters.position(c => c.match(regex("^\\p{P}$")) == none)
-  if lead == none { return none }
+  if lead == none or not capital(letters.at(lead)) { return none }
   let rest = letters.slice(lead + 1).join(default: "")
   let words = rest.matches(regex("\\S+"))
   let cut = if rest.starts-with(" ") { DROP-SMALL-CAPS-WORDS - 1 } else { DROP-SMALL-CAPS-WORDS }
@@ -1821,12 +1833,13 @@
   openai: (frame: rgb("#34448a"), deep: rgb("#141a3a"), plate: rgb("#e4e8f4"), pip: rgb("#b4bfea")),
   google: (frame: rgb("#2f7350"), deep: rgb("#143522"), plate: rgb("#e2efe6"), pip: rgb("#a8d4b8")),
   meta: (frame: rgb("#56408f"), deep: rgb("#24183f"), plate: rgb("#ebe5f4"), pip: rgb("#c4b5e6")),
+  zai: (frame: rgb("#1d6f86"), deep: rgb("#0b2e38"), plate: rgb("#dcedf2"), pip: rgb("#9fcfdd")),
   other: (frame: rgb("#5b6470"), deep: rgb("#24292f"), plate: rgb("#e8eaec"), pip: rgb("#bcc3cb")),
 )
 
 #let mc-palette(lab, dir) = {
-  let key = ("anthropic", "openai", "google", "meta").find(k => lower(lab).replace(" ", "").contains(k))
-  let logo(part) = if key == none { none } else { dir + "/" + key + "-" + part + ".svg" }
+  let key = ("anthropic", "openai", "google", "meta", "zai").find(k => lower(lab).replace(" ", "").replace(".", "").contains(k))
+  let logo(part) = if key in (none, "zai") { none } else { dir + "/" + key + "-" + part + ".svg" }
   (..MC-LABS.at(if key == none { "other" } else { key }), mark: logo("mark"), wm: logo("mark-wm"), name: lab)
 }
 
