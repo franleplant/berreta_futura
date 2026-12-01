@@ -329,12 +329,16 @@ fn previous_briefs(edition_dir: &Path, purposes: &[ArtPurpose]) -> Result<Vec<Br
 }
 
 fn picked_cover_prompt(edition_dir: &Path, art_path: &str) -> Option<String> {
+    picked_prompt(edition_dir, art_path, ArtPurpose::Cover)
+}
+
+fn picked_prompt(edition_dir: &Path, art_path: &str, purpose: ArtPurpose) -> Option<String> {
     let picked = Path::new(art_path)
         .file_stem()?
         .to_string_lossy()
         .to_string();
     let id = VARIANT_SUFFIX.replace(&picked, "").to_string();
-    previous_briefs(edition_dir, &[ArtPurpose::Cover])
+    previous_briefs(edition_dir, &[purpose])
         .ok()?
         .into_iter()
         .find(|b| b.id == id)
@@ -383,6 +387,101 @@ fn past_plates(edition_dir: &Path) -> Vec<String> {
                 .collect::<Vec<_>>()
         })
         .collect()
+}
+
+const ENDPAPER_STRUCTURES: [&str; 16] = [
+    "toile",
+    "damask",
+    "plaid",
+    "ikat",
+    "katagami",
+    "tessellation",
+    "stamp",
+    "tossed",
+    "lattice",
+    "stripes",
+    "trails",
+    "chintz",
+    "hills",
+    "garden",
+    "medallions",
+    "check",
+];
+
+fn slug_words(id: &str) -> Vec<String> {
+    id.trim_start_matches("endpaper-")
+        .split('-')
+        .filter(|w| w.len() >= 4)
+        .map(str::to_string)
+        .collect()
+}
+
+fn past_endpapers(edition_dir: &Path) -> (Vec<(String, String)>, Vec<String>) {
+    let Some(root) = edition_dir.parent() else {
+        return (Vec::new(), Vec::new());
+    };
+    let mut dirs: Vec<PathBuf> = fs::read_dir(root)
+        .map(|entries| entries.filter_map(|e| e.ok().map(|e| e.path())).collect())
+        .unwrap_or_default();
+    dirs.sort();
+    dirs.retain(|dir| dir.as_path() != edition_dir);
+    let picked: Vec<(String, String, String)> = dirs
+        .iter()
+        .filter_map(|dir| {
+            let spec: serde_norway::Value =
+                serde_norway::from_str(&read(&dir.join("edition.yaml")).ok()?).ok()?;
+            let path = spec["cover"]["endpaper_path"].as_str()?;
+            let prompt = picked_prompt(dir, path, ArtPurpose::Endpaper)?;
+            let id = VARIANT_SUFFIX
+                .replace(&Path::new(path).file_stem()?.to_string_lossy(), "")
+                .to_string();
+            Some((dir.file_name()?.to_string_lossy().to_string(), id, prompt))
+        })
+        .collect();
+    let banned = picked
+        .iter()
+        .rev()
+        .take(3)
+        .flat_map(|(_, id, _)| slug_words(id))
+        .collect();
+    (
+        picked
+            .into_iter()
+            .map(|(e, id, p)| (e, format!("{id}: {p}")))
+            .collect(),
+        banned,
+    )
+}
+
+fn endpaper_repeats(briefs: &[Brief], banned: &[String]) -> Result<()> {
+    let mut misses = Vec::new();
+    for b in briefs {
+        for w in slug_words(&b.id).iter().filter(|w| banned.contains(w)) {
+            misses.push(format!(
+                "{}: '{w}' repeats a recent issue's endpaper; find a new idea",
+                b.id
+            ));
+        }
+    }
+    for s in ENDPAPER_STRUCTURES {
+        let users: Vec<&str> = briefs
+            .iter()
+            .filter(|b| slug_words(&b.id).iter().any(|w| w == s))
+            .map(|b| b.id.as_str())
+            .collect();
+        if users.len() > 1 {
+            misses.push(format!(
+                "{} share the structure '{s}'; keep one",
+                users.join(", ")
+            ));
+        }
+    }
+    ensure!(
+        misses.is_empty(),
+        "endpaper briefs repeat: {}",
+        misses.join("; ")
+    );
+    Ok(())
 }
 
 struct Past {
@@ -446,6 +545,7 @@ from its world and colours, never its composition, and never draw it as one big 
 fn build_endpaper_prompt(
     edition_yaml_text: &str,
     cover_prompt: Option<&str>,
+    past: &[(String, String)],
     rejected: &[Brief],
     note: Option<&str>,
 ) -> Result<String> {
@@ -457,6 +557,16 @@ fn build_endpaper_prompt(
     out += &produce::section("edition.yaml", edition_yaml_text);
     if let Some(prompt) = cover_prompt {
         out += &produce::section("the picked cover's brief", prompt);
+    }
+    if !past.is_empty() {
+        let body: String = past
+            .iter()
+            .map(|(edition, prompt)| format!("--- edition {edition}\n{prompt}\n\n"))
+            .collect();
+        out += &produce::section(
+            "endpapers already printed in past editions (never repeat their idea, motif, structure, tradition, or medium)",
+            &body,
+        );
     }
     out += &rejected_section(rejected);
     if let Some(note) = note {
@@ -2923,15 +3033,19 @@ fn endpaper_round(opts: &ArtRun, edition_dir: &Path, edition_label: &str) -> Res
             .join(crate::caller::now_stamp()),
     )?;
     println!("round dir: {}", round_dir.display());
+    let (past, banned) = past_endpapers(edition_dir);
     let prompt = build_endpaper_prompt(
         &text,
         picked_cover_prompt(edition_dir, &cover).as_deref(),
+        &past,
         &previous_briefs(edition_dir, &[ArtPurpose::Endpaper])?,
         opts.note,
     )?;
     let label = "endpaper-briefs";
     let briefs = Caller::new(&round_dir).call_with_parse(label, opts.model, &prompt, |r| {
-        extract_briefs(r, label, &[ArtPurpose::Endpaper])
+        let briefs = extract_briefs(r, label, &[ArtPurpose::Endpaper])?;
+        endpaper_repeats(&briefs, &banned)?;
+        Ok(briefs)
     })?;
     let briefs: Vec<Brief> = briefs
         .into_iter()
@@ -3154,6 +3268,39 @@ mod tests {
         let briefs = extract_briefs(&reply, "t", SLOT_PURPOSES).unwrap();
         assert_eq!(briefs.len(), 4);
         assert_eq!(briefs[1].article_id.as_deref(), Some("a"));
+    }
+
+    #[test]
+    fn endpaper_briefs_may_not_reuse_recent_picks_or_share_a_structure() {
+        let briefs = |ids: &[&str]| {
+            let body: String = ids
+                .iter()
+                .map(|id| format!("- id: {id}\n  purpose: endpaper\n  prompt: p\n"))
+                .collect();
+            extract_briefs(
+                &yaml_reply(&format!("briefs:\n{body}")),
+                "t",
+                &[ArtPurpose::Endpaper],
+            )
+            .unwrap()
+        };
+        let banned = slug_words("endpaper-sleeping-cat-hills");
+        assert!(endpaper_repeats(
+            &briefs(&["endpaper-kite-ikat", "endpaper-gear-trails"]),
+            &banned
+        )
+        .is_ok());
+        let err = endpaper_repeats(&briefs(&["endpaper-sleeping-owls"]), &banned)
+            .unwrap_err()
+            .to_string();
+        assert!(err.contains("'sleeping' repeats"), "{err}");
+        let err = endpaper_repeats(
+            &briefs(&["endpaper-kite-toile", "endpaper-lamp-toile"]),
+            &[],
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(err.contains("share the structure 'toile'"), "{err}");
     }
 
     #[test]

@@ -20,21 +20,19 @@ wit, surprise, and craft.
 Fill the pattern with things: motifs from the cover's world (its
 elements, its setting, what surrounds it) and concrete objects from the
 issue's articles, named from their titles and deck, so a reader who
-looks closer finds the issue in it. Then go wherever the idea is best. A repeat can tell a tiny story across its tiles, hide one odd
-motif among hundreds, make the motifs interact with each other, play
-with scale, or turn the cover's object into an ornament, a majestic giant,
-or a landscape. Borrow freely from real pattern traditions (toile, ikat,
-chintz, Bauhaus geometrics, papel picado, katagami stencils, mid-century
-textiles, Arts and Crafts wallpaper) and from any hand medium (linocut,
-gouache, cut paper, crayon, screen print, risograph, stencil, collage,
-ink and wash).
+looks closer finds the issue in it. Then go wherever the idea is best: a
+repeat can tell a tiny story across its tiles, hide one odd motif among
+hundreds, make the motifs interact, or play with scale.
 
-Make the eight briefs eight genuinely different ideas: different
-structures, scales, media, and moods, so the editor chooses
-between real alternatives and not eight takes on one formula. Some
-structures to start from, not a checklist: tossed, half-drop, lattice,
-damask, stamp grid, trails, stripes, all-over, toile scenes,
-tessellation, a plaid or check built from motifs, radiating repeats.
+Invent the structure and the medium from this issue, not from a stock list
+of pattern traditions. The sections on endpapers already printed show what
+earlier issues used: never repeat their idea, their motif, their structure
+or tradition, or their medium, and never fall back on sleeping animals,
+rolling hills, or a toile of the cover's props.
+
+Make the eight briefs eight genuinely different ideas, with different
+structures, scales, media, and moods, so the editor chooses between real
+alternatives and not eight takes on one formula.
 
 Colour and density: a white or warm off-white paper ground that shows
 through, with the cover's own inks printed on it, two or three of them,
