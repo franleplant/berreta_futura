@@ -93,6 +93,15 @@ fn inline(block: &Value, entities: &Value, styled: bool) -> String {
     out
 }
 
+fn full_size(src: &str) -> String {
+    match src.rsplit_once('.') {
+        Some((stem, ext)) if stem.contains("pbs.twimg.com/media/") && !ext.contains('/') => {
+            format!("{stem}?format={ext}&name=orig")
+        }
+        _ => src.to_string(),
+    }
+}
+
 fn atomic(block: &Value, entities: &Value, media: &Value) -> String {
     let mut out = String::new();
     for r in block["entityRanges"].as_array().into_iter().flatten() {
@@ -113,7 +122,7 @@ fn atomic(block: &Value, entities: &Value, media: &Value) -> String {
                 .find(|m| m["media_id"] == item["mediaId"])
                 .and_then(|m| m["media_info"]["original_img_url"].as_str());
             if let Some(src) = src {
-                let src = escape(src);
+                let src = escape(&full_size(src));
                 let _ = write!(
                     out,
                     "<figure><img src=\"{src}\" alt=\"{caption}\"><figcaption>{caption}</figcaption></figure>"
@@ -191,6 +200,15 @@ fn article_html(tweet: &Value) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn media_urls_ask_for_the_original_size() {
+        assert_eq!(
+            full_size("https://pbs.twimg.com/media/HYIg.jpg"),
+            "https://pbs.twimg.com/media/HYIg?format=jpg&name=orig"
+        );
+        assert_eq!(full_size("https://x/fig.png"), "https://x/fig.png");
+    }
 
     #[test]
     fn article_blocks_become_html_without_cover_or_styled_headings() {
