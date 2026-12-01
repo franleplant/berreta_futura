@@ -157,27 +157,27 @@ articles:
   # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
   # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
   figures:
-  - id: figure-1
-    source_id: the-database-pin-zero-downtime-database-migratio-4ed63d10
-    path: media/001.png
-    caption: 'Figure 1: Five established approaches to live database migration, and the failure mode each one runs into under LBP''s zero-loss, zero-downtime requirements.'
-    alt_text: 'Figure 1: Five established approaches to live database migration, and the failure mode each one runs into under LBP''s zero-loss, zero-downtime requirements.'
-    anchor: Why the standard techniques fell short
-    layout: evidence_band
+#   - id: figure-1
+#     source_id: the-database-pin-zero-downtime-database-migratio-4ed63d10
+#     path: media/001.png
+#     caption: 'Figure 1: Five established approaches to live database migration, and the failure mode each one runs into under LBP''s zero-loss, zero-downtime requirements.'
+#     alt_text: 'Figure 1: Five established approaches to live database migration, and the failure mode each one runs into under LBP''s zero-loss, zero-downtime requirements.'
+#     anchor: Why the standard techniques fell short
+#     layout: evidence_band
   - id: figure-2
     source_id: the-database-pin-zero-downtime-database-migratio-4ed63d10
     path: media/002.png
     caption: 'Figure 2: Entity Routing Service keeps sticky routing consistent during normal operation and holds back entities individually during failover until their replication has caught up.'
     alt_text: 'Figure 2: Entity Routing Service keeps sticky routing consistent during normal operation and holds back entities individually during failover until their replication has caught up.'
     anchor: The pin
-    layout: evidence_band
-  - id: figure-3
-    source_id: the-database-pin-zero-downtime-database-migratio-4ed63d10
-    path: media/003.png
-    caption: 'Figure 3: Database Pin Schema'
-    alt_text: 'Figure 3: Database Pin Schema'
-    anchor: The pin
-    layout: evidence_band
+    layout: compact_band
+#   - id: figure-3
+#     source_id: the-database-pin-zero-downtime-database-migratio-4ed63d10
+#     path: media/003.png
+#     caption: 'Figure 3: Database Pin Schema'
+#     alt_text: 'Figure 3: Database Pin Schema'
+#     anchor: The pin
+#     layout: evidence_band
   # - id: figure-4
   #   source_id: the-database-pin-zero-downtime-database-migratio-4ed63d10
   #   path: media/004.png
@@ -256,13 +256,13 @@ articles:
   # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
   # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
   figures:
-  - id: figure-1
-    source_id: building-best-in-class-agent-native-products-mcp-6541401a
-    path: media/001.png
-    caption: 'Two-thirds of ChatGPT''s weekly-user gain since February came in the last two months.'
-    alt_text: 'Line chart of ChatGPT weekly users in millions, rising from about 500 million in March 2025 to 1.2 billion in November 2026.'
-    anchor: Why agents
-    layout: evidence_band
+#   - id: figure-1
+#     source_id: building-best-in-class-agent-native-products-mcp-6541401a
+#     path: media/001.png
+#     caption: 'Two-thirds of ChatGPT''s weekly-user gain since February came in the last two months.'
+#     alt_text: 'Line chart of ChatGPT weekly users in millions, rising from about 500 million in March 2025 to 1.2 billion in November 2026.'
+#     anchor: Why agents
+#     layout: evidence_band
 #   - id: figure-2
 #     source_id: building-best-in-class-agent-native-products-mcp-6541401a
 #     path: media/002.png
@@ -270,13 +270,13 @@ articles:
 #     alt_text: TODO
 #     anchor: Do
 #     layout: evidence_band
-  - id: figure-3
-    source_id: building-best-in-class-agent-native-products-mcp-6541401a
-    path: media/003.jpg
-    caption: 'ora.ai''s agent-readiness checklist, scoring a product question by question.'
-    alt_text: 'A dark checklist of questions such as whether an agent can discover, integrate with and authenticate to a product, each with a score out of 100.'
-    anchor: Do
-    layout: evidence_band
+#   - id: figure-3
+#     source_id: building-best-in-class-agent-native-products-mcp-6541401a
+#     path: media/003.jpg
+#     caption: 'ora.ai''s agent-readiness checklist, scoring a product question by question.'
+#     alt_text: 'A dark checklist of questions such as whether an agent can discover, integrate with and authenticate to a product, each with a score out of 100.'
+#     anchor: Do
+#     layout: compact_band
   # - id: figure-4
   #   source_id: building-best-in-class-agent-native-products-mcp-6541401a
   #   path: media/004.jpg

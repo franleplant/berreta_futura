@@ -504,7 +504,7 @@ impl Writer<'_> {
 
     fn brief_head(&self, article: &Article, index: usize) -> Result<String> {
         let code = match &article.source_url {
-            Some(url) => string_array(&source_rows(article, url)?),
+            Some(url) => source_code(article, url)?,
             None => "none".to_string(),
         };
         let kicker = [
@@ -598,7 +598,7 @@ impl Writer<'_> {
         }
         label.push_str("]\n");
         let rows = match (&article.source_url, illustrated) {
-            (Some(url), false) => Some(source_rows(article, url)?),
+            (Some(url), false) => source_rows(article, url)?,
             _ => None,
         };
         let code = rows.as_deref().map_or("none".to_string(), string_array);
@@ -1075,10 +1075,10 @@ pub fn escape_markup(text: &str) -> String {
 }
 
 fn source_code(article: &Article, url: &str) -> Result<String> {
-    Ok(string_array(&source_rows(article, url)?))
+    Ok(source_rows(article, url)?.map_or("none".to_string(), |rows| string_array(&rows)))
 }
 
-fn source_rows(article: &Article, url: &str) -> Result<Vec<String>> {
+fn source_rows(article: &Article, url: &str) -> Result<Option<Vec<String>>> {
     let refuse = |why: &str| {
         ValidationError::one(format!(
             "No committed source code for article {}: {why}; regenerate editions/<id>/source-codes",
@@ -1100,8 +1100,14 @@ fn source_rows(article: &Article, url: &str) -> Result<Vec<String>> {
                 .find(|row| row["payload"] == payload.as_str())
         })
         .map(|row| &row["print"])
-        .filter(|print| !print["error"].is_null())
-        .ok_or_else(|| refuse(&format!("codes.json has no printable code for {payload}")))?;
+        .ok_or_else(|| refuse(&format!("codes.json has no code for {payload}")))?;
+    if print["error"].is_null() {
+        eprintln!(
+            "warning: {} prints without a source code: {payload} is too long for a scannable code in its opener",
+            article.id
+        );
+        return Ok(None);
+    }
     let rows: Vec<String> = print["matrix"]
         .as_array()
         .into_iter()
@@ -1111,7 +1117,7 @@ fn source_rows(article: &Article, url: &str) -> Result<Vec<String>> {
     if rows.is_empty() {
         return Err(refuse("its matrix is empty"));
     }
-    Ok(rows)
+    Ok(Some(rows))
 }
 
 fn text_locale(locale: &str) -> String {
@@ -1506,6 +1512,29 @@ mod tests {
             refused.to_string().contains("No committed source code"),
             "{refused}"
         );
+    }
+
+    #[test]
+    fn a_declined_source_code_prints_no_code() {
+        let dir = std::env::temp_dir().join(format!("mag-declined-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("source-codes")).unwrap();
+        std::fs::write(dir.join("edition.yaml"), "").unwrap();
+        std::fs::write(
+            dir.join("source-codes/codes.json"),
+            r#"{"codes": [{"payload": "example.com/long", "print": null}]}"#,
+        )
+        .unwrap();
+        let article = Article {
+            id: "long".to_string(),
+            manuscript: dir.join("articles/long.md"),
+            ..Article::default()
+        };
+        assert_eq!(
+            source_code(&article, "https://example.com/long").unwrap(),
+            "none"
+        );
+        assert!(source_code(&article, "https://example.com/other").is_err());
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
