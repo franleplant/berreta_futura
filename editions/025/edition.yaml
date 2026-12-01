@@ -1,0 +1,874 @@
+# Edition 25 spec, scaffolded by `mag produce` from plan.yaml.
+# Title and cover copy are drafted by produce for the editor to revise; TODO marks figure and art picks.
+# Art paths are filled by picking in art/showcase.html after `mag art 025`.
+# Article order here is the reading order; reorder freely.
+id: '025'
+issue_number: 25
+# why this title: It pictures a silent alarm that may be working or may be dead, the shared trouble of every article, from unit tests and fuzzers to TLA+ models and kernel-checked proofs, where a check can pass without having looked at what matters.
+# other title directions:
+#   - Press the Test Button (a command to make the alarm fail on purpose, which is what mutation testing, chaos runs, seeded simulations and broken-on-purpose proofs all do)
+#   - Four Billion Doors (the input space no example test can walk through, which property tests, fuzzers, solvers, model checkers and proofs each try to cover a slice of)
+#   - Crash Test Dummies (the stand-ins every technique relies on, from stubs and fake clocks to state-machine models, specs and simulated system calls, and the risk they differ from the real thing)
+#   - The Lifeguard Can't Swim (a joke about trusting a watcher that may itself be broken, from agent-written tests and harnesses to buggy proof kernels and weakened assertions)
+title: Who Tests the Smoke Detector?
+subtitle: Unit tests, property tests, fuzzers, planted mutants, state machines, simulated clusters, chaos and Jepsen, types and contracts, solvers, TLA+, proof assistants, and the proofs AI now writes for us
+publication_date: '2026-12-01'
+status: draft
+format:
+  article_opener: illustrated_paper_spots_v1
+  typesetting: book
+art_direction_path: art-directions/story-led-boy-and-robot.yaml
+cover:
+  layout: footer_caption
+  headline: Who Tests the Smoke Detector?
+  deck: Unit tests, property tests, fuzzers, planted mutants, state machines, simulated clusters, chaos and Jepsen, types and contracts, solvers, TLA+, proof assistants, and the proofs AI now writes for us
+  back_text: 'WANTED: one guard dog that barks at burglars. Ours has never barked once, which we found very reassuring until Tuesday.'
+  art_path: TODO
+articles:
+- id: a-map-of-software-verification
+  title: A map of software verification
+  short_title: A map of software verification
+  display_emphasis: software verification
+  opener_variant: stepped_title
+  author: Marc Brooker, Hillel Wayne, Martin Kleppmann
+  author_note: AWS engineer, formal methods writer, and University of Cambridge researcher.
+  content_mode: map
+  source_ids:
+  - systems-correctness-practices-at-amazon-web-serv-09a9df5b
+  - why-don-t-people-use-formal-methods-d412ca2b
+  - given-that-we-spend-little-effort-on-testing-how-252e5a57
+  - formal-methods-only-solve-half-my-problems-marc-b9fe996f
+  - formal-methods-education-at-brown-cs-717fecb6
+  - prediction-ai-will-make-formal-verification-go-m-5cb834ef
+  manuscript: editions/025/articles/a-map-of-software-verification.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+#   - id: figure-1
+#     source_id: given-that-we-spend-little-effort-on-testing-how-252e5a57
+#     path: media/001.png
+#     caption: 'Stack: Application on top of Mnesia on top of Dets on top of File system'
+#     alt_text: 'Stack: Application on top of Mnesia on top of Dets on top of File system'
+#     anchor: Random Test Generation, Framework
+#     layout: evidence_band
+#   - id: figure-2
+#     source_id: given-that-we-spend-little-effort-on-testing-how-252e5a57
+#     path: media/002.png
+#     caption: Combination of exhaustive search and random execution
+#     alt_text: Combination of exhaustive search and random execution
+#     anchor: How they relate and compose
+#     layout: evidence_band
+  opener_art:
+    path: TODO
+    alt_text: TODO
+    credit: Illustration generated for this edition.
+  tail_art_path: TODO
+- id: unit-integration-and-end-to-end-tests
+  title: Unit, integration and end-to-end tests
+  short_title: Unit, integration and end-to-end tests
+  display_emphasis: end-to-end tests
+  opener_variant: stepped_title
+  author: Martin Fowler, Ham Vocke, Kent Beck
+  author_note: Thoughtworks colleagues and the creator of Extreme Programming.
+  content_mode: guide
+  source_ids:
+  - the-practical-test-pyramid-93dce576
+  - testdesiderata-ae38b9de
+  - unit-test-9259b2c3
+  - consumer-driven-contracts-a-service-evolution-pa-7e40aa0f
+  - just-say-no-to-more-end-to-end-tests-9b9ec575
+  manuscript: editions/025/articles/unit-integration-and-end-to-end-tests.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+#   - id: figure-1
+#     source_id: the-practical-test-pyramid-93dce576
+#     path: media/002.png
+#     caption: TODO
+#     alt_text: TODO
+#     anchor: The Importance of (Test) Automation
+#     layout: evidence_band
+  - id: figure-2
+    source_id: the-practical-test-pyramid-93dce576
+    path: media/003.png
+    caption: 'The test pyramid: many fast unit tests at the base, fewer service tests above them, and few UI tests at the top.'
+    alt_text: 'A triangle divided into three bands labelled, from the top, UI Tests, Service Tests and Unit Tests.'
+    anchor: The pyramid
+    layout: evidence_band
+#   - id: figure-3
+#     source_id: the-practical-test-pyramid-93dce576
+#     path: media/004.png
+#     caption: TODO
+#     alt_text: TODO
+#     anchor: High-level Structure
+#     layout: evidence_band
+  # - id: figure-4
+  #   source_id: the-practical-test-pyramid-93dce576
+  #   path: media/005.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Internal Architecture
+  #   layout: evidence_band
+  # - id: figure-5
+  #   source_id: the-practical-test-pyramid-93dce576
+  #   path: media/006.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Unit tests
+  #   layout: evidence_band
+  # - id: figure-6
+  #   source_id: the-practical-test-pyramid-93dce576
+  #   path: media/007.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Integration Tests
+  #   layout: evidence_band
+  # - id: figure-7
+  #   source_id: the-practical-test-pyramid-93dce576
+  #   path: media/008.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Integration Tests
+  #   layout: evidence_band
+  # - id: figure-8
+  #   source_id: the-practical-test-pyramid-93dce576
+  #   path: media/009.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Contract Tests
+  #   layout: evidence_band
+  # - id: figure-9
+  #   source_id: the-practical-test-pyramid-93dce576
+  #   path: media/010.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Contract Tests
+  #   layout: evidence_band
+  # - id: figure-10
+  #   source_id: the-practical-test-pyramid-93dce576
+  #   path: media/011.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: UI Tests
+  #   layout: evidence_band
+  # - id: figure-11
+  #   source_id: the-practical-test-pyramid-93dce576
+  #   path: media/012.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: End-to-End Tests
+  #   layout: evidence_band
+  # - id: figure-12
+  #   source_id: testdesiderata-ae38b9de
+  #   path: media/001.jpg
+  #   caption: Mindmap
+  #   alt_text: Mindmap
+  #   anchor: __opener__
+  #   layout: evidence_band
+  # - id: figure-13
+  #   source_id: unit-test-9259b2c3
+  #   path: media/001.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: __opener__
+  #   layout: evidence_band
+  # - id: figure-14
+  #   source_id: unit-test-9259b2c3
+  #   path: media/002.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Solitary or Sociable?
+  #   layout: evidence_band
+  # - id: figure-15
+  #   source_id: consumer-driven-contracts-a-service-evolution-pa-7e40aa0f
+  #   path: media/001.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: 'Evolving a Service: An Example'
+  #   layout: evidence_band
+  # - id: figure-16
+  #   source_id: consumer-driven-contracts-a-service-evolution-pa-7e40aa0f
+  #   path: media/002.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Extension Points
+  #   layout: evidence_band
+  # - id: figure-17
+  #   source_id: consumer-driven-contracts-a-service-evolution-pa-7e40aa0f
+  #   path: media/003.jpg
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Consumer Contracts
+  #   layout: evidence_band
+  # - id: figure-18
+  #   source_id: just-say-no-to-more-end-to-end-tests-9b9ec575
+  #   path: media/003.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Testing Pyramid
+  #   layout: evidence_band
+  opener_art:
+    path: TODO
+    alt_text: TODO
+    credit: Illustration generated for this edition.
+  tail_art_path: TODO
+- id: property-based-testing
+  title: Property-based testing
+  short_title: Property-based testing
+  display_emphasis: Property-based
+  opener_variant: stepped_title
+  author: John Hughes, David MacIver, Hillel Wayne
+  author_note: Creators of QuickCheck and Hypothesis, plus a formal methods writer.
+  content_mode: guide
+  source_ids:
+  - in-praise-of-property-based-testing-increment-te-3068aed6
+  - how-to-specify-it-a-guide-to-writing-properties-276f05cc
+  - hypothesis-4228ad80
+  - property-testing-with-complex-inputs-28f01934
+  - ephyra-a-new-agentic-property-based-testing-libr-e197f1c3
+  manuscript: editions/025/articles/property-based-testing.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: ephyra-a-new-agentic-property-based-testing-libr-e197f1c3
+    path: media/001.jpg
+    caption: Ephyra workflow from an engineer-defined property to agent-optimized testing and reported bugs.
+    alt_text: Ephyra workflow from an engineer-defined property to agent-optimized testing and reported bugs.
+    anchor: __opener__
+    layout: evidence_band
+#   - id: figure-2
+#     source_id: ephyra-a-new-agentic-property-based-testing-libr-e197f1c3
+#     path: media/002.png
+#     caption: Animated TLP test in which three partitioned queries total 2 while sum(b ORDER BY a) returns 1.
+#     alt_text: Animated TLP test in which three partitioned queries total 2 while sum(b ORDER BY a) returns 1.
+#     anchor: Agents and properties
+#     layout: evidence_band
+#   - id: figure-3
+#     source_id: ephyra-a-new-agentic-property-based-testing-libr-e197f1c3
+#     path: media/005.png
+#     caption: Stream=false and stream=true animation
+#     alt_text: Stream=false and stream=true animation
+#     anchor: LiteLLM
+#     layout: evidence_band
+  # - id: figure-4
+  #   source_id: ephyra-a-new-agentic-property-based-testing-libr-e197f1c3
+  #   path: media/006.jpg
+  #   caption: Dot plot with the ages of bugs Ephyra found across 26 systems, grouped by system category.
+  #   alt_text: Dot plot with the ages of bugs Ephyra found across 26 systems, grouped by system category.
+  #   anchor: DuckDB
+  #   layout: evidence_band
+  opener_art:
+    path: TODO
+    alt_text: TODO
+    credit: Illustration generated for this edition.
+  tail_art_path: TODO
+- id: fuzzing
+  title: Fuzzing
+  short_title: Fuzzing
+  display_emphasis: Fuzzing
+  opener_variant: stepped_title
+  author: Andreas Zeller, Michał Zalewski, John Regehr
+  author_note: Professors at CISPA and the University of Utah, and the creator of AFL.
+  content_mode: guide
+  source_ids:
+  - fuzzing-breaking-things-with-random-inputs-the-f-cc5f5453
+  - write-fuzzable-code-embedded-in-academia-ec072d1a
+  - technical-whitepaper-for-afl-fuzz-05fec113
+  - leveling-up-fuzzing-finding-more-vulnerabilities-7f3556e7
+  manuscript: editions/025/articles/fuzzing.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+#   - id: figure-1
+#     source_id: fuzzing-breaking-things-with-random-inputs-the-f-cc5f5453
+#     path: media/001.png
+#     caption: XKCD Comic
+#     alt_text: XKCD Comic
+#     anchor: Generic Checkers
+#     layout: evidence_band
+#   - id: figure-2
+#     source_id: fuzzing-breaking-things-with-random-inputs-the-f-cc5f5453
+#     path: media/002.png
+#     caption: XKCD Comic
+#     alt_text: XKCD Comic
+#     anchor: Generic Checkers
+#     layout: evidence_band
+#   - id: figure-3
+#     source_id: fuzzing-breaking-things-with-random-inputs-the-f-cc5f5453
+#     path: media/003.png
+#     caption: XKCD Comic
+#     alt_text: XKCD Comic
+#     anchor: Generic Checkers
+#     layout: evidence_band
+  opener_art:
+    path: TODO
+    alt_text: TODO
+    credit: Illustration generated for this edition.
+  tail_art_path: TODO
+- id: mutation-testing
+  title: Mutation testing
+  short_title: Mutation testing
+  display_emphasis: Mutation testing
+  opener_variant: stepped_title
+  author: Goran Petrović, Mark Harman
+  author_note: Engineers at Google and at Meta; the second is also a professor at UCL.
+  content_mode: guide
+  source_ids:
+  - revolutionizing-software-testing-introducing-llm-6cab903c
+  - pit-mutation-testing-423b9490
+  - practical-mutation-testing-at-scale-7487e90b
+  manuscript: editions/025/articles/mutation-testing.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+#   - id: figure-1
+#     source_id: revolutionizing-software-testing-introducing-llm-6cab903c
+#     path: media/001.png
+#     caption: TODO
+#     alt_text: TODO
+#     anchor: How it works
+#     layout: evidence_band
+  - id: figure-2
+    source_id: pit-mutation-testing-423b9490
+    path: media/001.png
+    caption: 'A PIT report: green lines carry mutants the tests killed; red lines carry mutants that survived.'
+    alt_text: 'Java source in a PIT report, with lines shaded green or red and the number of mutants on each line.'
+    anchor: What it is
+    layout: evidence_band
+  opener_art:
+    path: TODO
+    alt_text: 'Java source in a PIT report, with lines shaded green or red and the number of mutants on each line.'
+    credit: Illustration generated for this edition.
+  tail_art_path: TODO
+- id: model-based-testing-and-state-machines
+  title: Model-based testing and state machines
+  short_title: Model-based testing and state machines
+  display_emphasis: Model-based testing
+  opener_variant: stepped_title
+  author: David Khourshid, John Hughes
+  author_note: Frontend developer writing for CSS-Tricks, and the co-creator of QuickCheck.
+  content_mode: guide
+  source_ids:
+  - model-based-testing-in-react-with-state-machines-23c41f3f
+  - model-based-testing-2cd8ca80
+  - how-to-specify-it-a-guide-to-writing-properties-276f05cc
+  manuscript: editions/025/articles/model-based-testing-and-state-machines.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+#   - id: figure-1
+#     source_id: model-based-testing-in-react-with-state-machines-23c41f3f
+#     path: media/001.png
+#     caption: Testing Trophy
+#     alt_text: Testing Trophy
+#     anchor: __opener__
+#     layout: evidence_band
+  - id: figure-2
+    source_id: model-based-testing-in-react-with-state-machines-23c41f3f
+    path: media/002.png
+    caption: 'The example feedback form: rate the experience, explain a bad rating, submit, then close.'
+    alt_text: 'Three small dialogs linked by arrows: a Good or Bad question, a form asking why, and a thank-you screen with a Close button.'
+    anchor: The state machine
+    layout: evidence_band
+  - id: figure-3
+    source_id: model-based-testing-in-react-with-state-machines-23c41f3f
+    path: media/003.png
+    caption: State diagram of example Feedback app
+    alt_text: State diagram of example Feedback app
+    anchor: From model to tests
+    layout: evidence_band
+  # - id: figure-4
+  #   source_id: model-based-testing-in-react-with-state-machines-23c41f3f
+  #   path: media/004.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: The State Machine as an Abstract Model
+  #   layout: evidence_band
+  # - id: figure-5
+  #   source_id: model-based-testing-in-react-with-state-machines-23c41f3f
+  #   path: media/005.png
+  #   caption: End-to-end tests for Feedback app being run in a browser
+  #   alt_text: End-to-end tests for Feedback app being run in a browser
+  #   anchor: Advantages of Model-Based Testing
+  #   layout: evidence_band
+  opener_art:
+    path: TODO
+    alt_text: TODO
+    credit: Illustration generated for this edition.
+  tail_art_path: TODO
+- id: deterministic-simulation-testing
+  title: Deterministic simulation testing
+  short_title: Deterministic simulation testing
+  display_emphasis: Deterministic simulation
+  opener_variant: stepped_title
+  author: Phil Eaton, Shikhar Bhushan, Oskar Wickström
+  author_note: Engineers who write about databases and distributed systems.
+  content_mode: guide
+  source_ids:
+  - what-s-the-big-deal-about-deterministic-simulati-1eea3b7a
+  - deterministic-simulation-testing-how-it-works-an-719df2c2
+  - simulation-and-testing-foundationdb-8-0-1-docume-6504a74c
+  - deterministic-simulation-testing-for-async-rust-8caa0dec
+  - a-descent-into-the-v-rtex-978fdbf2
+  manuscript: editions/025/articles/deterministic-simulation-testing.md
+  opener_art:
+    path: TODO
+    alt_text: TODO
+    credit: Illustration generated for this edition.
+  tail_art_path: TODO
+- id: fault-injection-chaos-engineering-and-jepsen
+  title: Fault injection, chaos engineering and Jepsen
+  short_title: Fault injection, chaos engineering
+  display_emphasis: Fault injection
+  opener_variant: stepped_title
+  author: Kyle Kingsbury, Ali Basiri, Casey Rosenthal
+  author_note: Distributed systems researcher and former Netflix reliability leads.
+  content_mode: guide
+  source_ids:
+  - principles-of-chaos-engineering-principles-of-ch-88244ac9
+  - published-as-ali-basiri-niosha-behnam-ruud-de-ro-e68af630
+  - jepsen-etcd-3-4-3-a01769e2
+  - consistency-f7fce31b
+  - elle-inferring-isolation-anomalies-from-experime-b9af0ea5
+  manuscript: editions/025/articles/fault-injection-chaos-engineering-and-jepsen.md
+  opener_art:
+    path: TODO
+    alt_text: TODO
+    credit: Illustration generated for this edition.
+  tail_art_path: TODO
+- id: types-contracts-and-runtime-checks
+  title: Types, contracts and runtime checks
+  short_title: Types, contracts and runtime checks
+  display_emphasis: contracts
+  opener_variant: stepped_title
+  author: Alexis King, Hillel Wayne, Martin Leucker
+  author_note: Haskell programmer, formal methods writer, and University of Lübeck professor.
+  content_mode: guide
+  source_ids:
+  - parse-don-t-validate-17065581
+  - introduction-to-contract-programming-e1e2ceee
+  - main-dvi-620bb6f4
+  manuscript: editions/025/articles/types-contracts-and-runtime-checks.md
+  opener_art:
+    path: TODO
+    alt_text: TODO
+    credit: Illustration generated for this edition.
+  tail_art_path: TODO
+- id: symbolic-execution-and-bounded-model-checking
+  title: Symbolic execution and bounded model checking
+  short_title: Symbolic execution
+  display_emphasis: Symbolic execution
+  opener_variant: stepped_title
+  author: Cristian Cadar, Daniel Dunbar, Dawson Engler
+  author_note: Creators of KLEE, at Imperial College London and Stanford.
+  content_mode: guide
+  source_ids:
+  - how-open-source-projects-are-using-kani-to-write-256c6476
+  - getting-started-the-kani-rust-verifier-1c8f1ce8
+  - klee-unassisted-and-automatic-generation-of-high-348862ea
+  manuscript: editions/025/articles/symbolic-execution-and-bounded-model-checking.md
+  opener_art:
+    path: TODO
+    alt_text: TODO
+    credit: Illustration generated for this edition.
+  tail_art_path: TODO
+- id: model-checking-with-tla
+  title: Model checking with TLA+
+  short_title: Model checking with TLA+
+  display_emphasis: TLA+
+  opener_variant: stepped_title
+  author: Hillel Wayne, Marc Brooker, Heidi Howard
+  author_note: Formal methods writer, AWS engineer, and distributed systems researcher.
+  content_mode: guide
+  source_ids:
+  - conceptual-overview-learn-tla-e4833a30
+  - use-of-formal-methods-at-amazon-web-services-f8f24a80
+  - getting-into-formal-specification-and-getting-my-4d20c9a8
+  - reasoning-about-distributed-protocols-with-smart-0289e885
+  - how-we-continuously-validate-formal-specificatio-07fc94e0
+  - what-tla-can-and-can-t-check-b32f4bb2
+  manuscript: editions/025/articles/model-checking-with-tla.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+#   - id: figure-1
+#     source_id: how-we-continuously-validate-formal-specificatio-07fc94e0
+#     path: media/001.jpg
+#     caption: Two histograms with CPU and memory overhead introduced by the FETCh sidecar across routing service pods.
+#     alt_text: Two histograms with CPU and memory overhead introduced by the FETCh sidecar across routing service pods. CPU overhead is about 2% at p90, and memory overhead is below 0.2% with a small number of higher-overhead outliers.
+#     anchor: Keeping the model honest
+#     layout: evidence_band
+  opener_art:
+    path: TODO
+    alt_text: TODO
+    credit: Illustration generated for this edition.
+  tail_art_path: TODO
+- id: proof-assistants-and-verified-programs
+  title: Proof assistants and verified programs
+  short_title: Proof assistants and verified programs
+  display_emphasis: Proof assistants
+  opener_variant: stepped_title
+  author: Gernot Heiser, Xavier Leroy, K. Rustan M. Leino
+  author_note: seL4 lead at UNSW, CompCert creator, and the creator of Dafny.
+  content_mode: guide
+  source_ids:
+  - getting-started-with-dafny-a-guide-047aecea
+  - verus-overview-verus-tutorial-and-reference-71806e9e
+  - formal-verification-35afd046
+  - functional-programming-in-lean-bd93060e
+  - the-sel4-microkernel-an-introduction-b7572ec3
+  - formal-verification-of-a-realistic-compiler-e05de800
+  manuscript: editions/025/articles/proof-assistants-and-verified-programs.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: formal-verification-35afd046
+    path: media/001.png
+    caption: 'The Osprey Proof Workbench showing the theorem p ∧ q → q ∧ p, its five-step proof, the hypotheses hp : p and hq : q, and the badge Checked by the Osprey kernel.'
+    alt_text: 'The Osprey Proof Workbench showing the theorem p ∧ q → q ∧ p, its five-step proof, the hypotheses hp : p and hq : q, and the badge Checked by the Osprey kernel.'
+    anchor: Two ways to build a proof
+    layout: evidence_band
+#   - id: figure-2
+#     source_id: formal-verification-35afd046
+#     path: media/002.png
+#     caption: 'Prism Mix page: tracks routed to group buses, a kick-keyed compressor, the Space reverb and Master'
+#     alt_text: 'Prism Mix page: tracks routed to group buses, a kick-keyed compressor, the Space reverb and Master'
+#     anchor: 'A worked example: the pan dial'
+#     layout: evidence_band
+#   - id: figure-3
+#     source_id: formal-verification-35afd046
+#     path: media/003.png
+#     caption: 'Prism track patch: an exciter, strike comb and waveguide string feed Waveshaper 4, whose inspector shows curve, drive, bias, output level and antiderivative antialiasing'
+#     alt_text: 'Prism track patch: an exciter, strike comb and waveguide string feed Waveshaper 4, whose inspector shows curve, drive, bias, output level and antiderivative antialiasing'
+#     anchor: What else is proved
+#     layout: evidence_band
+  # - id: figure-4
+  #   source_id: formal-verification-35afd046
+  #   path: media/004.png
+  #   caption: 'Prism track patch: a phase operator and additive partials feed Spectral processor 2, set to morph, then an FDN reverb'
+  #   alt_text: 'Prism track patch: a phase operator and additive partials feed Spectral processor 2, set to morph, then an FDN reverb'
+  #   anchor: What else is proved
+  #   layout: evidence_band
+  # - id: figure-5
+  #   source_id: formal-verification-35afd046
+  #   path: media/005.png
+  #   caption: 'Recorded Mathlib tutorial: inspect a real check and its result; the Mathlib port guide distinguishes imported certificates from independent operation.'
+  #   alt_text: 'Recorded Mathlib tutorial: inspect a real check and its result; the Mathlib port guide distinguishes imported certificates from independent operation.'
+  #   anchor: Mathematics too
+  #   layout: evidence_band
+  opener_art:
+    path: TODO
+    alt_text: TODO
+    credit: Illustration generated for this edition.
+  tail_art_path: TODO
+- id: trusting-machine-checked-proofs-when-ai-writes-them
+  title: Trusting machine-checked proofs when AI writes them
+  short_title: Trusting machine-checked proofs
+  display_emphasis: machine-checked proofs
+  opener_variant: stepped_title
+  author: Kevin Buzzard, Leonardo de Moura
+  author_note: Imperial College London mathematician and the creator of Lean.
+  content_mode: guide
+  source_ids:
+  - and-the-proof-is-checked-in-lean-178e94b9
+  - postmortem-for-the-kernel-soundness-bug-hunt-leo-554db114
+  - a-benchmark-for-vericoding-formally-verified-pro-a35879b5
+  - llms-are-making-formal-software-verification-fea-f6a30134
+  - finding-faster-quantum-algorithms-with-agents-an-3ffa5c39
+  manuscript: editions/025/articles/trusting-machine-checked-proofs-when-ai-writes-them.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+#   - id: figure-1
+#     source_id: llms-are-making-formal-software-verification-fea-f6a30134
+#     path: media/001.png
+#     caption: Line chart of the share of 36 verification tasks completed by token budget per agent for Opus 5.5, Fable 5.1, and Opus 5.
+#     alt_text: Line chart of the share of 36 verification tasks completed by token budget per agent for Opus 5.5, Fable 5.1, and Opus 5. Opus 5.5 finishes proofs with the fewest tokens.
+#     anchor: Newer models need fewer tokens
+#     layout: evidence_band
+#   - id: figure-2
+#     source_id: llms-are-making-formal-software-verification-fea-f6a30134
+#     path: media/002.png
+#     caption: Chart of 36 proofs in finishing order, with arcs joining proofs that share a file and bars showing the tokens spent on each proof compared with an agent working alone.
+#     alt_text: Chart of 36 proofs in finishing order, with arcs joining proofs that share a file and bars showing the tokens spent on each proof compared with an agent working alone.
+#     anchor: Proofs can be reused
+#     layout: evidence_band
+#   - id: figure-3
+#     source_id: llms-are-making-formal-software-verification-fea-f6a30134
+#     path: media/003.png
+#     caption: Block chart of the proofs for libcups, freerdp, and libzmq, showing how much of each part was identical, lightly edited, edited more or new.
+#     alt_text: Block chart of the proofs for libcups, freerdp, and libzmq, showing how much of each part was identical, lightly edited, edited more or new.
+#     anchor: Proofs can be reused
+#     layout: evidence_band
+  opener_art:
+    path: TODO
+    alt_text: TODO
+    credit: Illustration generated for this edition.
+  tail_art_path: TODO
+- id: verification-for-ai-written-code
+  title: Verification for AI-written code
+  short_title: Verification for AI-written code
+  display_emphasis: AI-written code
+  opener_variant: stepped_title
+  author: Lauren Tan, Addy Osmani
+  author_note: Engineers who write about building software with AI agents.
+  content_mode: guide
+  source_ids:
+  - loops-you-can-trust-7bbcc756
+  - how-the-claude-code-team-thinks-about-verificati-fdb3c1f1
+  - migrating-our-messages-api-to-rust-69fbec99
+  - closing-the-verification-loop-observability-driv-aedcc796
+  manuscript: editions/025/articles/verification-for-ai-written-code.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: loops-you-can-trust-7bbcc756
+    path: media/001.png
+    caption: The Triage automation first figures out what is being reported and what feature(s) have issues
+    alt_text: The Triage automation first figures out what is being reported and what feature(s) have issues
+    anchor: Every check must be able to fail
+    layout: evidence_band
+  - id: figure-2
+    source_id: loops-you-can-trust-7bbcc756
+    path: media/002.png
+    caption: When the repro steps are clearly defined, another automation attempts to do so in the cloud with its own computer
+    alt_text: When the repro steps are clearly defined, another automation attempts to do so in the cloud with its own computer
+    anchor: Give the agent your senses
+    layout: evidence_band
+#   - id: figure-3
+#     source_id: loops-you-can-trust-7bbcc756
+#     path: media/003.png
+#     caption: Humans provide feedback in Slack
+#     alt_text: Humans provide feedback in Slack
+#     anchor: Turning misses into rules
+#     layout: evidence_band
+  # - id: figure-4
+  #   source_id: loops-you-can-trust-7bbcc756
+  #   path: media/004.png
+  #   caption: We will be cleaning up useEffects until we die
+  #   alt_text: We will be cleaning up useEffects until we die
+  #   anchor: What If Loops Could Run Themselves?
+  #   layout: evidence_band
+  # - id: figure-5
+  #   source_id: loops-you-can-trust-7bbcc756
+  #   path: media/005.png
+  #   caption: Nice, another PR already fixes this!
+  #   alt_text: Nice, another PR already fixes this!
+  #   anchor: What If Loops Could Run Themselves?
+  #   layout: evidence_band
+  # - id: figure-6
+  #   source_id: loops-you-can-trust-7bbcc756
+  #   path: media/007.png
+  #   caption: /show-me-your-work
+  #   alt_text: /show-me-your-work
+  #   anchor: Trust But Verify
+  #   layout: evidence_band
+  # - id: figure-7
+  #   source_id: loops-you-can-trust-7bbcc756
+  #   path: media/008.jpg
+  #   caption: 🫪
+  #   alt_text: 🫪
+  #   anchor: Lessons From A Real Migration
+  #   layout: evidence_band
+  # - id: figure-8
+  #   source_id: how-the-claude-code-team-thinks-about-verificati-fdb3c1f1
+  #   path: media/001.png
+  #   caption: Unit test failure vs.
+  #   alt_text: 'Unit test failure vs. end-to-end test failure. Left: checkout.test.ts shows only “FAIL checkout.test.ts / Error: Timeout after 30s”, captioned “Shooting blind. No step, no trace.” Right: checkout.spec.ts shows a step trace (Register, Add item to cart, Checkout failed, See confirmation page not reached), a screenshot of shop.example/checkout with “Payment form failed to load” and a disabled “Place order” button, and “What step failed: Checkout: ‘Place order’ stayed disabled because the payment form never loaded”, captioned “Screenshots, trace, and a description of what step failed.”'
+  #   anchor: E2E tests
+  #   layout: evidence_band
+  # - id: figure-9
+  #   source_id: migrating-our-messages-api-to-rust-69fbec99
+  #   path: media/002.png
+  #   caption: Bar chart of API requests per day by month, from January 2024 to October 2026.
+  #   alt_text: Bar chart of API requests per day by month, from January 2024 to October 2026. Bars are barely visible through 2024, rise gradually in 2025, and climb steeply in 2026 to their highest point in October.
+  #   anchor: Why migrate?
+  #   layout: evidence_band
+  # - id: figure-10
+  #   source_id: migrating-our-messages-api-to-rust-69fbec99
+  #   path: media/003.png
+  #   caption: Two diagrams of the request path.
+  #   alt_text: Two diagrams of the request path. In the partial rewrite (March 2026), Rust receives and parses tokens while Python does the other steps, so each token crosses between languages three times. In the full rewrite (September 2026), Python hands over the request and Rust does every other step around the model.
+  #   anchor: Incremental or all at once?
+  #   layout: evidence_band
+  # - id: figure-11
+  #   source_id: migrating-our-messages-api-to-rust-69fbec99
+  #   path: media/004.png
+  #   caption: Three rows, each sending a signal to a Claude agent.
+  #   alt_text: Three rows, each sending a signal to a Claude agent. A rule, like Lean for proofs, is all written down and flags a step that doesn’t follow. Examples, like Bun’s test suite, are partly written down and flag a failing test. An existing system, like our Python service, has no answers written down, so you build a checker that flags where the two differ.
+  #   anchor: General approaches
+  #   layout: evidence_band
+  # - id: figure-12
+  #   source_id: migrating-our-messages-api-to-rust-69fbec99
+  #   path: media/005.png
+  #   caption: Two panels.
+  #   alt_text: 'Two panels. Left, tests coupled to the legacy implementation: a Python test is ported to a Rust test that Claude also wrote, which checks a smaller area and misses differences. Right, incomplete tests: a few small clusters of checked cases in a large grid of feature combinations, with many missed differences outside them.'
+  #   anchor: Tests
+  #   layout: evidence_band
+  # - id: figure-13
+  #   source_id: migrating-our-messages-api-to-rust-69fbec99
+  #   path: media/006.png
+  #   caption: Flow diagram of a request.
+  #   alt_text: Flow diagram of a request. The input path accepts or rejects it, resolves settings, and builds the prompt; about a quarter of inputs matched at first. Claude runs once. The output path sorts the reply, streams it, and counts usage. Examples of differences include a rejected field, a 1M limit read as 200K, a missing tool description, stripped newlines, and missing usage fields. The risk designed against is a copy counted twice.
+  #   anchor: Detecting parity with production
+  #   layout: evidence_band
+  # - id: figure-14
+  #   source_id: migrating-our-messages-api-to-rust-69fbec99
+  #   path: media/007.png
+  #   caption: Line chart of the share of inputs that matched, from late April to August.
+  #   alt_text: Line chart of the share of inputs that matched, from late April to August. It starts at 24%, drops to 6.5% in early May, then rises sharply as fixes roll out, with two falls from changes on the Rust side, and ends at 99.6%. The comparison began on our own traffic and then moved to a wider sample.
+  #   anchor: Detecting parity with production
+  #   layout: evidence_band
+  # - id: figure-15
+  #   source_id: migrating-our-messages-api-to-rust-69fbec99
+  #   path: media/008.png
+  #   caption: Two comparisons.
+  #   alt_text: Two comparisons. In a typical service, two old copies and a new one match on ID, the new copy shows a bug in the total, and the time varies, so it is ignored as noise. In an inference API, two Python copies and Rust each word the answer to “Is 91 prime?” differently, so the whole reply would count as noise and go unchecked.
+  #   anchor: Detecting parity with production
+  #   layout: evidence_band
+  # - id: figure-16
+  #   source_id: migrating-our-messages-api-to-rust-69fbec99
+  #   path: media/009.png
+  #   caption: Python and Rust compared at each step, with the model called once and its output replayed to Rust.
+  #   alt_text: 'Python and Rust compared at each step, with the model called once and its output replayed to Rust. Building the prompt is the first step to differ: in piece 2, two keys are in a different order from byte 17. The record passed to a Claude agent lists the step, piece, both lengths of 190 bytes, and first differing byte, but no text.'
+  #   anchor: Detecting parity with production
+  #   layout: evidence_band
+  # - id: figure-17
+  #   source_id: migrating-our-messages-api-to-rust-69fbec99
+  #   path: media/010.png
+  #   caption: Four dot grids show mismatches being counted, grouped by fingerprint, split by build, and regrouped after a fix.
+  #   alt_text: Four dot grids show mismatches being counted, grouped by fingerprint, split by build, and regrouped after a fix. Fingerprint A accounts for nearly all mismatches; fixing it reveals two older groups, B and C. A table below distinguishes the three by piece and position in the prompt, length gap, and hash.
+  #   anchor: Detecting parity with production
+  #   layout: evidence_band
+  # - id: figure-18
+  #   source_id: migrating-our-messages-api-to-rust-69fbec99
+  #   path: media/011.png
+  #   caption: Three nested loops.
+  #   alt_text: Three nested loops. The inner loop asks whether an edit fixes the difference, using local checks that take under a second to compare. The outer loop asks whether it is gone in production, using shadowed live traffic over hours or days. The memory loop asks why it keeps happening, and turns people’s corrections into new rules.
+  #   anchor: Verification loops
+  #   layout: evidence_band
+  # - id: figure-19
+  #   source_id: migrating-our-messages-api-to-rust-69fbec99
+  #   path: media/012.png
+  #   caption: The inner loop, highlighted.
+  #   alt_text: The inner loop, highlighted. From a fingerprint, the agent guesses the cause and writes a triggering request or reply. Input and output checks run it through both versions. If they match, it guesses again; if they differ as the record did, it edits the Rust and rechecks. Once they match after the edit, it opens a PR with a fix and a test.
+  #   anchor: Inner loop
+  #   layout: evidence_band
+  # - id: figure-20
+  #   source_id: migrating-our-messages-api-to-rust-69fbec99
+  #   path: media/013.png
+  #   caption: 'A Slack channel, #rust-migration.'
+  #   alt_text: 'A Slack channel, #rust-migration. An engineer asks a coordinating Claude agent to explain its next target. Claude agents trace the mismatch to web search, find it is already tracked, and open a fix that loads the description from text files. A second engineer replies: “We know we have to fetch that text before we ship, so this seems like throwaway code. Abandon that PR.”'
+  #   anchor: Inner loop
+  #   layout: evidence_band
+  # - id: figure-21
+  #   source_id: migrating-our-messages-api-to-rust-69fbec99
+  #   path: media/014.png
+  #   caption: The outer loop, highlighted.
+  #   alt_text: The outer loop, highlighted. An engineer reviews the PR, which merges and deploys to a test environment, then production. Shadowed live traffic is watched for the fingerprint. If it remains, work returns to the inner loop. If repeated checks find it gone, the task closes, and the thread reopens if it returns.
+  #   anchor: Outer loop
+  #   layout: evidence_band
+  # - id: figure-22
+  #   source_id: migrating-our-messages-api-to-rust-69fbec99
+  #   path: media/015.png
+  #   caption: The memory loop, highlighted.
+  #   alt_text: The memory loop, highlighted. A repeated mistake prompts an engineer’s correction, “Did you make that up yourself?” It becomes a rule each new agent reads first, a search by another agent that finds the same mistake in seven places, and a test that fails if the versions drift. A daily read of merged changes flags what Rust might need to mirror.
+  #   anchor: Memory loop
+  #   layout: evidence_band
+  # - id: figure-23
+  #   source_id: migrating-our-messages-api-to-rust-69fbec99
+  #   path: media/016.png
+  #   caption: Three charts of the move from Python to Rust.
+  #   alt_text: Three charts of the move from Python to Rust. CPU used per request falls by about 70% and memory used per request by more than 80%, both from August to October. Median time to first token falls by about 20% between roughly September 7 and 21.
+  #   anchor: Lessons learned
+  #   layout: evidence_band
+  # - id: figure-24
+  #   source_id: migrating-our-messages-api-to-rust-69fbec99
+  #   path: media/017.png
+  #   caption: Bar chart of changes merged per two-week period, April 6 to September 7, 2026.
+  #   alt_text: Bar chart of changes merged per two-week period, April 6 to September 7, 2026. Changes climb from under 100 to roughly 1,000 by late June, level off through July, then jump to more than 3,000 in the period starting August 10 and stay above 2,500 for the next two periods.
+  #   anchor: Lessons learned
+  #   layout: evidence_band
+  # - id: figure-25
+  #   source_id: closing-the-verification-loop-observability-driv-aedcc796
+  #   path: media/001.jpg
+  #   caption: 'Closing the verification loop: Observability-driven harnesses for building with agents'
+  #   alt_text: 'Closing the verification loop: Observability-driven harnesses for building with agents'
+  #   anchor: __opener__
+  #   layout: evidence_band
+  # - id: figure-26
+  #   source_id: closing-the-verification-loop-observability-driv-aedcc796
+  #   path: media/002.jpg
+  #   caption: Latency comparison between Redis 8.4 and redis-rust.
+  #   alt_text: Latency comparison between Redis 8.4 and redis-rust.
+  #   anchor: Results
+  #   layout: evidence_band
+  # - id: figure-27
+  #   source_id: closing-the-verification-loop-observability-driv-aedcc796
+  #   path: media/003.jpg
+  #   caption: Memory usage for redis-rust and Redis 8.4 over time.
+  #   alt_text: Memory usage for redis-rust and Redis 8.4 over time.
+  #   anchor: Results
+  #   layout: evidence_band
+  # - id: figure-28
+  #   source_id: closing-the-verification-loop-observability-driv-aedcc796
+  #   path: media/004.jpg
+  #   caption: Diagram showing TLA+ specifications mirroring shared invariants used by Stateright, DST tests, Kani, and staging telemetry, with DST as the primary verification layer.
+  #   alt_text: Diagram showing TLA+ specifications mirroring shared invariants used by Stateright, DST tests, Kani, and staging telemetry, with DST as the primary verification layer.
+  #   anchor: Verification pyramid
+  #   layout: evidence_band
+  # - id: figure-29
+  #   source_id: closing-the-verification-loop-observability-driv-aedcc796
+  #   path: media/005.jpg
+  #   caption: Workflow diagram showing ADR text generating TLA+ specifications, which generate Rust invariant checks for Stateright and DST tests, with staging telemetry validating the same invariants in production.
+  #   alt_text: Workflow diagram showing ADR text generating TLA+ specifications, which generate Rust invariant checks for Stateright and DST tests, with staging telemetry validating the same invariants in production.
+  #   anchor: Contracts before code
+  #   layout: evidence_band
+  # - id: figure-30
+  #   source_id: closing-the-verification-loop-observability-driv-aedcc796
+  #   path: media/006.jpg
+  #   caption: Dropped in as a Kafka replacement behind our internal streaming abstraction to consume and produce streams
+  #   alt_text: Dropped in as a Kafka replacement behind our internal streaming abstraction to consume and produce streams
+  #   anchor: Results
+  #   layout: evidence_band
+  # - id: figure-31
+  #   source_id: closing-the-verification-loop-observability-driv-aedcc796
+  #   path: media/007.jpg
+  #   caption: Serving the APM profiling stream in Datadog’s staging environment
+  #   alt_text: Serving the APM profiling stream in Datadog’s staging environment
+  #   anchor: Results
+  #   layout: evidence_band
+  # - id: figure-32
+  #   source_id: closing-the-verification-loop-observability-driv-aedcc796
+  #   path: media/008.jpg
+  #   caption: Produce latency (p50) comparison for the APM profiling stream across Helix and Kafka
+  #   alt_text: Produce latency (p50) comparison for the APM profiling stream across Helix and Kafka
+  #   anchor: Results
+  #   layout: evidence_band
+  # - id: figure-33
+  #   source_id: closing-the-verification-loop-observability-driv-aedcc796
+  #   path: media/009.jpg
+  #   caption: Diagram showing verification methods ranked by scalability and rigor, illustrating how agents shift formal methods and production feedback toward higher scalability than traditional code review.
+  #   alt_text: Diagram showing verification methods ranked by scalability and rigor, illustrating how agents shift formal methods and production feedback toward higher scalability than traditional code review.
+  #   anchor: Scalability inversion
+  #   layout: evidence_band
+  opener_art:
+    path: TODO
+    alt_text: TODO
+    credit: Illustration generated for this edition.
+  tail_art_path: TODO
+tail_art_fit: contain
+closing_plates: []

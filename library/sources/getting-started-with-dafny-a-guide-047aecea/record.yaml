@@ -1,0 +1,8 @@
+id: getting-started-with-dafny-a-guide-047aecea
+title: 'Getting Started with Dafny: A Guide'
+author: 'Dafny Documentation'
+url: https://dafny.org/dafny/OnlineTutorial/guide
+site: 'Dafny Documentation'
+captured_at: '2026-11-30T23:38:09Z'
+tags: []
+synopsis: 'A tutorial introducing Dafny''s core features (methods, pre- and postconditions, assertions, functions, loop invariants, termination, arrays, quantifiers, predicates, framing, and binary search) with exercises showing how to specify and verify code.'

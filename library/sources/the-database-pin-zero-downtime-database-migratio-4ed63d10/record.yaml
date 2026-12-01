@@ -1,0 +1,9 @@
+id: the-database-pin-zero-downtime-database-migratio-4ed63d10
+title: 'The Database Pin: Zero-Downtime Database Migrations with Strong Read-After-Write Consistency'
+author: 'Krithika R.'
+url: https://www.linkedin.com/blog/engineering/infrastructure/the-database-pin-zero-downtime-database-migrations-with-strong-read-after-write-consistency
+site: 'linkedin.com'
+captured_at: '2026-11-30T23:31:47Z'
+published_at: '2026-11-26'
+tags: []
+synopsis: 'LinkedIn describes the Database Pin, a short-lived, self-expiring per-entity routing record layered on a feature-flag ramp and sticky routing, which let its Business Platform migrate from Oracle to MySQL with zero downtime, no lost writes, and strong read-after-write consistency.'

@@ -1,0 +1,769 @@
+# Edition 26 spec, scaffolded by `mag produce` from plan.yaml.
+# Title and cover copy are drafted by produce for the editor to revise; TODO marks figure and art picks.
+# Art paths are filled by picking in art/showcase.html after `mag art 026`.
+# Article order here is the reading order; reorder freely.
+id: '026'
+issue_number: 26
+# why this title: A bin of things that went missing and turned up again, which holds the decades-old bugs dug out by property tests, simulation and production spec checks, the errors that get claimed before they're retried, the pinned rows and indexed pages that tell you where to find them, and the detours where hard problems get solved.
+# other title directions:
+#   - The Claim Ticket (a coat-check stub naming who owns what, for claimed errors, database pins, manifests and event ids, and skills fetched by digest)
+#   - Where Does It Live? (a question every piece answers: which database owns a row, which hop owns an error, which endpoint holds a site's index, which server holds the playbook)
+#   - Seed 42 (one fixed number that replays a whole run, for deterministic simulation, repeated eval trials, and generators that shrink a failure until it reproduces)
+#   - Ask the Building (a command to stop reading everything and question the place itself, for search endpoints on every domain, spec search in Code Mode, and running systems checked against their own specifications)
+title: Lost and Found
+subtitle: Skills, tasks and Code Mode over MCP, a search endpoint for every domain, LSM trees on Durable Objects, a live Oracle-to-MySQL move, retry storms stopped at the source, evals, simulation, formal monitors and agent-written tests that found decades-old bugs, and what predicts vibe coding skill
+publication_date: '2026-11-30'
+status: draft
+format:
+  article_opener: illustrated_paper_spots_v1
+  typesetting: book
+art_direction_path: art-directions/story-led-boy-and-robot.yaml
+cover:
+  layout: footer_caption
+  headline: Lost and Found
+  deck: Skills, tasks and Code Mode over MCP, a search endpoint for every domain, LSM trees on Durable Objects, a live Oracle-to-MySQL move, retry storms stopped at the source, evals, simulation, formal monitors and agent-written tests that found decades-old bugs, and what predicts vibe coding skill
+  back_text: 'Your horoscope: a mistake you made long ago is about to be found by someone extremely patient. Lucky color: red. Lucky test: the one you skipped.'
+  art_path: TODO
+articles:
+- id: why-i-like-working-on-hard-problems
+  title: Why I Like Working on Hard Problems
+  short_title: Why I Like Working on Hard Problems
+  display_emphasis: Hard Problems
+  opener_variant: stepped_title
+  author: Riccardo Busetti
+  author_note: Software engineer who writes on a personal blog.
+  content_mode: article
+  source_ids:
+  - why-i-like-working-on-hard-problems-fb345909
+  manuscript: editions/026/articles/why-i-like-working-on-hard-problems.md
+  opener_art:
+    path: TODO
+    alt_text: TODO
+    credit: Illustration generated for this edition.
+  tail_art_path: TODO
+- id: introducing-search-for-agents
+  title: Introducing Search for Agents
+  short_title: Search for Agents
+  display_emphasis: Search for Agents
+  opener_variant: stepped_title
+  author: Celso Martinho, Gabriel Massadas, Nelson Duarte
+  author_note: Engineers at a web infrastructure and security company.
+  content_mode: article
+  source_ids:
+  - introducing-search-for-agents-48919c55
+  manuscript: editions/026/articles/introducing-search-for-agents.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+#   - id: figure-1
+#     source_id: introducing-search-for-agents-48919c55
+#     path: media/001.png
+#     caption: TODO
+#     alt_text: TODO
+#     anchor: What it does
+#     layout: evidence_band
+#   - id: figure-2
+#     source_id: introducing-search-for-agents-48919c55
+#     path: media/002.png
+#     caption: TODO
+#     alt_text: TODO
+#     anchor: How agents find it
+#     layout: evidence_band
+#   - id: figure-3
+#     source_id: introducing-search-for-agents-48919c55
+#     path: media/003.png
+#     caption: TODO
+#     alt_text: TODO
+#     anchor: In practice
+#     layout: evidence_band
+  # - id: figure-4
+  #   source_id: introducing-search-for-agents-48919c55
+  #   path: media/004.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: See it in action
+  #   layout: evidence_band
+  # - id: figure-5
+  #   source_id: introducing-search-for-agents-48919c55
+  #   path: media/005.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: See it in action
+  #   layout: evidence_band
+  # - id: figure-6
+  #   source_id: introducing-search-for-agents-48919c55
+  #   path: media/006.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: It's still an AI Search instance
+  #   layout: evidence_band
+  # - id: figure-7
+  #   source_id: introducing-search-for-agents-48919c55
+  #   path: media/007.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Start using Search for Agents
+  #   layout: evidence_band
+  opener_art:
+    path: TODO
+    alt_text: TODO
+    credit: Illustration generated for this edition.
+  tail_art_path: TODO
+- id: how-shaledb-works
+  title: How shaledb works
+  short_title: shaledb
+  display_emphasis: shaledb
+  opener_variant: stepped_title
+  author: Dillon Mulroy
+  author_note: Software engineer who builds databases on Cloudflare Workers.
+  content_mode: article
+  source_ids:
+  - how-shaledb-works-0d17fe4a
+  manuscript: editions/026/articles/how-shaledb-works.md
+  opener_art:
+    path: TODO
+    alt_text: TODO
+    credit: Illustration generated for this edition.
+  tail_art_path: TODO
+- id: how-lsm-trees-work
+  title: How LSM trees work
+  short_title: LSM trees
+  display_emphasis: LSM trees
+  opener_variant: stepped_title
+  author: Dillon Mulroy
+  author_note: Software engineer who builds databases on Cloudflare Workers.
+  content_mode: article
+  source_ids:
+  - how-lsm-trees-work-e67193ca
+  manuscript: editions/026/articles/how-lsm-trees-work.md
+  opener_art:
+    path: TODO
+    alt_text: TODO
+    credit: Illustration generated for this edition.
+  tail_art_path: TODO
+- id: the-database-pin-zero-downtime-database-migratio
+  title: 'The Database Pin: Zero-Downtime Database Migrations with Strong Read-After-Write Consistency'
+  short_title: The Database Pin
+  display_emphasis: Database Pin
+  opener_variant: stepped_title
+  author: Krithika R.
+  author_note: Writes for a professional network's engineering blog.
+  content_mode: article
+  source_ids:
+  - the-database-pin-zero-downtime-database-migratio-4ed63d10
+  manuscript: editions/026/articles/the-database-pin-zero-downtime-database-migratio.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: the-database-pin-zero-downtime-database-migratio-4ed63d10
+    path: media/001.png
+    caption: 'Figure 1: Five established approaches to live database migration, and the failure mode each one runs into under LBP''s zero-loss, zero-downtime requirements.'
+    alt_text: 'Figure 1: Five established approaches to live database migration, and the failure mode each one runs into under LBP''s zero-loss, zero-downtime requirements.'
+    anchor: Why the standard techniques fell short
+    layout: evidence_band
+  - id: figure-2
+    source_id: the-database-pin-zero-downtime-database-migratio-4ed63d10
+    path: media/002.png
+    caption: 'Figure 2: Entity Routing Service keeps sticky routing consistent during normal operation and holds back entities individually during failover until their replication has caught up.'
+    alt_text: 'Figure 2: Entity Routing Service keeps sticky routing consistent during normal operation and holds back entities individually during failover until their replication has caught up.'
+    anchor: The pin
+    layout: evidence_band
+  - id: figure-3
+    source_id: the-database-pin-zero-downtime-database-migratio-4ed63d10
+    path: media/003.png
+    caption: 'Figure 3: Database Pin Schema'
+    alt_text: 'Figure 3: Database Pin Schema'
+    anchor: The pin
+    layout: evidence_band
+  # - id: figure-4
+  #   source_id: the-database-pin-zero-downtime-database-migratio-4ed63d10
+  #   path: media/004.png
+  #   caption: 'Figure 4: The application asks the Database Pin routing library which database to use (it checks the Database Pin store first, falling back to the migration feature flag), then connects to that database directly.'
+  #   alt_text: 'Figure 4: The application asks the Database Pin routing library which database to use (it checks the Database Pin store first, falling back to the migration feature flag), then connects to that database directly. The two databases replicate bidirectionally.'
+  #   anchor: '**System architecture**'
+  #   layout: evidence_band
+  # - id: figure-5
+  #   source_id: the-database-pin-zero-downtime-database-migratio-4ed63d10
+  #   path: media/005.png
+  #   caption: 'Figure 5: Database Pin Algorithm Pseudocode'
+  #   alt_text: 'Figure 5: Database Pin Algorithm Pseudocode'
+  #   anchor: '**The routing decision**'
+  #   layout: evidence_band
+  # - id: figure-6
+  #   source_id: the-database-pin-zero-downtime-database-migratio-4ed63d10
+  #   path: media/006.png
+  #   caption: 'Figure 6: Database Pin Algorithm'
+  #   alt_text: 'Figure 6: Database Pin Algorithm'
+  #   anchor: '**The routing decision**'
+  #   layout: evidence_band
+  # - id: figure-7
+  #   source_id: the-database-pin-zero-downtime-database-migratio-4ed63d10
+  #   path: media/007.png
+  #   caption: 'Figure 7: This is the starting state.'
+  #   alt_text: 'Figure 7: This is the starting state. Every data center already has both databases behind its application hosts, kept in sync by a bidirectional replication pipeline. Entity Routing Service keeps routing entities exactly as before, and no traffic has moved to the new database yet.'
+  #   anchor: Migration Process
+  #   layout: evidence_band
+  # - id: figure-8
+  #   source_id: the-database-pin-zero-downtime-database-migratio-4ed63d10
+  #   path: media/008.png
+  #   caption: 'Figure 8: Bootstrap and validate before ramping.'
+  #   alt_text: 'Figure 8: Bootstrap and validate before ramping. Every ramp step is re-gated on the same metrics.'
+  #   anchor: Migration Process
+  #   layout: evidence_band
+  # - id: figure-9
+  #   source_id: the-database-pin-zero-downtime-database-migratio-4ed63d10
+  #   path: media/009.png
+  #   caption: 'Figure 9: The migration feature flag is ramped back down.'
+  #   alt_text: 'Figure 9: The migration feature flag is ramped back down. Entities with a live Database Pin stay on the new database until it expires, while unpinned entities immediately resolve back to the original database.'
+  #   anchor: Migration Rollback
+  #   layout: evidence_band
+  opener_art:
+    path: TODO
+    alt_text: TODO
+    credit: Illustration generated for this edition.
+  tail_art_path: TODO
+- id: principles-of-outcome-engineering
+  title: Principles of Outcome Engineering
+  short_title: Principles of Outcome Engineering
+  display_emphasis: Outcome Engineering
+  opener_variant: stepped_title
+  author: Nader Dabit
+  author_note: Developer educator and author.
+  content_mode: article
+  source_ids:
+  - principles-of-outcome-engineering-ffb6f17f
+  manuscript: editions/026/articles/principles-of-outcome-engineering.md
+  opener_art:
+    path: TODO
+    alt_text: TODO
+    credit: Illustration generated for this edition.
+  tail_art_path: TODO
+- id: building-best-in-class-agent-native-products-mcp
+  title: Building Best-in-class Agent-Native Products (MCP/CLI/API)
+  short_title: Best-in-class Agent-Native Products
+  display_emphasis: Agent-Native Products
+  opener_variant: stepped_title
+  author: Eito Miyamura
+  author_note: Founder of an AI security startup.
+  content_mode: article
+  source_ids:
+  - building-best-in-class-agent-native-products-mcp-6541401a
+  manuscript: editions/026/articles/building-best-in-class-agent-native-products-mcp.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: building-best-in-class-agent-native-products-mcp-6541401a
+    path: media/001.png
+    caption: 'Two-thirds of ChatGPT''s weekly-user gain since February came in the last two months.'
+    alt_text: 'Line chart of ChatGPT weekly users in millions, rising from about 500 million in March 2025 to 1.2 billion in November 2026.'
+    anchor: Why agents
+    layout: evidence_band
+#   - id: figure-2
+#     source_id: building-best-in-class-agent-native-products-mcp-6541401a
+#     path: media/002.png
+#     caption: TODO
+#     alt_text: TODO
+#     anchor: Do
+#     layout: evidence_band
+  - id: figure-3
+    source_id: building-best-in-class-agent-native-products-mcp-6541401a
+    path: media/003.jpg
+    caption: 'ora.ai''s agent-readiness checklist, scoring a product question by question.'
+    alt_text: 'A dark checklist of questions such as whether an agent can discover, integrate with and authenticate to a product, each with a score out of 100.'
+    anchor: Do
+    layout: evidence_band
+  # - id: figure-4
+  #   source_id: building-best-in-class-agent-native-products-mcp-6541401a
+  #   path: media/004.jpg
+  #   caption: gmailmcp.com MCP and previews of rendering Gmail-like interactive interface in the Claude Chat UI.
+  #   alt_text: gmailmcp.com MCP and previews of rendering Gmail-like interactive interface in the Claude Chat UI.
+  #   anchor: Assortment of new MCP spec, best practices, people
+  #   layout: evidence_band
+  opener_art:
+    path: TODO
+    alt_text: 'A dark checklist of questions such as whether an agent can discover, integrate with and authenticate to a product, each with a score out of 100.'
+    credit: Illustration generated for this edition.
+  tail_art_path: TODO
+- id: how-uber-protects-against-retry-storms
+  title: How Uber Protects Against Retry Storms
+  short_title: Uber Protects Against Retry Storms
+  display_emphasis: Retry Storms
+  opener_variant: stepped_title
+  author: Deepanshu Mehndiratta, Alok Srivastava, Vibhor Dhingra, Ankit Srivastava
+  author_note: Engineers at the ride-hailing company.
+  content_mode: article
+  source_ids:
+  - how-uber-protects-against-retry-storms-8d664c9f
+  manuscript: editions/026/articles/how-uber-protects-against-retry-storms.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: how-uber-protects-against-retry-storms-8d664c9f
+    path: media/002.jpg
+    caption: Seven blue circles labeled A to G connected by rightward arrows in a straight horizontal line.
+    alt_text: Seven blue circles labeled A to G connected by rightward arrows in a straight horizontal line.
+    anchor: The problem
+    layout: evidence_band
+  - id: figure-2
+    source_id: how-uber-protects-against-retry-storms-8d664c9f
+    path: media/003.jpg
+    caption: Seven circles labeled A to G in a row with arrows; D is highlighted in red.
+    alt_text: Seven circles labeled A to G in a row with arrows; D is highlighted in red.
+    anchor: The problem
+    layout: evidence_band
+  - id: figure-3
+    source_id: how-uber-protects-against-retry-storms-8d664c9f
+    path: media/004.jpg
+    caption: Flowchart for handling errors in service S, detailing claim and unclaim logic based on downstream call outcomes.
+    alt_text: Flowchart for handling errors in service S, detailing claim and unclaim logic based on downstream call outcomes.
+    anchor: How ownership works
+    layout: evidence_band
+  # - id: figure-4
+  #   source_id: how-uber-protects-against-retry-storms-8d664c9f
+  #   path: media/005.jpg
+  #   caption: Flowchart for handling downstream error responses based on x-uber-error-claim header presence and value.
+  #   alt_text: Flowchart for handling downstream error responses based on x-uber-error-claim header presence and value.
+  #   anchor: Simple Correlation
+  #   layout: evidence_band
+  # - id: figure-5
+  #   source_id: how-uber-protects-against-retry-storms-8d664c9f
+  #   path: media/006.jpg
+  #   caption: Three pink circles labeled A, B, and C connected by arrows pointing from A to B to C.
+  #   alt_text: Three pink circles labeled A, B, and C connected by arrows pointing from A to B to C.
+  #   anchor: Simple Correlation
+  #   layout: evidence_band
+  # - id: figure-6
+  #   source_id: how-uber-protects-against-retry-storms-8d664c9f
+  #   path: media/007.jpg
+  #   caption: Flowchart showing error propagation and retry logic between Node A, Node B, and Node C with fail-close edges.
+  #   alt_text: Flowchart showing error propagation and retry logic between Node A, Node B, and Node C with fail-close edges.
+  #   anchor: Simple Correlation
+  #   layout: evidence_band
+  # - id: figure-7
+  #   source_id: how-uber-protects-against-retry-storms-8d664c9f
+  #   path: media/008.jpg
+  #   caption: Node A connects with arrows to nodes B and C in a simple directed graph.
+  #   alt_text: Node A connects with arrows to nodes B and C in a simple directed graph.
+  #   anchor: Simple Correlation
+  #   layout: evidence_band
+  # - id: figure-8
+  #   source_id: how-uber-protects-against-retry-storms-8d664c9f
+  #   path: media/009.png
+  #   caption: Flowchart for handling node errors, deciding to unclaim or preserve retries based on dependency failure correlation.
+  #   alt_text: Flowchart for handling node errors, deciding to unclaim or preserve retries based on dependency failure correlation.
+  #   anchor: Simple Correlation
+  #   layout: evidence_band
+  # - id: figure-9
+  #   source_id: how-uber-protects-against-retry-storms-8d664c9f
+  #   path: media/010.png
+  #   caption: Sequence diagram showing outbound call chain with retry logic and error handling across four service components.
+  #   alt_text: Sequence diagram showing outbound call chain with retry logic and error handling across four service components.
+  #   anchor: Edge Case Scenarios
+  #   layout: evidence_band
+  # - id: figure-10
+  #   source_id: how-uber-protects-against-retry-storms-8d664c9f
+  #   path: media/011.png
+  #   caption: Flowchart detailing retry middleware logic for handling downstream errors and retry criteria satisfaction.
+  #   alt_text: Flowchart detailing retry middleware logic for handling downstream errors and retry criteria satisfaction.
+  #   anchor: Edge Case Scenarios
+  #   layout: evidence_band
+  # - id: figure-11
+  #   source_id: how-uber-protects-against-retry-storms-8d664c9f
+  #   path: media/012.png
+  #   caption: Flowchart for handling service errors with decision points for fail-close failures and retry criteria.
+  #   alt_text: Flowchart for handling service errors with decision points for fail-close failures and retry criteria.
+  #   anchor: Edge Case Scenarios
+  #   layout: evidence_band
+  # - id: figure-12
+  #   source_id: how-uber-protects-against-retry-storms-8d664c9f
+  #   path: media/013.png
+  #   caption: Sequence diagram showing error handling and retry logic between Upstream A, Service B, SDA@B, RetryMW@B, and Downstream C.
+  #   alt_text: Sequence diagram showing error handling and retry logic between Upstream A, Service B, SDA@B, RetryMW@B, and Downstream C.
+  #   anchor: Edge Case Scenarios
+  #   layout: evidence_band
+  # - id: figure-13
+  #   source_id: how-uber-protects-against-retry-storms-8d664c9f
+  #   path: media/014.jpg
+  #   caption: Four pink circles labeled A, B, C, D connected by right-pointing arrows in a linear sequence.
+  #   alt_text: Four pink circles labeled A, B, C, D connected by right-pointing arrows in a linear sequence.
+  #   anchor: Edge Case Scenarios
+  #   layout: evidence_band
+  # - id: figure-14
+  #   source_id: how-uber-protects-against-retry-storms-8d664c9f
+  #   path: media/015.png
+  #   caption: Sequence diagram showing error propagation and retry logic across four nodes with context drop and claim handling.
+  #   alt_text: Sequence diagram showing error propagation and retry logic across four nodes with context drop and claim handling.
+  #   anchor: Edge Case Scenarios
+  #   layout: evidence_band
+  # - id: figure-15
+  #   source_id: how-uber-protects-against-retry-storms-8d664c9f
+  #   path: media/016.jpg
+  #   caption: Table listing edge-gateway services, endpoints, and their max retry storm radius values with pagination at the bottom.
+  #   alt_text: Table listing edge-gateway services, endpoints, and their max retry storm radius values with pagination at the bottom.
+  #   anchor: Use Cases at Uber
+  #   layout: evidence_band
+  opener_art:
+    path: TODO
+    alt_text: TODO
+    credit: Illustration generated for this edition.
+  tail_art_path: TODO
+- id: why-i-m-bullish-on-mcp-for-2027
+  title: Why I'm Bullish on MCP for 2027
+  short_title: Why I'm Bullish on MCP for 2027
+  display_emphasis: MCP
+  opener_variant: stepped_title
+  author: Philipp Schmid
+  author_note: Developer relations engineer at Google DeepMind.
+  content_mode: article
+  source_ids:
+  - why-i-m-bullish-on-mcp-for-2027-1ef37fdd
+  manuscript: editions/026/articles/why-i-m-bullish-on-mcp-for-2027.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: why-i-m-bullish-on-mcp-for-2027-1ef37fdd
+    path: media/001.jpg
+    caption: MCP 2025 vs MCP 2027
+    alt_text: MCP 2025 vs MCP 2027
+    anchor: __opener__
+    layout: evidence_band
+  - id: figure-2
+    source_id: why-i-m-bullish-on-mcp-for-2027-1ef37fdd
+    path: media/002.jpg
+    caption: Skills bundled inside MCP
+    alt_text: Skills bundled inside MCP
+    anchor: Skills move inside MCP
+    layout: evidence_band
+  - id: figure-3
+    source_id: why-i-m-bullish-on-mcp-for-2027-1ef37fdd
+    path: media/003.jpg
+    caption: MCP Events subscribe and webhook wake-up flow
+    alt_text: MCP Events subscribe and webhook wake-up flow
+    anchor: Always-on agents with MCP Events
+    layout: evidence_band
+  # - id: figure-4
+  #   source_id: why-i-m-bullish-on-mcp-for-2027-1ef37fdd
+  #   path: media/004.jpg
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Products are becoming agent-native with MCP Apps
+  #   layout: evidence_band
+  # - id: figure-5
+  #   source_id: why-i-m-bullish-on-mcp-for-2027-1ef37fdd
+  #   path: media/005.jpg
+  #   caption: Agent harness using MCP for external tools and multi-agent coordination
+  #   alt_text: Agent harness using MCP for external tools and multi-agent coordination
+  #   anchor: Beyond remote tool calls
+  #   layout: evidence_band
+  opener_art:
+    path: TODO
+    alt_text: TODO
+    credit: Illustration generated for this edition.
+  tail_art_path: TODO
+- id: eval-driven-development-how-to-choose-model-retr
+  title: 'Eval-driven development: how to choose model, retrieval, and design by testing instead of guessing'
+  short_title: Eval-driven development
+  display_emphasis: Eval-driven development
+  opener_variant: stepped_title
+  author: Sergii Makarevych
+  author_note: Publishes long-form posts on social media.
+  content_mode: article
+  source_ids:
+  - eval-driven-development-how-to-choose-model-retr-dca2b9d1
+  manuscript: editions/026/articles/eval-driven-development-how-to-choose-model-retr.md
+  opener_art:
+    path: TODO
+    alt_text: TODO
+    credit: Illustration generated for this edition.
+  tail_art_path: TODO
+- id: deterministic-simulation-testing-for-async-rust
+  title: Deterministic simulation testing for async Rust
+  short_title: Deterministic simulation testing
+  display_emphasis: Deterministic simulation testing
+  opener_variant: stepped_title
+  author: Shikhar Bhushan
+  author_note: Cofounder and CEO of a serverless streams startup.
+  content_mode: article
+  source_ids:
+  - deterministic-simulation-testing-for-async-rust-8caa0dec
+  manuscript: editions/026/articles/deterministic-simulation-testing-for-async-rust.md
+  opener_art:
+    path: TODO
+    alt_text: TODO
+    credit: Illustration generated for this edition.
+  tail_art_path: TODO
+- id: mcp-servers-can-now-ship-skills-run-tasks-and-mo
+  title: MCP servers can now ship skills, run tasks, and more with Claude
+  short_title: MCP servers can now ship skills
+  display_emphasis: MCP servers
+  opener_variant: stepped_title
+  author: Anthropic
+  author_note: AI safety and research company.
+  content_mode: article
+  source_ids:
+  - mcp-servers-can-now-ship-skills-run-tasks-and-mo-8befc30a
+  manuscript: editions/026/articles/mcp-servers-can-now-ship-skills-run-tasks-and-mo.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: mcp-servers-can-now-ship-skills-run-tasks-and-mo-8befc30a
+    path: media/001.png
+    caption: 'Skills over MCP (beta): an MCP server ships three layers to Claude.'
+    alt_text: 'Skills over MCP (beta): an MCP server ships three layers to Claude. Skills carry domain knowledge tailored to each user or org, tools are actions Claude can take, and resources are context Claude can pull in. Skills load only when needed and update with the server.'
+    anchor: Skills over MCP
+    layout: evidence_band
+  - id: figure-2
+    source_id: mcp-servers-can-now-ship-skills-run-tasks-and-mo-8befc30a
+    path: media/002.png
+    caption: 'Tasks: Claude hands off a long-running job to an MCP server, keeps working, and picks up the result when it''s ready.'
+    alt_text: 'Tasks: Claude hands off a long-running job to an MCP server, keeps working, and picks up the result when it''s ready.'
+    anchor: Long-running, interactive work
+    layout: evidence_band
+  opener_art:
+    path: TODO
+    alt_text: TODO
+    credit: Illustration generated for this edition.
+  tail_art_path: TODO
+- id: code-mode-give-agents-an-entire-api-in-1-000-tok
+  title: 'Code Mode: give agents an entire API in 1,000 tokens'
+  short_title: Code Mode
+  display_emphasis: Code Mode
+  opener_variant: stepped_title
+  author: Matt Carey
+  author_note: Engineer at a web infrastructure and security company.
+  content_mode: article
+  source_ids:
+  - code-mode-give-agents-an-entire-api-in-1-000-tok-30cc8723
+  manuscript: editions/026/articles/code-mode-give-agents-an-entire-api-in-1-000-tok.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: code-mode-give-agents-an-entire-api-in-1-000-tok-30cc8723
+    path: media/001.png
+    caption: 'What it costs to put the Cloudflare API in front of an agent: Code Mode needs two tools and about 1,000 tokens.'
+    alt_text: 'A table comparing a raw OpenAPI spec, native MCP with full and required-only schemas, and Code Mode by tool count, token cost and share of a 200k context.'
+    anchor: __opener__
+    layout: evidence_band
+  - id: figure-2
+    source_id: code-mode-give-agents-an-entire-api-in-1-000-tok-30cc8723
+    path: media/002.png
+    caption: 'Server-side Code Mode: the agent writes code against a typed API, and the MCP server runs it in a sandboxed isolate.'
+    alt_text: 'Diagram of an LLM, an agent acting as MCP client, an MCP server and a dynamic isolate sandbox, with numbered steps between them.'
+    anchor: Two tools
+    layout: evidence_band
+#   - id: figure-3
+#     source_id: code-mode-give-agents-an-entire-api-in-1-000-tok-30cc8723
+#     path: media/003.png
+#     caption: images/BLOG-3184 4
+#     alt_text: images/BLOG-3184 4
+#     anchor: Why one server
+#     layout: evidence_band
+  # - id: figure-4
+  #   source_id: code-mode-give-agents-an-entire-api-in-1-000-tok-30cc8723
+  #   path: media/004.png
+  #   caption: images/BLOG-3184 5
+  #   alt_text: images/BLOG-3184 5
+  #   anchor: Comparing approaches to context reduction
+  #   layout: evidence_band
+  opener_art:
+    path: TODO
+    alt_text: 'Diagram of an LLM, an agent acting as MCP client, an MCP server and a dynamic isolate sandbox, with numbered steps between them.'
+    credit: Illustration generated for this edition.
+  tail_art_path: TODO
+- id: code-execution-with-mcp-for-efficient-agents
+  title: Code execution with MCP for efficient agents
+  short_title: Code execution with MCP
+  display_emphasis: Code execution
+  opener_variant: stepped_title
+  author: Adam Jones and Conor Kelly
+  author_note: Members of technical staff at an AI safety and research company.
+  content_mode: article
+  source_ids:
+  - code-execution-with-mcp-for-efficient-agents-9b15778f
+  manuscript: editions/026/articles/code-execution-with-mcp-for-efficient-agents.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: code-execution-with-mcp-for-efficient-agents-9b15778f
+    path: media/001.png
+    caption: Image of how the MCP client works with the MCP server and LLM.
+    alt_text: Image of how the MCP client works with the MCP server and LLM.
+    anchor: Where the tokens go
+    layout: evidence_band
+  opener_art:
+    path: TODO
+    alt_text: TODO
+    credit: Illustration generated for this edition.
+  tail_art_path: TODO
+- id: how-we-continuously-validate-formal-specificatio
+  title: How we continuously validate formal specifications in production
+  short_title: formal specifications in production
+  display_emphasis: formal specifications
+  opener_variant: stepped_title
+  author: Nicolas Couvrat
+  author_note: Engineer at a cloud monitoring and security company.
+  content_mode: article
+  source_ids:
+  - how-we-continuously-validate-formal-specificatio-07fc94e0
+  manuscript: editions/026/articles/how-we-continuously-validate-formal-specificatio.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: how-we-continuously-validate-formal-specificatio-07fc94e0
+    path: media/001.jpg
+    caption: Two histograms with CPU and memory overhead introduced by the FETCh sidecar across routing service pods.
+    alt_text: Two histograms with CPU and memory overhead introduced by the FETCh sidecar across routing service pods. CPU overhead is about 2% at p90, and memory overhead is below 0.2% with a small number of higher-overhead outliers.
+    anchor: What we found
+    layout: evidence_band
+  opener_art:
+    path: TODO
+    alt_text: TODO
+    credit: Illustration generated for this edition.
+  tail_art_path: TODO
+- id: ephyra-a-new-agentic-property-based-testing-libr
+  title: 'Ephyra: A new agentic property-based testing library to find the bugs you missed'
+  short_title: Ephyra
+  display_emphasis: Ephyra
+  opener_variant: stepped_title
+  author: Alp Keles
+  author_note: Researcher at a cloud monitoring and security company.
+  content_mode: article
+  source_ids:
+  - ephyra-a-new-agentic-property-based-testing-libr-e197f1c3
+  manuscript: editions/026/articles/ephyra-a-new-agentic-property-based-testing-libr.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: ephyra-a-new-agentic-property-based-testing-libr-e197f1c3
+    path: media/001.jpg
+    caption: Ephyra workflow from an engineer-defined property to agent-optimized testing and reported bugs.
+    alt_text: Ephyra workflow from an engineer-defined property to agent-optimized testing and reported bugs.
+    anchor: __opener__
+    layout: evidence_band
+#   - id: figure-2
+#     source_id: ephyra-a-new-agentic-property-based-testing-libr-e197f1c3
+#     path: media/002.png
+#     caption: Animated TLP test in which three partitioned queries total 2 while sum(b ORDER BY a) returns 1.
+#     alt_text: Animated TLP test in which three partitioned queries total 2 while sum(b ORDER BY a) returns 1.
+#     anchor: Property-based testing
+#     layout: evidence_band
+#   - id: figure-3
+#     source_id: ephyra-a-new-agentic-property-based-testing-libr-e197f1c3
+#     path: media/005.png
+#     caption: Stream=false and stream=true animation
+#     alt_text: Stream=false and stream=true animation
+#     anchor: LiteLLM
+#     layout: evidence_band
+  # - id: figure-4
+  #   source_id: ephyra-a-new-agentic-property-based-testing-libr-e197f1c3
+  #   path: media/006.jpg
+  #   caption: Dot plot with the ages of bugs Ephyra found across 26 systems, grouped by system category.
+  #   alt_text: Dot plot with the ages of bugs Ephyra found across 26 systems, grouped by system category.
+  #   anchor: DuckDB
+  #   layout: evidence_band
+  opener_art:
+    path: TODO
+    alt_text: TODO
+    credit: Illustration generated for this edition.
+  tail_art_path: TODO
+- id: computer-science-achievement-and-writing-skills
+  title: Computer Science Achievement and Writing Skills Predict Vibe Coding Proficiency
+  short_title: Vibe Coding Proficiency
+  display_emphasis: Vibe Coding
+  opener_variant: stepped_title
+  author: Sverrir Thorgeirsson, Theo B. Weidmann, Zhendong Su
+  author_note: ''
+  content_mode: brief
+  source_ids:
+  - computer-science-achievement-and-writing-skills-4c0fdbd7
+  manuscript: editions/026/articles/computer-science-achievement-and-writing-skills.md
+- id: compression-and-intelligence
+  title: Compression and Intelligence
+  short_title: Compression and Intelligence
+  display_emphasis: Compression
+  opener_variant: stepped_title
+  author: Ryan Greene
+  author_note: Writes essays on a personal website.
+  content_mode: article
+  source_ids:
+  - compression-and-intelligence-f377dac7
+  manuscript: editions/026/articles/compression-and-intelligence.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: compression-and-intelligence-f377dac7
+    path: media/001.png
+    caption: Qwen3 Offline Compression Extrapolation
+    alt_text: Qwen3 Offline Compression Extrapolation
+    anchor: 'Offline: borrow a pretrained model'
+    layout: evidence_band
+  - id: figure-2
+    source_id: compression-and-intelligence-f377dac7
+    path: media/002.png
+    caption: Prequential Training Loss Curve
+    alt_text: Prequential Training Loss Curve
+    anchor: 'Online: learn from scratch'
+    layout: evidence_band
+  - id: figure-3
+    source_id: compression-and-intelligence-f377dac7
+    path: media/003.png
+    caption: Comparing Costs
+    alt_text: Comparing Costs
+    anchor: 'Online: learn from scratch'
+    layout: evidence_band
+  # - id: figure-4
+  #   source_id: compression-and-intelligence-f377dac7
+  #   path: media/004.png
+  #   caption: Compression Represents Intelligence Linearly
+  #   alt_text: Compression Represents Intelligence Linearly
+  #   anchor: Offline Intelligence
+  #   layout: evidence_band
+  # - id: figure-5
+  #   source_id: compression-and-intelligence-f377dac7
+  #   path: media/005.png
+  #   caption: Compression Represents Intelligence Linearly Outliers
+  #   alt_text: Compression Represents Intelligence Linearly Outliers
+  #   anchor: Offline Intelligence
+  #   layout: evidence_band
+  # - id: figure-6
+  #   source_id: compression-and-intelligence-f377dac7
+  #   path: media/006.png
+  #   caption: Offline Intelligence vs.
+  #   alt_text: 'Offline Intelligence vs. Online Intelligence: Dominate'
+  #   anchor: Online Intelligence
+  #   layout: evidence_band
+  # - id: figure-7
+  #   source_id: compression-and-intelligence-f377dac7
+  #   path: media/007.png
+  #   caption: Offline Intelligence vs.
+  #   alt_text: 'Offline Intelligence vs. Online Intelligence: Scale invariant'
+  #   anchor: Online Intelligence
+  #   layout: evidence_band
+  opener_art:
+    path: TODO
+    alt_text: TODO
+    credit: Illustration generated for this edition.
+  tail_art_path: TODO
+tail_art_fit: contain
+closing_plates: []

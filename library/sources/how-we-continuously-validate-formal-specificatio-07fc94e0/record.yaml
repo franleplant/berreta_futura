@@ -1,0 +1,9 @@
+id: how-we-continuously-validate-formal-specificatio-07fc94e0
+title: 'How we continuously validate formal specifications in production'
+author: 'Nicolas Couvrat'
+url: https://www.datadoghq.com/blog/engineering/continuous-formal-spec-validation/
+site: 'Datadog'
+captured_at: '2026-11-30T23:37:27Z'
+published_at: '2026-11-05'
+tags: []
+synopsis: 'Datadog describes FETCh, a system that turns TLA+ specifications into Rust runtime monitors to continuously validate production behavior against formal models, and how it uncovered conflicting placements in Husky''s routing system that testing had missed.'

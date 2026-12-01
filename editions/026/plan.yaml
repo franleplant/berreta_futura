@@ -1,0 +1,111 @@
+edition:
+  id: '026'
+articles:
+- id: why-i-like-working-on-hard-problems
+  title: Why I Like Working on Hard Problems
+  author: Riccardo Busetti
+  content_mode: article
+  source_ids:
+  - why-i-like-working-on-hard-problems-fb345909
+- id: introducing-search-for-agents
+  title: Introducing Search for Agents
+  author: Celso Martinho, Gabriel Massadas, Nelson Duarte
+  content_mode: article
+  source_ids:
+  - introducing-search-for-agents-48919c55
+- id: how-shaledb-works
+  title: How shaledb works
+  author: ''
+  content_mode: article
+  source_ids:
+  - how-shaledb-works-0d17fe4a
+- id: how-lsm-trees-work
+  title: How LSM trees work
+  author: lsmtrees.fyi
+  content_mode: article
+  source_ids:
+  - how-lsm-trees-work-e67193ca
+- id: the-database-pin-zero-downtime-database-migratio
+  title: 'The Database Pin: Zero-Downtime Database Migrations with Strong Read-After-Write Consistency'
+  author: Krithika R.
+  content_mode: article
+  source_ids:
+  - the-database-pin-zero-downtime-database-migratio-4ed63d10
+- id: principles-of-outcome-engineering
+  title: Principles of Outcome Engineering
+  author: ''
+  content_mode: article
+  source_ids:
+  - principles-of-outcome-engineering-ffb6f17f
+- id: building-best-in-class-agent-native-products-mcp
+  title: Building Best-in-class Agent-Native Products (MCP/CLI/API)
+  author: Eito Miyamura
+  content_mode: article
+  source_ids:
+  - building-best-in-class-agent-native-products-mcp-6541401a
+- id: how-uber-protects-against-retry-storms
+  title: How Uber Protects Against Retry Storms
+  author: Deepanshu Mehndiratta, Alok Srivastava, Vibhor Dhingra, Ankit Srivastava
+  content_mode: article
+  source_ids:
+  - how-uber-protects-against-retry-storms-8d664c9f
+- id: why-i-m-bullish-on-mcp-for-2027
+  title: Why I'm Bullish on MCP for 2027
+  author: Philipp Schmid
+  content_mode: article
+  source_ids:
+  - why-i-m-bullish-on-mcp-for-2027-1ef37fdd
+- id: eval-driven-development-how-to-choose-model-retr
+  title: 'Eval-driven development: how to choose model, retrieval, and design by testing instead of guessing'
+  author: Sergii Makarevych
+  content_mode: article
+  source_ids:
+  - eval-driven-development-how-to-choose-model-retr-dca2b9d1
+- id: deterministic-simulation-testing-for-async-rust
+  title: Deterministic simulation testing for async Rust
+  author: Shikhar Bhushan
+  content_mode: article
+  source_ids:
+  - deterministic-simulation-testing-for-async-rust-8caa0dec
+- id: mcp-servers-can-now-ship-skills-run-tasks-and-mo
+  title: MCP servers can now ship skills, run tasks, and more with Claude
+  author: Anthropic
+  content_mode: article
+  source_ids:
+  - mcp-servers-can-now-ship-skills-run-tasks-and-mo-8befc30a
+- id: code-mode-give-agents-an-entire-api-in-1-000-tok
+  title: 'Code Mode: give agents an entire API in 1,000 tokens'
+  author: Matt Carey
+  content_mode: article
+  source_ids:
+  - code-mode-give-agents-an-entire-api-in-1-000-tok-30cc8723
+- id: code-execution-with-mcp-for-efficient-agents
+  title: Code execution with MCP for efficient agents
+  author: Adam Jones and Conor Kelly
+  content_mode: article
+  source_ids:
+  - code-execution-with-mcp-for-efficient-agents-9b15778f
+- id: how-we-continuously-validate-formal-specificatio
+  title: How we continuously validate formal specifications in production
+  author: Nicolas Couvrat
+  content_mode: article
+  source_ids:
+  - how-we-continuously-validate-formal-specificatio-07fc94e0
+- id: ephyra-a-new-agentic-property-based-testing-libr
+  title: 'Ephyra: A new agentic property-based testing library to find the bugs you missed'
+  author: Alp Keles
+  content_mode: article
+  source_ids:
+  - ephyra-a-new-agentic-property-based-testing-libr-e197f1c3
+- id: computer-science-achievement-and-writing-skills
+  title: Computer Science Achievement and Writing Skills Predict Vibe Coding Proficiency
+  author: Sverrir Thorgeirsson, Theo B. Weidmann, Zhendong Su
+  content_mode: brief
+  source_ids:
+  - computer-science-achievement-and-writing-skills-4c0fdbd7
+- id: compression-and-intelligence
+  title: Compression and Intelligence
+  author: 'Ryan Greene'
+  content_mode: article
+  source_ids:
+  - compression-and-intelligence-f377dac7

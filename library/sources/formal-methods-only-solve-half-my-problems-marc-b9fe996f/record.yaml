@@ -1,0 +1,9 @@
+id: formal-methods-only-solve-half-my-problems-marc-b9fe996f
+title: 'Formal Methods Only Solve Half My Problems - Marc''s Blog'
+author: 'Marc Brooker'
+url: https://brooker.co.za/blog/2022/06/02/formal.html
+site: 'brooker.co.za'
+captured_at: '2026-11-30T23:36:27Z'
+published_at: '2022-06-02'
+tags: []
+synopsis: 'The author argues that formal methods like TLA+ and P address safety and liveness but not quantitative design questions such as latency, cost and scalability, and calls for tools that combine formal models with performance simulation and sensitivity analysis.'

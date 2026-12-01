@@ -1,0 +1,8 @@
+id: pit-mutation-testing-423b9490
+title: 'PIT Mutation Testing'
+author: 'PIT'
+url: https://pitest.org/
+site: 'pitest.org'
+captured_at: '2026-11-30T23:39:56Z'
+tags: []
+synopsis: 'PIT is a fast, easy-to-use mutation testing system for Java and the JVM that seeds faults into code and checks whether tests detect them, offering a stronger measure of test quality than line coverage.'

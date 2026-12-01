@@ -1,0 +1,9 @@
+id: ephyra-a-new-agentic-property-based-testing-libr-e197f1c3
+title: 'Ephyra: A new agentic property-based testing library to find the bugs you missed'
+author: 'Alp Keles'
+url: https://www.datadoghq.com/blog/ai/agentic-property-based-testing-with-ephyra/
+site: 'Datadog'
+captured_at: '2026-11-30T23:40:01Z'
+published_at: '2026-11-24'
+tags: []
+synopsis: 'Datadog researchers describe Ephyra, an open source agentic property-based testing library in which coding agents write and optimize test generators, which found 535 previously unknown bugs across 26 well-tested open source systems, 313 of which maintainers have already fixed.'

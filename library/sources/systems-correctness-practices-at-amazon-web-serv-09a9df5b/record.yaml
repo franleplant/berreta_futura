@@ -1,0 +1,9 @@
+id: systems-correctness-practices-at-amazon-web-serv-09a9df5b
+title: 'Systems Correctness Practices at Amazon Web Services'
+author: 'Marc Brooker and Ankush Desai'
+url: https://cacm.acm.org/practice/systems-correctness-practices-at-amazon-web-services/
+site: 'Communications of the ACM'
+captured_at: '2026-11-30T23:44:21Z'
+published_at: '2025-05-29'
+tags: []
+synopsis: 'The article surveys the formal and semi-formal methods AWS uses to ensure systems correctness, including TLA+, P, property-based testing, deterministic simulation, fuzzing, fault injection, simulation of metastable behavior, and formal proofs, and discusses their benefits, adoption challenges, and future outlook.'

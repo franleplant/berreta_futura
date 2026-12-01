@@ -1,0 +1,9 @@
+id: glm-5-4-toward-generalized-coding-with-our-first-f1db7ce9
+title: 'GLM-5.4: Toward Generalized Coding with Our First Loop Transformer'
+author: 'Z.ai'
+url: https://z.ai/blog/glm-5.4
+site: 'Z.ai'
+captured_at: '2026-11-30T23:41:54Z'
+published_at: '2026-11-23'
+tags: []
+synopsis: 'Z.ai introduces GLM-5.4, its first flagship model built on a Loop Transformer architecture that reruns shared layers over two iterations to reach intelligence comparable to 2T-3T parameter models, and describes its gating, KV cache and attention index designs, ablation results, inference speed, and Generalized Coding capabilities.'

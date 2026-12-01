@@ -1,0 +1,9 @@
+id: property-testing-with-complex-inputs-28f01934
+title: 'Property Testing with Complex Inputs'
+author: 'Hillel Wayne'
+url: https://www.hillelwayne.com/post/property-testing-complex-inputs/
+site: 'Hillel Wayne'
+captured_at: '2026-11-30T23:41:28Z'
+published_at: '2020-06-19'
+tags: []
+synopsis: 'The article explains how to generate complex, interdependent test inputs in Hypothesis using from_type, filter and assume, builds, register_type_strategy, composite and data strategies, illustrated with an Exam and ExamInstance example.'

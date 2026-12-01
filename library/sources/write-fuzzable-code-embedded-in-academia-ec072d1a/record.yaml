@@ -1,0 +1,9 @@
+id: write-fuzzable-code-embedded-in-academia-ec072d1a
+title: 'Write Fuzzable Code – Embedded in Academia'
+author: 'John Regehr'
+url: https://blog.regehr.org/archives/1687
+site: 'blog.regehr.org'
+captured_at: '2026-11-30T23:35:53Z'
+published_at: '2019-08-19'
+tags: []
+synopsis: 'The article lists ways developers can make their code easier to fuzz, including investing in strong test oracles, controlling state and I/O for determinism, avoiding or handling fuzzer blockers, unblocking coverage-driven fuzzers, and enabling high throughput.'

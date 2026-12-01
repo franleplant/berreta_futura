@@ -1,0 +1,9 @@
+id: formal-verification-35afd046
+title: 'Formal Verification'
+author: 'Christian Findlay'
+url: https://www.ospreylang.dev/docs/proofs/formal-verification/
+site: 'Osprey Programming Language'
+captured_at: '2026-11-30T23:42:28Z'
+published_at: '2026-11-28'
+tags: []
+synopsis: 'The article explains that formal verification proves code correct for every input rather than testing sample inputs, and describes how Osprey uses Lean and its own kernel to prove properties of compiled memory-ownership code and its audio synthesis, with plans to extend this to the whole compiler and C runtime.'

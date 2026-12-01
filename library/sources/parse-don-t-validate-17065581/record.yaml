@@ -1,0 +1,9 @@
+id: parse-don-t-validate-17065581
+title: 'Parse, don’t validate'
+author: 'Alexis King'
+url: https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/
+site: 'lexi-lambda.github.io'
+captured_at: '2026-11-30T23:57:45Z'
+published_at: '2019-11-05'
+tags: []
+synopsis: 'The article argues that programs should parse input into more precise types at the system boundary, preserving what was learned in the type system, instead of performing validation checks that discard that information.'

@@ -1,0 +1,8 @@
+id: practical-mutation-testing-at-scale-7487e90b
+title: 'Practical Mutation Testing at Scale'
+author: 'Goran Petrović, Marko Ivanković, Gordon Fraser, René Just'
+url: https://arxiv.org/pdf/2102.11378
+site: 'arxiv.org'
+captured_at: '2026-11-30T23:49:01Z'
+tags: []
+synopsis: '—Mutation analysis assesses a test suite’s adequacy by measuring its ability to detect small artificial faults, systematically seeded into the tested program. Mutation analysis is considered one of the strongest test-adequacy criteria. Mutation testing builds on top of mutation analysis'

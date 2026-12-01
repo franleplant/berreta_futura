@@ -1,0 +1,188 @@
+edition:
+  id: '025'
+  notes: |
+    Special issue on software verification. Every piece in it belongs to one arc.
+
+    Goal: a reader finishes the issue knowing what verification is, the main families of technique, what each one is good and bad at, when to reach for it, and why it matters more now that AI agents write most of the code.
+
+    Reader: a working programmer or engineering manager, not a formal-methods person. They do not need to write TLA+ or Lean; they need the concepts, a tiny example of each, and enough judgment to ask an agent for the right check and read the result.
+
+    Arc: article 1 is the map. Articles 2 to 13 walk the map roughly from cheapest and weakest to costliest and strongest: examples, many inputs, messy runs, models, proofs. Article 14 closes on verifying AI-written code. Each piece stands alone but may point to its neighbours by topic. Target about six A5 pages per article.
+
+    The question every piece keeps asking: a green result is green about what? Say what a technique's check covers and what it leaves out.
+articles:
+- id: a-map-of-software-verification
+  title: A map of software verification
+  author: Marc Brooker, Hillel Wayne, Martin Kleppmann
+  content_mode: map
+  source_ids:
+  - systems-correctness-practices-at-amazon-web-serv-09a9df5b
+  - why-don-t-people-use-formal-methods-d412ca2b
+  - given-that-we-spend-little-effort-on-testing-how-252e5a57
+  - formal-methods-only-solve-half-my-problems-marc-b9fe996f
+  - formal-methods-education-at-brown-cs-717fecb6
+  - prediction-ai-will-make-formal-verification-go-m-5cb834ef
+  angle: |
+    The map of the whole issue. Follow this outline.
+
+    A. What verification is. A specification says what the software must do; an implementation is what it does; verification checks that the second meets the first. Testing and proving sit on one spectrum: both ask "what did this check cover?" A test covers the cases you ran; a proof covers every input, under stated assumptions. A green result only speaks for what was checked (these inputs, this model, this bound, these assumptions). Dijkstra's line fits here: tests show the presence of bugs, not their absence. The honest question is always "green about what?" The ingredient every technique past plain examples shares is a statement of correctness more general than one expected output (a property, an invariant, a spec, an oracle); learning to say it precisely is the transferable skill.
+
+    B. The axes along which techniques differ: reach (how much of the input or state space a green result covers: examples, many generated inputs, messy executions with faults and reorderings, all states of a model, all inputs); target (the code itself, a model of the design that is cheaper to explore but can drift from the code, or code checked against the model); cost (to write the check, to run it, to keep it true as code changes; this is editorial placement, not measured); timing (build time: tests, fuzzers, checkers, provers; versus run time: contracts, monitors, production log checks).
+
+    C. The family tree, one line each, pointing to the issue article that covers it: examples (unit, integration, end-to-end, snapshot, contract tests), with mutation testing measuring how good those tests are; many inputs (property-based testing, fuzzing, and differential testing as a spec: behave like the old system); behaviour over sequences (model-based testing); messy runs (deterministic simulation; fault injection, chaos and Jepsen); cheap proofs and runtime watching (types, contracts, runtime verification); solver-driven (symbolic execution, bounded model checking); design level (model checking with TLA+, P, Alloy); proofs (auto-active verifiers like Dafny and Verus, proof assistants like Lean, Coq/Rocq, Isabelle).
+
+    D. How they relate and compose. Moving outward buys reach and costs effort and expertise. Models and code drift, so there are bridges: model-based testing, trace checking, runtime monitors. A proof moves risk from the code to the spec and its assumptions. Real teams stack techniques: types and unit tests everywhere; property tests and fuzzing on parsers and data structures; simulation on distributed protocols; model checking on the hardest designs; proofs where a bug is catastrophic. The AWS survey is the best evidence.
+
+    E. Why now. Agents generate code far faster than humans can review it, so verification is the bottleneck. Agents also make the expensive parts cheap: writing properties, models, tests and even proofs; a checker rejects wrong ones, so hallucination matters less. The human's job moves to deciding what must be true and judging whether the stated spec is the right one. Techniques that were specialist-only become affordable for ordinary code.
+
+    F. How to choose. Start from the cost of a bug, not the tool. Find where failures hurt and ordinary tests rarely reach (concurrency, retries, state machines, parsers, money, permissions). Use the cheapest technique whose green result covers that risk. Make every check able to fail. Say what was and was not covered.
+
+    Small invented examples to include, only so the reader sees what a spec looks like: a one-line property ("sorting twice equals sorting once") and a five-line TLA+ module with an invariant.
+- id: unit-integration-and-end-to-end-tests
+  title: Unit, integration and end-to-end tests
+  author: Martin Fowler, Ham Vocke, Kent Beck
+  content_mode: guide
+  source_ids:
+  - the-practical-test-pyramid-93dce576
+  - testdesiderata-ae38b9de
+  - unit-test-9259b2c3
+  - consumer-driven-contracts-a-service-evolution-pa-7e40aa0f
+  - just-say-no-to-more-end-to-end-tests-9b9ec575
+  angle: |
+    The baseline everyone knows, seen as "check the cases you thought of." What each layer buys, the test pyramid and why end-to-end-heavy suites rot, and what makes a test good (fast, deterministic, predictive). Include contract tests briefly. The weakness to land: these tests are blind to what you did not imagine, which is the problem the rest of the issue answers. AI angle: agents write these cheaply, so suite quality and trust become the issue.
+- id: property-based-testing
+  title: Property-based testing
+  author: John Hughes, David MacIver, Hillel Wayne
+  content_mode: guide
+  source_ids:
+  - in-praise-of-property-based-testing-increment-te-3068aed6
+  - how-to-specify-it-a-guide-to-writing-properties-276f05cc
+  - hypothesis-4228ad80
+  - property-testing-with-complex-inputs-28f01934
+  - ephyra-a-new-agentic-property-based-testing-libr-e197f1c3
+  angle: |
+    State a rule that must hold for all inputs, let the tool generate hundreds of inputs and shrink a failure to a minimal case. Strengths: finds edge cases nobody imagined for little code. Weakness: you must be able to say the property (the oracle problem). Example idea: decode(encode(x)) == x. AI angle: agents can read code and propose properties, and turn past bugs into properties. Model-based properties belong to the model-based testing article; mention them only in passing.
+- id: fuzzing
+  title: Fuzzing
+  author: Andreas Zeller, Michał Zalewski, John Regehr
+  content_mode: guide
+  source_ids:
+  - fuzzing-breaking-things-with-random-inputs-the-f-cc5f5453
+  - write-fuzzable-code-embedded-in-academia-ec072d1a
+  - technical-whitepaper-for-afl-fuzz-05fec113
+  - leveling-up-fuzzing-finding-more-vulnerabilities-7f3556e7
+  angle: |
+    Feed a program enormous numbers of mutated inputs, steered by code coverage, and watch for crashes and violated assertions. Strengths: great on parsers and anything touching untrusted input, almost no spec needed. Weaknesses: finds crashes more easily than wrong answers, needs a harness, shallow on deep logic. Explain how AFL's coverage feedback loop works in a paragraph. AI angle: LLMs write the fuzz harnesses.
+- id: mutation-testing
+  title: Mutation testing
+  author: Goran Petrović, Mark Harman
+  content_mode: guide
+  source_ids:
+  - revolutionizing-software-testing-introducing-llm-6cab903c
+  - pit-mutation-testing-423b9490
+  - practical-mutation-testing-at-scale-7487e90b
+  angle: |
+    Plant small bugs in the code and see whether the tests fail. It checks the tests, not the code, and answers "would my suite notice a real bug?" Strengths: an honest measure of test strength that beats coverage. Weaknesses: slow, equivalent mutants. AI angle: when agents write the tests, mutation score is the check on the checker; LLMs now generate mutants and the tests that kill them.
+- id: model-based-testing-and-state-machines
+  title: Model-based testing and state machines
+  author: David Khourshid, John Hughes
+  content_mode: guide
+  source_ids:
+  - model-based-testing-in-react-with-state-machines-23c41f3f
+  - model-based-testing-2cd8ca80
+  - how-to-specify-it-a-guide-to-writing-properties-276f05cc
+  angle: |
+    Write the expected behaviour as an explicit state machine, generate test paths from it, and run them against the real app. The model is the spec and the test generator in one. Strengths: covers sequences of events that per-feature tests miss; the model doubles as documentation. Weaknesses: the model is an up-front cost and must be kept honest. Example idea: a checkout flow with a declined-card retry. Relation to formal verification, in Khourshid's framing: a proof says the logic matches the spec, model-based testing checks the app follows it. From Hughes, use only the model-based properties section. AI angle: agents are implicit state machines with unbounded behaviour; an explicit model bounds them.
+- id: deterministic-simulation-testing
+  title: Deterministic simulation testing
+  author: Phil Eaton, Shikhar Bhushan, Oskar Wickström
+  content_mode: guide
+  source_ids:
+  - what-s-the-big-deal-about-deterministic-simulati-1eea3b7a
+  - deterministic-simulation-testing-how-it-works-an-719df2c2
+  - simulation-and-testing-foundationdb-8-0-1-docume-6504a74c
+  - deterministic-simulation-testing-for-async-rust-8caa0dec
+  - a-descent-into-the-v-rtex-978fdbf2
+  angle: |
+    Run a whole distributed system in one thread, with a fake clock, network and disk and a seeded random source, inject faults, and replay any failure exactly from its seed. Strengths: reproducible concurrency and failure bugs found before production. Weaknesses: the code must be built for it (or run on a deterministic hypervisor), and you still write the workload and the checks. Lineage: FoundationDB, TigerBeetle, Antithesis, S2. AI angle: agents can write workloads and invariants; determinism lets them debug by replay.
+- id: fault-injection-chaos-engineering-and-jepsen
+  title: Fault injection, chaos engineering and Jepsen
+  author: Kyle Kingsbury, Ali Basiri, Casey Rosenthal
+  content_mode: guide
+  source_ids:
+  - principles-of-chaos-engineering-principles-of-ch-88244ac9
+  - published-as-ali-basiri-niosha-behnam-ruud-de-ro-e68af630
+  - jepsen-etcd-3-4-3-a01769e2
+  - consistency-f7fce31b
+  - elle-inferring-isolation-anomalies-from-experime-b9af0ea5
+  angle: |
+    Break the real system on purpose (kill nodes, partition the network, skew clocks) and check results against a stated guarantee. Chaos engineering as steady-state hypotheses; Jepsen as "did the database keep its consistency promise?" Strengths: finds what only real systems do. Weaknesses: non-deterministic, and it needs a clear model of the guarantee. Contrast with deterministic simulation (the previous article). AI angle: agents can design fault scenarios and read histories.
+- id: types-contracts-and-runtime-checks
+  title: Types, contracts and runtime checks
+  author: Alexis King, Hillel Wayne, Martin Leucker
+  content_mode: guide
+  source_ids:
+  - parse-don-t-validate-17065581
+  - introduction-to-contract-programming-e1e2ceee
+  - main-dvi-620bb6f4
+  angle: |
+    The cheapest proofs. Types make illegal states unrepresentable and are checked for every input at compile time. Contracts state pre- and postconditions. Runtime verification watches real executions against a property. Strengths: near-zero run cost, always on. Weaknesses: types only express so much; runtime checks only see runs that happen. Example idea: "parse, don't validate". AI angle: types and contracts give agents fast, precise feedback on every edit.
+- id: symbolic-execution-and-bounded-model-checking
+  title: Symbolic execution and bounded model checking
+  author: Cristian Cadar, Daniel Dunbar, Dawson Engler
+  content_mode: guide
+  source_ids:
+  - how-open-source-projects-are-using-kani-to-write-256c6476
+  - getting-started-the-kani-rust-verifier-1c8f1ce8
+  - klee-unassisted-and-automatic-generation-of-high-348862ea
+  angle: |
+    Instead of running with concrete inputs, treat inputs as unknowns and ask a solver whether any value can break an assertion. Bounded model checking does the same up to a size limit. Strengths: finds inputs no random test would hit; gives a concrete counterexample; "no bug up to bound N." Weaknesses: path explosion, loops and the heap are hard, bounds are not proofs. AI angle: agents write the harnesses and assertions (Kani on real Rust).
+- id: model-checking-with-tla
+  title: Model checking with TLA+
+  author: Hillel Wayne, Marc Brooker, Heidi Howard
+  content_mode: guide
+  source_ids:
+  - conceptual-overview-learn-tla-e4833a30
+  - use-of-formal-methods-at-amazon-web-services-f8f24a80
+  - getting-into-formal-specification-and-getting-my-4d20c9a8
+  - reasoning-about-distributed-protocols-with-smart-0289e885
+  - how-we-continuously-validate-formal-specificatio-07fc94e0
+  - what-tla-can-and-can-t-check-b32f4bb2
+  angle: |
+    Verify the design, not the code. Describe a system as states and allowed steps plus an invariant; the checker explores every interleaving and returns the shortest path to a violation. Strengths: finds deep concurrency and protocol bugs before code exists; AWS's evidence. Weaknesses: it checks the model, not the code; state-space bounds; a learning curve (which agents now absorb). Include a tiny TLA+ snippet to read. Close on keeping the model and the code in sync (trace validation).
+- id: proof-assistants-and-verified-programs
+  title: Proof assistants and verified programs
+  author: Gernot Heiser, Xavier Leroy, K. Rustan M. Leino
+  content_mode: guide
+  source_ids:
+  - getting-started-with-dafny-a-guide-047aecea
+  - verus-overview-verus-tutorial-and-reference-71806e9e
+  - formal-verification-35afd046
+  - functional-programming-in-lean-bd93060e
+  - the-sel4-microkernel-an-introduction-b7572ec3
+  - formal-verification-of-a-realistic-compiler-e05de800
+  angle: |
+    Dafny, Verus, Lean, Coq, seL4. What it means to prove a program correct: specification, theorem, proof, a small trusted checker (the kernel), and assumptions. Auto-active verifiers (Dafny, Verus) discharge annotations with a solver; proof assistants (Lean, Coq/Rocq) check hand-built proofs. Landmarks: seL4, CompCert. Strengths: every input, forever. Weaknesses: cost (the seL4 effort), and a proof is only as good as its spec. Example idea: a Dafny method with requires and ensures. AI angle: proofs are the best job for LLMs because the checker rejects bad ones.
+- id: trusting-machine-checked-proofs-when-ai-writes-them
+  title: Trusting machine-checked proofs when AI writes them
+  author: Kevin Buzzard, Leonardo de Moura
+  content_mode: guide
+  source_ids:
+  - and-the-proof-is-checked-in-lean-178e94b9
+  - postmortem-for-the-kernel-soundness-bug-hunt-leo-554db114
+  - a-benchmark-for-vericoding-formally-verified-pro-a35879b5
+  - llms-are-making-formal-software-verification-fea-f6a30134
+  - finding-faster-quantum-algorithms-with-agents-an-3ffa5c39
+  angle: |
+    When an agent produces the proof, what should a human check? The checker is trusted; the statement is not. How to read a "checked in Lean" claim, where the trusted base can fail (kernel soundness bugs), and what LLMs can currently do (benchmarks across Dafny, Verus, Lean). The human skill is judging the spec.
+- id: verification-for-ai-written-code
+  title: Verification for AI-written code
+  author: Lauren Tan, Addy Osmani
+  content_mode: guide
+  source_ids:
+  - loops-you-can-trust-7bbcc756
+  - how-the-claude-code-team-thinks-about-verificati-fdb3c1f1
+  - migrating-our-messages-api-to-rust-69fbec99
+  - closing-the-verification-loop-observability-driv-aedcc796
+  angle: |
+    Putting the map to work. Verification is the limiting step of agent loops: give agents the same signals engineers use, make every check able to fail, and match the technique to the risk. Differential testing against the old system as the simplest strong spec (the Rust migration case), observability-driven harnesses, and a project-local "verification skill" idea. End with a practical decision guide tied back to the map in article 1.

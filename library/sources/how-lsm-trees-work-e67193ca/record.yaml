@@ -1,0 +1,8 @@
+id: how-lsm-trees-work-e67193ca
+title: 'How LSM trees work'
+author: 'lsmtrees.fyi'
+url: https://lsmtrees.fyi/
+site: 'lsmtrees.fyi'
+captured_at: '2026-11-30T23:31:45Z'
+tags: []
+synopsis: 'An interactive explainer of how log-structured merge trees handle writes, store data in SSTables, serve reads from newest to oldest, and use leveled or tiered compaction to merge files in the background.'

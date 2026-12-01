@@ -1,0 +1,9 @@
+id: a-practical-guide-to-shipping-with-claude-code-635637f5
+title: 'A practical guide to shipping with Claude Code'
+author: 'Addy Osmani'
+url: https://claude.dev/blog/the-work-after-you-open-a-pr/
+site: 'claude.dev Blog'
+captured_at: '2026-11-30T23:33:17Z'
+published_at: '2026-11-24'
+tags: []
+synopsis: 'The article explains how to use Claude Code''s /code-review, /ship and /steward commands, plus repo rule files and team-level Claude Ship agents (Code Review, PR Steward, Claude Approvals), to automate follow-up work after opening a pull request.'

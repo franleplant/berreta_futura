@@ -1,0 +1,9 @@
+id: returning-to-the-neuron-basis-for-interpretabili-7b8930d0
+title: 'Returning to the Neuron Basis for Interpretability, Part 1: Answering Three Objections'
+author: 'Jasmine Shone, Lisa Dunlap'
+url: https://alignment.anthropic.com/2026/neuron-basis-theory/
+site: 'alignment.anthropic.com'
+captured_at: '2026-11-30T23:34:30Z'
+published_at: '2026-11-23'
+tags: []
+synopsis: 'The article tests three objections to interpreting language models at the neuron level, finding that neurons rarely add two unrelated concepts at once, that neuron output vectors keep roughly the same meaning across most layers, and that facts are recalled through many neurons that are nonetheless readable.'

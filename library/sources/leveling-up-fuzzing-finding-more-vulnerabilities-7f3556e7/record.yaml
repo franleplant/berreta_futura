@@ -1,0 +1,9 @@
+id: leveling-up-fuzzing-finding-more-vulnerabilities-7f3556e7
+title: 'Leveling Up Fuzzing: Finding more vulnerabilities with AI'
+author: 'Oliver Chang, Dongge Liu and Jonathan Metzman'
+url: https://security.googleblog.com/2024/11/leveling-up-fuzzing-finding-more.html
+site: 'Google Online Security Blog'
+captured_at: '2026-11-30T23:57:20Z'
+published_at: '2024-11-20'
+tags: []
+synopsis: 'Google''s OSS-Fuzz team reports that AI-generated and AI-enhanced fuzz targets expanded coverage to 272 C/C++ projects and found 26 new vulnerabilities, including OpenSSL CVE-2024-9143, by having LLMs emulate a developer''s workflow of drafting, fixing, running and triaging fuzz targets.'

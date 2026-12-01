@@ -1,0 +1,9 @@
+id: gpt-6-models-demonstrate-intrinsic-protein-desig-d9615c8c
+title: 'GPT-6 models demonstrate intrinsic protein-design capabilities'
+author: 'OpenAI'
+url: https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities/
+site: 'OpenAI'
+captured_at: '2026-11-30T23:34:32Z'
+published_at: '2026-11-24'
+tags: []
+synopsis: 'OpenAI reports that its GPT‑6 models can design protein structures and sequences using only reasoning and general-purpose code, with lab tests alongside Onava showing binding for designed minibinders and redesigned antibodies, while noting limits such as reliance on specialized models for candidate filtering and weak full-structure prediction.'

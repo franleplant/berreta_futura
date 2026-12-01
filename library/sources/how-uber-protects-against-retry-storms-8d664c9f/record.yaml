@@ -1,0 +1,9 @@
+id: how-uber-protects-against-retry-storms-8d664c9f
+title: 'How Uber Protects Against Retry Storms'
+author: 'Deepanshu Mehndiratta, Alok Srivastava, Vibhor Dhingra, Ankit Srivastava'
+url: https://www.uber.com/us/en/blog/protecting-against-retry-storms/
+site: 'Uber'
+captured_at: '2026-11-30T23:32:37Z'
+published_at: '2026-09-17'
+tags: []
+synopsis: 'Uber describes "error ownership," a mechanism in shared retry middleware and its Service Dependency Analysis Solution that claims or unclaims errors so retries happen only at the service that owns the error, containing retry storms (cutting max retry storm radius from up to 25 to 3 and stopping 9.5 million spurious requests in the November 18, 2025 outage).'

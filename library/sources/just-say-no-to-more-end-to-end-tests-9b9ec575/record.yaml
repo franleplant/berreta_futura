@@ -1,0 +1,9 @@
+id: just-say-no-to-more-end-to-end-tests-9b9ec575
+title: 'Just Say No to More End-to-End Tests'
+author: 'Mike Wacker'
+url: https://testing.googleblog.com/2015/04/just-say-no-to-more-end-to-end-tests.html
+site: 'Google Testing Blog'
+captured_at: '2026-11-30T23:57:50Z'
+published_at: '2015-04-22'
+tags: []
+synopsis: 'The author argues that a testing strategy built mostly on end-to-end tests gives slow, flaky, hard-to-debug feedback, and recommends a testing pyramid of mostly unit tests, some integration tests, and few end-to-end tests (roughly 70/20/10).'

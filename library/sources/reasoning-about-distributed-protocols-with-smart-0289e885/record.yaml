@@ -1,0 +1,9 @@
+id: reasoning-about-distributed-protocols-with-smart-0289e885
+title: 'Reasoning about Distributed Protocols with Smart Casual Verification'
+author: 'Heidi Howard'
+url: https://decentralizedthoughts.github.io/2025-05-23-smart-casual-verification/
+site: 'Decentralized Thoughts'
+captured_at: '2026-11-30T23:37:39Z'
+published_at: '2025-05-23'
+tags: []
+synopsis: 'The CCF team describes "smart casual verification", which combines TLA+ specification, model checking and trace validation against the implementation, and reports it found six bugs in CCF''s consensus protocols.'

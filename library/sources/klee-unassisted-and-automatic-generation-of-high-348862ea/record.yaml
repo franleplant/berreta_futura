@@ -1,0 +1,8 @@
+id: klee-unassisted-and-automatic-generation-of-high-348862ea
+title: 'KLEE: Unassisted and Automatic Generation of High-Coverage Tests for Complex Systems Programs'
+author: 'Cristian Cadar, Daniel Dunbar, Dawson Engler'
+url: https://www.usenix.org/legacy/event/osdi08/tech/full_papers/cadar/cadar.pdf
+site: 'usenix.org'
+captured_at: '2026-11-30T23:48:36Z'
+tags: []
+synopsis: 'We present a new symbolic execution tool, KLEE, ca-pable of automatically generating tests that achieve high coverage on a diverse set of complex and environmentally-intensive programs. We used KLEE to thoroughly check all 89 stand-alone programs in the GNU COREUTILS'

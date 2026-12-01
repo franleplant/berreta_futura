@@ -1,0 +1,9 @@
+id: code-execution-with-mcp-for-efficient-agents-9b15778f
+title: 'Code execution with MCP for efficient agents'
+author: 'Adam Jones and Conor Kelly'
+url: https://www.anthropic.com/research/code-execution-with-mcp
+site: 'anthropic.com'
+captured_at: '2026-11-30T23:37:04Z'
+published_at: '2025-11-04'
+tags: []
+synopsis: 'The article explains that presenting MCP servers as code APIs, so agents write code instead of making direct tool calls, reduces token use from tool definitions and intermediate results while also enabling progressive disclosure, privacy-preserving data flow, and state persistence, at the cost of needing a secure sandbox.'

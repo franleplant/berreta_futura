@@ -1,0 +1,8 @@
+id: model-based-testing-2cd8ca80
+title: 'Model-based testing'
+author: 'Stately'
+url: https://stately.ai/docs/model-based-testing
+site: 'Stately'
+captured_at: '2026-11-30T23:40:39Z'
+tags: []
+synopsis: 'The article explains how model-based testing with XState generates tests from a state machine, demonstrates it with a checkout example using @xstate/test@beta, and covers converting existing end-to-end tests and combining the approach with formal verification.'

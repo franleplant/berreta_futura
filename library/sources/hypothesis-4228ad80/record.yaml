@@ -1,0 +1,9 @@
+id: hypothesis-4228ad80
+title: 'Hypothesis'
+author: 'David R. MacIver'
+url: https://hypothesis.works/articles/what-is-hypothesis/
+site: 'hypothesis.works'
+captured_at: '2026-11-30T23:37:55Z'
+published_at: '2016-07-24'
+tags: []
+synopsis: 'Hypothesis is a Python property-based testing library that generates test data from composable strategies, works inside existing test runners via the @given decorator, simplifies failing examples, and repeats saved failures through a local database.'

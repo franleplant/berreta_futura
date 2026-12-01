@@ -1,0 +1,159 @@
+edition:
+  id: '024'
+articles:
+- id: dario-amodei-we-must-pace-the-frontier-part-2
+  title: Dario Amodei — We Must Pace the Frontier, Part 2
+  author: Dario Amodei
+  content_mode: article
+  source_ids:
+  - dario-amodei-we-must-pace-the-frontier-part-2-7137582c
+- id: what-are-agent-swarms
+  title: What Are Agent Swarms?
+  author: Philipp Schmid
+  content_mode: article
+  source_ids:
+  - what-are-agent-swarms-f7198cf3
+- id: swarm-scaling
+  title: Swarm Scaling
+  author: Toby Ord
+  content_mode: brief
+  source_ids:
+  - swarm-scaling-65f1b7c1
+- id: software-factories-vs-agent-teams
+  title: Software factories vs. agent teams
+  author: Zach Lloyd
+  content_mode: article
+  source_ids:
+  - software-factories-vs-agent-teams-6104a1c1
+- id: building-a-software-factory-around-human-attenti
+  title: Building a software factory around human attention
+  author: Jason Harding, Jay Agrawal, Alok Dhamanaskar
+  content_mode: article
+  source_ids:
+  - building-a-software-factory-around-human-attenti-69454d2a
+- id: vmcp-inside-the-software-factory
+  title: vMCP inside the software factory
+  author: Zohar Einy
+  content_mode: article
+  source_ids:
+  - vmcp-inside-the-software-factory-07fd986d
+- id: what-happens-when-everyone-in-your-company-can-s
+  title: What Happens When Everyone in Your Company Can Ship Code?
+  author: Ashesh Jain
+  content_mode: article
+  source_ids:
+  - what-happens-when-everyone-in-your-company-can-s-4951e022
+- id: shipping-100-prs-to-production-in-a-week
+  title: Shipping 100+ PRs to production in a week
+  author: Will Larson
+  content_mode: article
+  source_ids:
+  - shipping-100-prs-to-production-in-a-week-f0836679
+- id: management-in-the-age-of-ai
+  title: Management in the Age of AI
+  author: Stay SaaSy
+  content_mode: article
+  source_ids:
+  - management-in-the-age-of-ai-bae690b3
+- id: lessons-from-building-claude-code-how-we-use-ski
+  title: 'Lessons from building Claude Code: How we use skills'
+  author: Thariq Shihipar
+  content_mode: article
+  source_ids:
+  - lessons-from-building-claude-code-how-we-use-ski-a6ef45f7
+- id: a-practical-guide-to-shipping-with-claude-code
+  title: A practical guide to shipping with Claude Code
+  author: Addy Osmani
+  content_mode: article
+  source_ids:
+  - a-practical-guide-to-shipping-with-claude-code-635637f5
+- id: how-uber-evals-1-million-agent-skill-invocations
+  title: How Uber Evals 1 Million Agent Skill Invocations a Month
+  author: Uber Engineering
+  content_mode: article
+  source_ids:
+  - how-uber-evals-1-million-agent-skill-invocations-a8a06cd3
+- id: introducing-claude-ship
+  title: Introducing Claude Ship
+  author: Anthropic
+  content_mode: article
+  source_ids:
+  - introducing-claude-ship-b5129d6f
+- id: glm-5-4-toward-generalized-coding-with-our-first
+  title: 'GLM-5.4: Toward Generalized Coding with Our First Loop Transformer'
+  author: Z.ai
+  content_mode: model_card
+  source_ids:
+  - glm-5-4-toward-generalized-coding-with-our-first-f1db7ce9
+- id: superintelligence-is-arriving
+  title: Superintelligence is Arriving
+  author: Alexandr Wang
+  content_mode: article
+  source_ids:
+  - superintelligence-is-arriving-3e312e0f
+- id: measuring-and-mitigating-agent-sandbox-escape-wi
+  title: Measuring and mitigating agent sandbox escape with Siren
+  author: Oscar O’Rahilly, Darya Kaviani
+  content_mode: article
+  source_ids:
+  - measuring-and-mitigating-agent-sandbox-escape-wi-85b4aa73
+- id: migrating-our-messages-api-to-rust
+  title: Migrating our Messages API to Rust
+  author: Lance Martin, Jake Eaton, Arvin Aminpour, Emma Webb, Bharat Mediratta, Ravi Trivedi
+  content_mode: article
+  source_ids:
+  - migrating-our-messages-api-to-rust-69fbec99
+- id: what-formal-verification-is-in-reality
+  title: What formal verification is in reality
+  author: formalverification.fail
+  content_mode: article
+  source_ids:
+  - what-formal-verification-is-in-reality-a337fba4
+- id: openai-and-cisco-introduce-shirudo
+  title: OpenAI and Cisco introduce Shirudo
+  author: OpenAI
+  content_mode: brief
+  source_ids:
+  - openai-and-cisco-introduce-shirudo-83b9621a
+- id: gpt-6-models-demonstrate-intrinsic-protein-desig
+  title: GPT-6 models demonstrate intrinsic protein-design capabilities
+  author: OpenAI
+  content_mode: brief
+  source_ids:
+  - gpt-6-models-demonstrate-intrinsic-protein-desig-d9615c8c
+- id: finding-faster-quantum-algorithms-with-agents-an
+  title: Finding faster quantum algorithms with agents and formal verification
+  author: Sergey Shirobokov, Ben Jaderberg and Ryan Babbush
+  content_mode: brief
+  source_ids:
+  - finding-faster-quantum-algorithms-with-agents-an-3ffa5c39
+- id: returning-to-the-neuron-basis-for-interpretabili
+  title: 'Returning to the Neuron Basis for Interpretability, Part 1: Answering Three Objections'
+  author: Jasmine Shone, Lisa Dunlap
+  content_mode: brief
+  source_ids:
+  - returning-to-the-neuron-basis-for-interpretabili-7b8930d0
+- id: returning-to-the-neuron-basis-for-interpretabili-bb27aecc
+  title: 'Returning to the Neuron Basis for Interpretability, Part 2: Using Neurons For Safety Applications'
+  author: Jasmine Shone, Lisa Dunlap
+  content_mode: brief
+  source_ids:
+  - returning-to-the-neuron-basis-for-interpretabili-bb27aecc
+- id: working-with-ai
+  title: Working with AI
+  author: Nathan Wilmers, Maxim Massenkoff, Peter McCrory
+  content_mode: brief
+  source_ids:
+  - working-with-ai-36fb5b1c
+- id: formal-methods-education-at-brown-cs
+  title: Formal Methods Education at Brown CS
+  author: ''
+  content_mode: brief
+  source_ids:
+  - formal-methods-education-at-brown-cs-717fecb6
+- id: a-year-of-the-claw
+  title: A year of the Claw
+  author: Graham McBain
+  content_mode: brief
+  source_ids:
+  - a-year-of-the-claw-56e70d1a

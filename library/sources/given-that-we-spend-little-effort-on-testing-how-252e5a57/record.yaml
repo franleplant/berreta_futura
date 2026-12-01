@@ -1,0 +1,8 @@
+id: given-that-we-spend-little-effort-on-testing-how-252e5a57
+title: 'Given that we spend little effort on testing, how should we test software?'
+author: 'Dan Luu'
+url: https://danluu.com/testing/
+site: 'danluu.com'
+captured_at: '2026-11-30T23:38:32Z'
+tags: []
+synopsis: 'The author, coming from a hardware background, argues that software projects rely too heavily on handwritten tests and should adopt random and coverage-guided test generation (as in QuickCheck-style frameworks and AFL), dedicating spare machines to running them.'

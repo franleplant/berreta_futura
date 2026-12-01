@@ -1,0 +1,9 @@
+id: prediction-ai-will-make-formal-verification-go-m-5cb834ef
+title: 'Prediction: AI will make formal verification go mainstream — Martin Kleppmann’s blog'
+author: 'Martin Kleppmann'
+url: https://martin.kleppmann.com/2025/12/08/ai-formal-verification.html
+site: 'martin.kleppmann.com'
+captured_at: '2026-11-30T23:39:00Z'
+published_at: '2025-12-08'
+tags: []
+synopsis: 'Kleppmann predicts that AI will make formal verification far cheaper and, because AI-generated code needs proofs of correctness in place of human review, will bring it into mainstream software engineering, with the main remaining challenge being writing correct specifications.'

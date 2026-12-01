@@ -1,0 +1,9 @@
+id: consumer-driven-contracts-a-service-evolution-pa-7e40aa0f
+title: 'Consumer-Driven Contracts: A Service Evolution Pattern'
+author: 'Ian Robinson'
+url: https://martinfowler.com/articles/consumerDrivenContracts.html
+site: 'martinfowler.com'
+captured_at: '2026-11-30T23:40:04Z'
+published_at: '2006-06-12'
+tags: []
+synopsis: 'The article describes the Consumer-Driven Contract pattern, in which service providers derive their contracts from the expectations of their consumers, and contrasts it with schema extension points and "just enough" Schematron validation as ways to evolve services without breaking consumers.'

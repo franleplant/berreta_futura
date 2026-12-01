@@ -1,0 +1,8 @@
+id: simulation-and-testing-foundationdb-8-0-1-docume-6504a74c
+title: 'Simulation and Testing — FoundationDB 8.0.1 documentation'
+author: 'Apple, Inc and the FoundationDB project authors'
+url: https://apple.github.io/foundationdb/testing.html
+site: 'apple.github.io'
+captured_at: '2026-11-30T23:36:28Z'
+tags: []
+synopsis: 'FoundationDB''s testing documentation describes its deterministic simulation framework, how to run C++ unit tests natively and under simulation with CTest, and its nightly Circus performance testing.'

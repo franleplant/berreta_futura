@@ -1,0 +1,9 @@
+id: loops-you-can-trust-7bbcc756
+title: 'Loops You Can Trust'
+author: 'Lauren Tan'
+url: https://x.com/poteto/article/2069824386283319343
+site: 'X'
+captured_at: '2026-11-30T23:44:22Z'
+published_at: '2026-06-24'
+tags: []
+synopsis: 'The author argues that verification is the limiting step in agent workflows and describes building tools, skills (pstack), and Cursor Automations that let agent loops reproduce, fix, and prove their work with artifacts so humans can trust them.'

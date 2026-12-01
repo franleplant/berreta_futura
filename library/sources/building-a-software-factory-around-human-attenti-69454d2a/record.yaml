@@ -1,0 +1,9 @@
+id: building-a-software-factory-around-human-attenti-69454d2a
+title: 'Building a software factory around human attention'
+author: 'Jason Harding, Jay Agrawal, Alok Dhamanaskar'
+url: https://kiro.dev/blog/software-factory-human-attention/
+site: 'kiro.dev'
+captured_at: '2026-11-30T23:31:54Z'
+published_at: '2026-11-25'
+tags: []
+synopsis: 'Kiro''s engineering team describes a "software factory" of scheduled agent workers spanning the development lifecycle (Discover, Triage, Design, Implement, Release, Monitor, Learn) designed to spend scarce human attention only on decisions that need it, reports early results, and open-sources the Manual used to run it.'

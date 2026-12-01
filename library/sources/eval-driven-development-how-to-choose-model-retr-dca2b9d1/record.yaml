@@ -1,0 +1,9 @@
+id: eval-driven-development-how-to-choose-model-retr-dca2b9d1
+title: 'Eval-driven development: how to choose model, retrieval, and design by testing instead of guessing'
+author: 'Sergii Makarevych'
+url: https://x.com/sermakarevich/article/2123078038598365335
+site: 'X'
+captured_at: '2026-11-30T23:34:14Z'
+published_at: '2026-11-18'
+tags: []
+synopsis: 'The article argues that teams should define good behavior as evals before building an AI agent, then use repeated, per-case scored tests (code checks first, model judges for taste, humans for definitions) to choose models, retrieval setups, and architectures and to gate releases.'

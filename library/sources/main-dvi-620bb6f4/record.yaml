@@ -1,0 +1,8 @@
+id: main-dvi-620bb6f4
+title: 'A Brief Account of Runtime Verification'
+author: 'Martin Leucker, Christian Schallhart'
+url: https://christian.schallhart.net/publications/2009--jlap--a-brief-account-of-runtime-verification.pdf
+site: 'christian.schallhart.net'
+captured_at: '2026-11-30T23:36:23Z'
+tags: []
+synopsis: 'In this paper, a brief account of the field of runtime verification is given. Starting with a definition of runtime verification, a comparison to well-known verification techniques like model checking and testing is provided, and applications in which runtime verification'

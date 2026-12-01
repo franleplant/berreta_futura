@@ -1,0 +1,8 @@
+id: getting-started-the-kani-rust-verifier-1c8f1ce8
+title: 'Getting started (The Kani Rust Verifier)'
+author: 'The Kani team'
+url: https://model-checking.github.io/kani/
+site: 'model-checking.github.io'
+captured_at: '2026-11-30T23:39:11Z'
+tags: []
+synopsis: 'Kani is an open-source model checking tool for verifying the safety and correctness of Rust programs using proof harnesses, and it is under active development with monthly releases.'

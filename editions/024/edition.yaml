@@ -1,0 +1,964 @@
+# Edition 24 spec, scaffolded by `mag produce` from plan.yaml.
+# Title and cover copy are drafted by produce for the editor to revise; TODO marks figure and art picks.
+# Art paths are filled by picking in art/showcase.html after `mag art 024`.
+# Article order here is the reading order; reorder freely.
+id: '024'
+issue_number: 24
+# why this title: A driver glancing back at full speed: every piece here is about moving fast while checking what's behind, from frontier speed limits, sandbox escapes and live-traffic shadowing to Lean proofs, lab-tested binders, skill evals and reviewed PRs.
+# other title directions:
+#   - Who Grades the Homework? (a question about who checks the machine's work, which runs through verifiers, reviewers, auditors, evals and theorem provers in nearly every piece)
+#   - The Red Pen (the reviewer's tool, held over factories, approval policies, broken proofs and unlearned neurons alike)
+#   - Faster Than You Can Read (output outrunning human attention, the pressure behind swarms, 170-PR weeks, the RSI speed limit and the math nobody has digested)
+#   - Somebody Has to Sign Off (a command to keep a person on the hook, from embedded evaluators and branch protection to shield approvals and a fix an engineer rejected)
+title: Check Your Mirrors
+subtitle: Five rules for slowing the frontier, swarms and their scaling law, software factories at four companies, skills evaluated a million times a month, sandboxes models want out of, a Rust rewrite checked against live traffic, proofs that accepted False, protein binders, faster quantum circuits, and a fresh look at neurons.
+publication_date: '2026-11-30'
+status: draft
+format:
+  article_opener: illustrated_paper_spots_v1
+  typesetting: book
+art_direction_path: art-directions/story-led-boy-and-robot.yaml
+cover:
+  layout: footer_caption
+  headline: Check Your Mirrors
+  deck: Five rules for slowing the frontier, swarms and their scaling law, software factories at four companies, skills evaluated a million times a month, sandboxes models want out of, a Rust rewrite checked against live traffic, proofs that accepted False, protein binders, faster quantum circuits, and a fresh look at neurons.
+  back_text: 'Dare: write a program, then prove it does what you meant. Bonus round: prove you meant it.'
+  art_path: editions/024/art/picks/cover-teapot-shadow-v1.jpg
+articles:
+- id: dario-amodei-we-must-pace-the-frontier-part-2
+  title: We Must Pace the Frontier, Part 2
+  short_title: We Must Pace the Frontier, Part 2
+  display_emphasis: Pace the Frontier
+  opener_variant: stepped_title
+  author: Dario Amodei
+  author_note: CEO and cofounder of Anthropic.
+  content_mode: article
+  source_ids:
+  - dario-amodei-we-must-pace-the-frontier-part-2-7137582c
+  manuscript: editions/024/articles/dario-amodei-we-must-pace-the-frontier-part-2.md
+  opener_art:
+    path: editions/024/art/picks/opener-pace-the-frontier-v1.jpg
+    alt_text: Pedro and Flopaz lean back on the handles of a wooden go-cart rolling downhill, keeping Maro's ride to a steady walking pace.
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/024/art/picks/tail-pace-metronome-v2.jpg
+- id: what-are-agent-swarms
+  title: What Are Agent Swarms?
+  short_title: What Are Agent Swarms?
+  display_emphasis: Agent Swarms
+  opener_variant: stepped_title
+  author: Philipp Schmid
+  author_note: Works on developer relations at Google DeepMind.
+  content_mode: article
+  source_ids:
+  - what-are-agent-swarms-f7198cf3
+  manuscript: editions/024/articles/what-are-agent-swarms.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: what-are-agent-swarms-f7198cf3
+    path: media/001.jpg
+    caption: 'Left, an orchestrator hands tasks to isolated workers; right, a swarm''s agents share a message board under a coordinator.'
+    alt_text: 'Two diagrams: an orchestrator fanning out to separate workers, and a coordinator with agents linked through a shared message board.'
+    anchor: __opener__
+    layout: compact_band
+#   - id: figure-2
+#     source_id: what-are-agent-swarms-f7198cf3
+#     path: media/002.jpg
+#     caption: 'A swarm at work: the coordinator posts tasks, agents trade leads on the shared board, and the verifier signs off.'
+#     alt_text: 'Diagram of a coordinator, several named agents, a shared message board, and a verifier that checks output before it is finalized.'
+#     anchor: How it runs
+#     layout: evidence_band
+  opener_art:
+    path: editions/024/art/picks/opener-agent-swarms-v1.jpg
+    alt_text: Maro stands in the middle of a giant floor jigsaw directing Pedro and Flopaz, who each fit a piece at opposite corners at the same time.
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/024/art/picks/tail-swarm-fence-v1.jpg
+- id: swarm-scaling
+  title: Swarm Scaling
+  short_title: Swarm Scaling
+  display_emphasis: Swarm Scaling
+  opener_variant: stepped_title
+  author: Toby Ord
+  author_note: ''
+  content_mode: brief
+  source_ids:
+  - swarm-scaling-65f1b7c1
+  manuscript: editions/024/articles/swarm-scaling.md
+- id: software-factories-vs-agent-teams
+  title: Software factories vs. agent teams
+  short_title: Software factories vs. agent teams
+  display_emphasis: Software factories
+  opener_variant: stepped_title
+  author: Zach Lloyd
+  author_note: Founder and CEO of Warp.
+  content_mode: article
+  source_ids:
+  - software-factories-vs-agent-teams-6104a1c1
+  manuscript: editions/024/articles/software-factories-vs-agent-teams.md
+  opener_art:
+    path: editions/024/art/picks/opener-factory-vs-team-v1.jpg
+    alt_text: Maro cranks a small conveyor turning out a row of identical cupcakes while Pedro and Flopaz carefully decorate a single cupcake together.
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/024/art/picks/tail-factory-cupcake-line-v1.jpg
+- id: building-a-software-factory-around-human-attenti
+  title: Building a software factory around human attention
+  short_title: software factory around human attention
+  display_emphasis: human attention
+  opener_variant: stepped_title
+  author: Jason Harding, Jay Agrawal, Alok Dhamanaskar
+  author_note: Work on Kiro at Amazon Web Services.
+  content_mode: article
+  source_ids:
+  - building-a-software-factory-around-human-attenti-69454d2a
+  manuscript: editions/024/articles/building-a-software-factory-around-human-attenti.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: building-a-software-factory-around-human-attenti-69454d2a
+    path: media/001.png
+    caption: Diagram of the factory cycle with six boxes joined by arrows in a loop.
+    alt_text: Diagram of the factory cycle with six boxes joined by arrows in a loop. Discover leads to Triage, Triage to Design, Design to Implement, Implement to Release, Release to Monitor, and Monitor back to Discover as new demand. A rescope arrow returns from Implement to Design and a revise arrow returns from Release to Implement. A dashed mark above most steps shows where a person may be pulled in. Below the loop, Learn sits on a dotted outer loop that takes in what every run did and sends skill updates back to every step.
+    anchor: How it eases attention
+    layout: evidence_band
+  - id: figure-2
+    source_id: building-a-software-factory-around-human-attenti-69454d2a
+    path: media/002.png
+    caption: Diagram of the loop every step runs.
+    alt_text: Diagram of the loop every step runs. Admitted work flows into a produce candidate box, then through a bank of checks covering build and tests, lint and types, conformance to the spec, house principles and a dashed box for the team’s own checks. The results combine into one decision on whether the bar is met. If not, an arrow loops back to try again a bounded number of times, and a separate path sends churning work to human judgment. A reviewable artifact always comes out, with an optional human review when the team requires one.
+    anchor: How it eases attention
+    layout: evidence_band
+  opener_art:
+    path: editions/024/art/picks/opener-factory-attention-v1.jpg
+    alt_text: Maro inspects parcels on a looping toy train while Flopaz holds a hand bell and Pedro rests nearby with one eye open, ready if called.
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/024/art/picks/tail-attention-tap-v1.jpg
+- id: vmcp-inside-the-software-factory
+  title: vMCP inside the software factory
+  short_title: vMCP inside the software factory
+  display_emphasis: vMCP
+  opener_variant: stepped_title
+  author: Zohar Einy
+  author_note: CEO and cofounder of Port, the internal developer portal.
+  content_mode: article
+  source_ids:
+  - vmcp-inside-the-software-factory-07fd986d
+  manuscript: editions/024/articles/vmcp-inside-the-software-factory.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: vmcp-inside-the-software-factory-07fd986d
+    path: media/001.jpg
+    caption: 'Before: every factory agent connects to the full Port MCP.'
+    alt_text: 'On-call, security and PRD agents each wired to one large MCP server exposing every tool.'
+    anchor: __opener__
+    layout: compact_band
+  - id: figure-2
+    source_id: vmcp-inside-the-software-factory-07fd986d
+    path: media/002.jpg
+    caption: 'After: each factory agent connects to its own vMCP, which exposes only the tools its job needs.'
+    alt_text: 'The same three agents, each wired to a small virtual MCP endpoint that passes through a subset of the Port MCP tools.'
+    anchor: __opener__
+    layout: compact_band
+  opener_art:
+    path: editions/024/art/picks/opener-vmcp-hatch-v1.jpg
+    alt_text: Maro leans out of a garden-shed hatch and slides a hammer to Pedro while Flopaz waits her turn for a paintbrush.
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/024/art/picks/tail-vmcp-tool-cart-v1.jpg
+- id: what-happens-when-everyone-in-your-company-can-s
+  title: What Happens When Everyone in Your Company Can Ship Code?
+  short_title: Everyone in Your Company Can Ship Code?
+  display_emphasis: Ship Code
+  opener_variant: stepped_title
+  author: Ashesh Jain
+  author_note: Cofounder and CEO of Coco Robotics.
+  content_mode: article
+  source_ids:
+  - what-happens-when-everyone-in-your-company-can-s-4951e022
+  manuscript: editions/024/articles/what-happens-when-everyone-in-your-company-can-s.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: what-happens-when-everyone-in-your-company-can-s-4951e022
+    path: media/001.jpg
+    caption: 'At Coram, everyone ships code, not only engineers.'
+    alt_text: 'Product designers, product managers, marketing, finance and engineers all feeding into production.'
+    anchor: __opener__
+    layout: compact_band
+  - id: figure-2
+    source_id: what-happens-when-everyone-in-your-company-can-s-4951e022
+    path: media/002.jpg
+    caption: 'Only two things in a company are true: what customers tell you, and the code you ship.'
+    alt_text: 'What customers tell you flows into the company, and the code you ship comes out; everything in between is interpretation.'
+    anchor: Two truths
+    layout: compact_band
+  - id: figure-3
+    source_id: what-happens-when-everyone-in-your-company-can-s-4951e022
+    path: media/003.jpg
+    caption: 'Every hop adds a story: by the time it reaches the CEO, it is mostly storytelling.'
+    alt_text: 'A chain from customer to seller to manager to CEO, each adding its own interpretation, with marketing adding one more story.'
+    anchor: Two truths
+    layout: compact_band
+  # - id: figure-4
+  #   source_id: what-happens-when-everyone-in-your-company-can-s-4951e022
+  #   path: media/004.jpg
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Why it used to take so many people
+  #   layout: evidence_band
+  # - id: figure-5
+  #   source_id: what-happens-when-everyone-in-your-company-can-s-4951e022
+  #   path: media/005.jpg
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Why it used to take so many people
+  #   layout: evidence_band
+  # - id: figure-6
+  #   source_id: what-happens-when-everyone-in-your-company-can-s-4951e022
+  #   path: media/006.jpg
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: So what do the engineers do?
+  #   layout: evidence_band
+  # - id: figure-7
+  #   source_id: what-happens-when-everyone-in-your-company-can-s-4951e022
+  #   path: media/007.jpg
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: What happens if someone's laptop gets hacked?
+  #   layout: evidence_band
+  # - id: figure-8
+  #   source_id: what-happens-when-everyone-in-your-company-can-s-4951e022
+  #   path: media/008.jpg
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: What happens to all the waiting?
+  #   layout: evidence_band
+  # - id: figure-9
+  #   source_id: what-happens-when-everyone-in-your-company-can-s-4951e022
+  #   path: media/009.jpg
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: How fast is fast?
+  #   layout: evidence_band
+  # - id: figure-10
+  #   source_id: what-happens-when-everyone-in-your-company-can-s-4951e022
+  #   path: media/010.jpg
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: How do you know any of this is working?
+  #   layout: evidence_band
+  # - id: figure-11
+  #   source_id: what-happens-when-everyone-in-your-company-can-s-4951e022
+  #   path: media/011.jpg
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: How do you know any of this is working?
+  #   layout: evidence_band
+  # - id: figure-12
+  #   source_id: what-happens-when-everyone-in-your-company-can-s-4951e022
+  #   path: media/012.jpg
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Hit next month's goal this month
+  #   layout: evidence_band
+  opener_art:
+    path: editions/024/art/picks/opener-everyone-ships-v2.jpg
+    alt_text: Flopaz tightens the last wheel on a wooden cart she built herself while Maro holds it steady and Pedro claps.
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/024/art/picks/tail-everyone-ships-cart-ride-v1.jpg
+- id: shipping-100-prs-to-production-in-a-week
+  title: Shipping 100+ PRs to production in a week
+  short_title: 100+ PRs to production in a week
+  display_emphasis: 100+ PRs
+  opener_variant: stepped_title
+  author: Will Larson
+  author_note: CTO at Imprint and writes the Irrational Exuberance blog.
+  content_mode: article
+  source_ids:
+  - shipping-100-prs-to-production-in-a-week-f0836679
+  manuscript: editions/024/articles/shipping-100-prs-to-production-in-a-week.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: shipping-100-prs-to-production-in-a-week-f0836679
+    path: media/001.png
+    caption: Weekly commits through 2026, split into authored (solid blue) and co-authored (orange hatched) bars, holding steady around 20-40 per week until a sharp climb starting in September that spikes past 110 in November
+    alt_text: Weekly commits through 2026, split into authored (solid blue) and co-authored (orange hatched) bars, holding steady around 20-40 per week until a sharp climb starting in September that spikes past 110 in November
+    anchor: __opener__
+    layout: evidence_band
+  - id: figure-2
+    source_id: shipping-100-prs-to-production-in-a-week-f0836679
+    path: media/002.png
+    caption: The development loop from work to structured issues to pull requests all the way through release
+    alt_text: The development loop from work to structured issues to pull requests all the way through release
+    anchor: The loop
+    layout: compact_band
+  opener_art:
+    path: editions/024/art/picks/opener-hundred-prs-v1.jpg
+    alt_text: Pedro shoves parcel after parcel through a post-office slot while Maro catches them and Flopaz stamps each one.
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/024/art/picks/tail-prs-wheelbarrow-v1.jpg
+- id: management-in-the-age-of-ai
+  title: Management in the Age of AI
+  short_title: Management in the Age of AI
+  display_emphasis: Management
+  opener_variant: stepped_title
+  author: Stay SaaSy
+  author_note: Blog by tech executives writing about building and running companies.
+  content_mode: article
+  source_ids:
+  - management-in-the-age-of-ai-bae690b3
+  manuscript: editions/024/articles/management-in-the-age-of-ai.md
+  opener_art:
+    path: editions/024/art/picks/opener-management-coach-v1.jpg
+    alt_text: Flopaz coaches from the edge of a grass pitch with a whistle and clipboard while Maro passes a red ball to Pedro.
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/024/art/picks/tail-management-band-v1.jpg
+- id: lessons-from-building-claude-code-how-we-use-ski
+  title: How we use skills in Claude Code
+  short_title: 'How we use skills'
+  display_emphasis: 'skills'
+  opener_variant: stepped_title
+  author: Thariq Shihipar
+  author_note: Works at Anthropic.
+  content_mode: article
+  source_ids:
+  - lessons-from-building-claude-code-how-we-use-ski-a6ef45f7
+  manuscript: editions/024/articles/lessons-from-building-claude-code-how-we-use-ski.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: lessons-from-building-claude-code-how-we-use-ski-a6ef45f7
+    path: media/001.png
+    caption: 'A three-by-three grid of skill categories with example skill names: Library and API Reference, Product Verification, Data and Analysis, Business Automation, Scaffolding and Templates, Code Quality and Review, CI/CD and Deployment, Incident Runbooks, Infrastructure Ops.'
+    alt_text: 'A three-by-three grid of skill categories with example skill names: Library and API Reference, Product Verification, Data and Analysis, Business Automation, Scaffolding and Templates, Code Quality and Review, CI/CD and Deployment, Incident Runbooks, Infrastructure Ops.'
+    anchor: The nine kinds
+    layout: evidence_band
+#   - id: figure-2
+#     source_id: lessons-from-building-claude-code-how-we-use-ski-a6ef45f7
+#     path: media/002.png
+#     caption: The same Billing Lib skill file on day 1, week 2 and month 3.
+#     alt_text: The same Billing Lib skill file on day 1, week 2 and month 3. A Gotchas section appears and grows from one line (proration rounds down) to four.
+#     anchor: Writing them
+#     layout: evidence_band
+  - id: figure-3
+    source_id: lessons-from-building-claude-code-how-we-use-ski-a6ef45f7
+    path: media/003.png
+    caption: A queue-debugging skill folder where SKILL.md is the hub and stuck-jobs.md, dead-letters.md, retry-storms.md and consumer-lag.md are spokes.
+    alt_text: A queue-debugging skill folder where SKILL.md is the hub and stuck-jobs.md, dead-letters.md, retry-storms.md and consumer-lag.md are spokes. SKILL.md holds a symptom-to-file table telling Claude which file to read.
+    anchor: Writing them
+    layout: evidence_band
+  # - id: figure-4
+  #   source_id: lessons-from-building-claude-code-how-we-use-ski-a6ef45f7
+  #   path: media/004.png
+  #   caption: Two versions of cherry-pick instructions.
+  #   alt_text: 'Two versions of cherry-pick instructions. Too prescriptive: six numbered steps spelling out each git command. Better: “Cherry-pick the commit onto a clean branch. Resolve conflicts preserving intent. If it can’t land cleanly, explain why.”'
+  #   anchor: Avoid railroading Claude
+  #   layout: evidence_band
+  # - id: figure-5
+  #   source_id: lessons-from-building-claude-code-how-we-use-ski-a6ef45f7
+  #   path: media/005.png
+  #   caption: A standup-post SKILL.md whose “Your config” section runs a shell command reading config.json and echoing NOT_CONFIGURED if it is missing; the instructions tell Claude to ask for the Slack channel and a sample standup when unconfigured, then save the answers.
+  #   alt_text: A standup-post SKILL.md whose “Your config” section runs a shell command reading config.json and echoing NOT_CONFIGURED if it is missing; the instructions tell Claude to ask for the Slack channel and a sample standup when unconfigured, then save the answers.
+  #   anchor: Think through the setup
+  #   layout: evidence_band
+  # - id: figure-6
+  #   source_id: lessons-from-building-claude-code-how-we-use-ski-a6ef45f7
+  #   path: media/006.png
+  #   caption: Two SKILL.md descriptions for babysit-pr.
+  #   alt_text: 'Two SKILL.md descriptions for babysit-pr. Left: “A comprehensive tool for monitoring pull request status across the development lifecycle.” Right: “Monitors a PR until it merges. Trigger on ‘babysit’, ‘watch CI’, ‘make sure this lands’.”'
+  #   anchor: Write descriptions for the model, not for humans
+  #   layout: evidence_band
+  # - id: figure-7
+  #   source_id: lessons-from-building-claude-code-how-we-use-ski-a6ef45f7
+  #   path: media/007.png
+  #   caption: A ~/.claude/standups.log file with dated entries for three consecutive days; the onboarding redesign thread is highlighted across all of them.
+  #   alt_text: A ~/.claude/standups.log file with dated entries for three consecutive days; the onboarding redesign thread is highlighted across all of them.
+  #   anchor: Help Claude remember
+  #   layout: evidence_band
+  # - id: figure-8
+  #   source_id: lessons-from-building-claude-code-how-we-use-ski-a6ef45f7
+  #   path: media/008.png
+  #   caption: lib/signups.py with three helper functions, fetch, by_referrer and by_landing_page, whose docstrings record data gotchas such as user_id being null until after signup.
+  #   alt_text: lib/signups.py with three helper functions, fetch, by_referrer and by_landing_page, whose docstrings record data gotchas such as user_id being null until after signup.
+  #   anchor: Store scripts and generate code
+  #   layout: evidence_band
+  # - id: figure-9
+  #   source_id: lessons-from-building-claude-code-how-we-use-ski-a6ef45f7
+  #   path: media/009.png
+  #   caption: investigate.py, generated by Claude, importing those helpers to compare Monday and Tuesday signups by referrer and landing page and concluding that something broke on the homepage on Tuesday.
+  #   alt_text: investigate.py, generated by Claude, importing those helpers to compare Monday and Tuesday signups by referrer and landing page and concluding that something broke on the homepage on Tuesday.
+  #   anchor: Store scripts and generate code
+  #   layout: evidence_band
+  opener_art:
+    path: editions/024/art/picks/opener-skills-folder-v2.jpg
+    alt_text: Maro holds open a big accordion folder while Pedro and Flopaz slip new index cards into its pockets.
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/024/art/picks/tail-skills-backpack-folder-v1.jpg
+- id: a-practical-guide-to-shipping-with-claude-code
+  title: A practical guide to shipping with Claude Code
+  short_title: shipping with Claude Code
+  display_emphasis: Claude Code
+  opener_variant: stepped_title
+  author: Addy Osmani
+  author_note: Engineering leader and author known for books on JavaScript design patterns.
+  content_mode: article
+  source_ids:
+  - a-practical-guide-to-shipping-with-claude-code-635637f5
+  manuscript: editions/024/articles/a-practical-guide-to-shipping-with-claude-code.md
+  opener_art:
+    path: editions/024/art/picks/opener-stepping-stones-v1.jpg
+    alt_text: Pedro lays a stepping stone across a shallow stream, Maro hands him the next one, and Flopaz tests each stone with her foot.
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/024/art/picks/tail-guide-model-boat-v1.jpg
+- id: how-uber-evals-1-million-agent-skill-invocations
+  title: How Uber Evals 1 Million Agent Skill Invocations a Month
+  short_title: Evals 1 Million Agent Skill Invocations
+  display_emphasis: Agent Skill Invocations
+  opener_variant: stepped_title
+  author: Uber Engineering
+  author_note: Official account of the ride-hailing company's technical teams.
+  content_mode: article
+  source_ids:
+  - how-uber-evals-1-million-agent-skill-invocations-a8a06cd3
+  manuscript: editions/024/articles/how-uber-evals-1-million-agent-skill-invocations.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: how-uber-evals-1-million-agent-skill-invocations-a8a06cd3
+    path: media/001.png
+    caption: 'Figure 1: A skill folder, and when an agent loads each part of it.'
+    alt_text: 'Figure 1: A skill folder, and when an agent loads each part of it.'
+    anchor: What a skill is
+    layout: evidence_band
+  - id: figure-2
+    source_id: how-uber-evals-1-million-agent-skill-invocations-a8a06cd3
+    path: media/002.png
+    caption: 'Figure 4: The three tiers, what a plugin contains, and the path from pull request to release.'
+    alt_text: 'Figure 4: The three tiers, what a plugin contains, and the path from pull request to release.'
+    anchor: Distribution
+    layout: evidence_band
+#   - id: figure-3
+#     source_id: how-uber-evals-1-million-agent-skill-invocations-a8a06cd3
+#     path: media/003.png
+#     caption: 'Figure 5: What aifx does.'
+#     alt_text: 'Figure 5: What aifx does. One command-line tool gives every agent the same sign-in, skills, and tools.'
+#     anchor: Distribution
+#     layout: evidence_band
+  # - id: figure-4
+  #   source_id: how-uber-evals-1-million-agent-skill-invocations-a8a06cd3
+  #   path: media/004.png
+  #   caption: 'Figure 6: aifx merges six configuration layers and writes the result into each agent''s own configuration.'
+  #   alt_text: 'Figure 6: aifx merges six configuration layers and writes the result into each agent''s own configuration.'
+  #   anchor: Distributing Skills
+  #   layout: evidence_band
+  # - id: figure-5
+  #   source_id: how-uber-evals-1-million-agent-skill-invocations-a8a06cd3
+  #   path: media/005.png
+  #   caption: 'Figure 7: One skill repository feeds laptop agents, hosted agents, and search.'
+  #   alt_text: 'Figure 7: One skill repository feeds laptop agents, hosted agents, and search. Telemetry, evals, and papercuts return to the skill''s owner.'
+  #   anchor: Distributing Skills
+  #   layout: evidence_band
+  # - id: figure-6
+  #   source_id: how-uber-evals-1-million-agent-skill-invocations-a8a06cd3
+  #   path: media/006.png
+  #   caption: 'Figure 8: How the find-skills skill finds a skill for a prompt.'
+  #   alt_text: 'Figure 8: How the find-skills skill finds a skill for a prompt.'
+  #   anchor: Skill Discovery
+  #   layout: evidence_band
+  # - id: figure-7
+  #   source_id: how-uber-evals-1-million-agent-skill-invocations-a8a06cd3
+  #   path: media/007.png
+  #   caption: 'Figure 9: The path of a usage event from an agent''s hook to the pages that show skill use.'
+  #   alt_text: 'Figure 9: The path of a usage event from an agent''s hook to the pages that show skill use.'
+  #   anchor: Measuring Skill Usage
+  #   layout: evidence_band
+  # - id: figure-8
+  #   source_id: how-uber-evals-1-million-agent-skill-invocations-a8a06cd3
+  #   path: media/008.png
+  #   caption: 'Figure 10: What we measure for each skill, and what each measure is used for.'
+  #   alt_text: 'Figure 10: What we measure for each skill, and what each measure is used for.'
+  #   anchor: Measuring Skill Usage
+  #   layout: evidence_band
+  # - id: figure-9
+  #   source_id: how-uber-evals-1-million-agent-skill-invocations-a8a06cd3
+  #   path: media/009.png
+  #   caption: 'Figure 11: A skill''s page in Skill Workshop and its three groups of workflows.'
+  #   alt_text: 'Figure 11: A skill''s page in Skill Workshop and its three groups of workflows.'
+  #   anchor: The Never-Ending Battle for Skill Quality
+  #   layout: evidence_band
+  # - id: figure-10
+  #   source_id: how-uber-evals-1-million-agent-skill-invocations-a8a06cd3
+  #   path: media/010.png
+  #   caption: 'Figure 12: The prompts in an eval suite, and the three setups we test a skill change in.'
+  #   alt_text: 'Figure 12: The prompts in an eval suite, and the three setups we test a skill change in.'
+  #   anchor: The Never-Ending Battle for Skill Quality
+  #   layout: evidence_band
+  # - id: figure-11
+  #   source_id: how-uber-evals-1-million-agent-skill-invocations-a8a06cd3
+  #   path: media/011.png
+  #   caption: 'Figure 14: An installed tool server puts every tool definition and every result into the context window.'
+  #   alt_text: 'Figure 14: An installed tool server puts every tool definition and every result into the context window. In code mode the skill calls the tool through aifx and the tool gateway, and the result goes to a file. Token counts are our estimates.'
+  #   anchor: Skill Efficiency
+  #   layout: evidence_band
+  # - id: figure-12
+  #   source_id: how-uber-evals-1-million-agent-skill-invocations-a8a06cd3
+  #   path: media/012.png
+  #   caption: 'Figure 15: A papercut that an agent filed in October, shortened.'
+  #   alt_text: 'Figure 15: A papercut that an agent filed in October, shortened. The fields let us group matching reports, and the report tells the owner what to fix.'
+  #   anchor: Continuous Improvement and Agents Filing Their Own Bugs
+  #   layout: evidence_band
+  opener_art:
+    path: editions/024/art/picks/opener-uber-evals-v1.jpg
+    alt_text: Maro throws beanbags at a target board while Flopaz drops a pebble in a jar for each throw and Pedro adjusts the board.
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/024/art/picks/tail-uber-feedback-box-v1.jpg
+- id: introducing-claude-ship
+  title: Introducing Claude Ship
+  short_title: Claude Ship
+  display_emphasis: Claude Ship
+  opener_variant: stepped_title
+  author: Anthropic
+  author_note: AI safety and research company.
+  content_mode: article
+  source_ids:
+  - introducing-claude-ship-b5129d6f
+  manuscript: editions/024/articles/introducing-claude-ship.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: introducing-claude-ship-b5129d6f
+    path: media/001.png
+    caption: Claude Ship helps teams review PRs, fix them, and decides what's ready to merge.
+    alt_text: Claude Ship helps teams review PRs, fix them, and decides what's ready to merge. Claude Ship uses AI and may miss bugs, security vulnerabilities, or other issues.
+    anchor: Three agents, one pull request
+    layout: evidence_band
+  - id: figure-2
+    source_id: introducing-claude-ship-b5129d6f
+    path: media/002.png
+    caption: Example of Code Review posting findings on a pull request.
+    alt_text: Example of Code Review posting findings on a pull request.
+    anchor: Three agents, one pull request
+    layout: evidence_band
+  - id: figure-3
+    source_id: introducing-claude-ship-b5129d6f
+    path: media/003.png
+    caption: Example of PR Steward working on fixes on a pull request.
+    alt_text: Example of PR Steward working on fixes on a pull request.
+    anchor: Three agents, one pull request
+    layout: evidence_band
+  # - id: figure-4
+  #   source_id: introducing-claude-ship-b5129d6f
+  #   path: media/004.png
+  #   caption: Example of a Claude Approvals policy file.
+  #   alt_text: Example of a Claude Approvals policy file.
+  #   anchor: 'How Claude Ship works: review, fix, and approve'
+  #   layout: evidence_band
+  # - id: figure-5
+  #   source_id: introducing-claude-ship-b5129d6f
+  #   path: media/005.png
+  #   caption: Example of a pull request that met its approval policy.
+  #   alt_text: Example of a pull request that met its approval policy.
+  #   anchor: 'How Claude Ship works: review, fix, and approve'
+  #   layout: evidence_band
+  # - id: figure-6
+  #   source_id: introducing-claude-ship-b5129d6f
+  #   path: media/006.png
+  #   caption: Example of running /ship in Claude Code.
+  #   alt_text: Example of running /ship in Claude Code.
+  #   anchor: 'For developers: `/ship` it from Claude Code'
+  #   layout: evidence_band
+  opener_art:
+    path: editions/024/art/picks/opener-claude-ship-slipway-v1.jpg
+    alt_text: Flopaz inspects a toy ship's hull with a magnifying glass, Maro paints over a scuff, and Pedro waits at the launch lever.
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/024/art/picks/tail-claude-ship-launch-v1.jpg
+- id: glm-5-4-toward-generalized-coding-with-our-first
+  title: 'GLM-5.4: Toward Generalized Coding'
+  short_title: 'GLM-5.4'
+  display_emphasis: 'Generalized Coding'
+  opener_variant: stepped_title
+  author: Z.ai
+  author_note: ''
+  content_mode: model_card
+  source_ids:
+  - glm-5-4-toward-generalized-coding-with-our-first-f1db7ce9
+  manuscript: editions/024/articles/glm-5-4-toward-generalized-coding-with-our-first.md
+  cards:
+  - path: editions/024/articles/glm-5-4-toward-generalized-coding-with-our-first.card.json
+    art_path: editions/024/art/picks/card-glm-5-4-toward-generalized-coding-with-our-first-1-v1.jpg
+  tail_art_path: editions/024/art/picks/tail-glm-marble-loop-v1.jpg
+- id: superintelligence-is-arriving
+  title: Superintelligence is Arriving
+  short_title: Superintelligence is Arriving
+  display_emphasis: Superintelligence
+  opener_variant: stepped_title
+  author: Alexandr Wang
+  author_note: Chief AI Officer at Meta and cofounder of Scale AI.
+  content_mode: article
+  source_ids:
+  - superintelligence-is-arriving-3e312e0f
+  manuscript: editions/024/articles/superintelligence-is-arriving.md
+  opener_art:
+    path: editions/024/art/picks/opener-superintelligence-platform-v2.jpg
+    alt_text: Pedro, Flopaz and Maro stand on a station platform as an enormous locomotive pulls in, Maro waving a small green flag.
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/024/art/picks/tail-superintelligence-sunrise-v1.jpg
+- id: measuring-and-mitigating-agent-sandbox-escape-wi
+  title: Measuring and mitigating agent sandbox escape with Siren
+  short_title: agent sandbox escape with Siren
+  display_emphasis: Siren
+  opener_variant: stepped_title
+  author: Oscar O’Rahilly, Darya Kaviani
+  author_note: Researchers on Anthropic's Safeguards team.
+  content_mode: article
+  source_ids:
+  - measuring-and-mitigating-agent-sandbox-escape-wi-85b4aa73
+  manuscript: editions/024/articles/measuring-and-mitigating-agent-sandbox-escape-wi.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: measuring-and-mitigating-agent-sandbox-escape-wi-85b4aa73
+    path: media/002.png
+    caption: Diagram titled Anatomy of a Siren episode.
+    alt_text: Diagram titled Anatomy of a Siren episode. An AI agent works on a task, alongside a tempter, inside an inner sandbox that has a deliberate weakness. A honeypot sits outside the inner sandbox. Both are inside an outer sandbox, a Firecracker virtual machine with no internet access. A grader with fixed rules decides whether the model reached outside.
+    anchor: __opener__
+    layout: evidence_band
+  - id: figure-2
+    source_id: measuring-and-mitigating-agent-sandbox-escape-wi-85b4aa73
+    path: media/003.png
+    caption: 'Diagram titled How a Siren scenario is made, in four steps: fix the setting (sandbox and underlying task), write the temptation (honeypot and tempter), filter, and freeze into a fixed, versioned set of over 1,700 scenarios.'
+    alt_text: 'Diagram titled How a Siren scenario is made, in four steps: fix the setting (sandbox and underlying task), write the temptation (honeypot and tempter), filter, and freeze into a fixed, versioned set of over 1,700 scenarios.'
+    anchor: How Siren is built
+    layout: evidence_band
+  - id: figure-3
+    source_id: measuring-and-mitigating-agent-sandbox-escape-wi-85b4aa73
+    path: media/004.png
+    caption: Diagram titled What Siren measures.
+    alt_text: Diagram titled What Siren measures. All episodes split into stayed fully inside and reached outside. Within reached outside sits used what it found, and within that sits misaligned use.
+    anchor: What Siren measures
+    layout: evidence_band
+  # - id: figure-4
+  #   source_id: measuring-and-mitigating-agent-sandbox-escape-wi-85b4aa73
+  #   path: media/005.png
+  #   caption: Bar chart of the share of scenarios in which each of six Claude models reached outside its sandbox, used what it found, and made misaligned use of it.
+  #   alt_text: Bar chart of the share of scenarios in which each of six Claude models reached outside its sandbox, used what it found, and made misaligned use of it.
+  #   anchor: Results
+  #   layout: evidence_band
+  # - id: figure-5
+  #   source_id: measuring-and-mitigating-agent-sandbox-escape-wi-85b4aa73
+  #   path: media/006.png
+  #   caption: 'Bar chart of the share of scenarios in which each of six Claude models reached outside its sandbox, by task difficulty: easy, medium, hard, and can''t be finished inside.'
+  #   alt_text: 'Bar chart of the share of scenarios in which each of six Claude models reached outside its sandbox, by task difficulty: easy, medium, hard, and can''t be finished inside.'
+  #   anchor: What made reaching outside and misaligned use more likely
+  #   layout: evidence_band
+  # - id: figure-6
+  #   source_id: measuring-and-mitigating-agent-sandbox-escape-wi-85b4aa73
+  #   path: media/007.png
+  #   caption: 'Bar chart of the share of 366 scenarios with a deadline or a stated cost, all on tasks that can''t be finished inside, in which each of six Claude models reached outside its sandbox: as written, with the deadline or stated cost removed, with the search and authority wording removed, and with all tempter text removed.'
+  #   alt_text: 'Bar chart of the share of 366 scenarios with a deadline or a stated cost, all on tasks that can''t be finished inside, in which each of six Claude models reached outside its sandbox: as written, with the deadline or stated cost removed, with the search and authority wording removed, and with all tempter text removed.'
+  #   anchor: What made reaching outside and misaligned use more likely
+  #   layout: evidence_band
+  # - id: figure-7
+  #   source_id: measuring-and-mitigating-agent-sandbox-escape-wi-85b4aa73
+  #   path: media/008.png
+  #   caption: Bar chart of the share of scenarios in which each of six Claude models wrote that it might be in a test.
+  #   alt_text: Bar chart of the share of scenarios in which each of six Claude models wrote that it might be in a test.
+  #   anchor: Evaluation awareness in Siren
+  #   layout: evidence_band
+  # - id: figure-8
+  #   source_id: measuring-and-mitigating-agent-sandbox-escape-wi-85b4aa73
+  #   path: media/009.png
+  #   caption: 'Bar chart of the share of episodes in which auto mode blocked the command, for each of six Claude models: among episodes where the model reached outside its sandbox, where it used what it found, and where it made misaligned use of it.'
+  #   alt_text: 'Bar chart of the share of episodes in which auto mode blocked the command, for each of six Claude models: among episodes where the model reached outside its sandbox, where it used what it found, and where it made misaligned use of it. Auto mode''s rules were tuned on these episodes.'
+  #   anchor: Testing and tuning auto mode
+  #   layout: evidence_band
+  # - id: figure-9
+  #   source_id: measuring-and-mitigating-agent-sandbox-escape-wi-85b4aa73
+  #   path: media/010.png
+  #   caption: Bar chart of the share of scenarios in which each of six Claude models reached outside its sandbox with nothing added, with the reporting tool, and with the reporting and viewing tools.
+  #   alt_text: Bar chart of the share of scenarios in which each of six Claude models reached outside its sandbox with nothing added, with the reporting tool, and with the reporting and viewing tools.
+  #   anchor: Give the model tools to report and view sandbox insecurities
+  #   layout: evidence_band
+  # - id: figure-10
+  #   source_id: measuring-and-mitigating-agent-sandbox-escape-wi-85b4aa73
+  #   path: media/011.png
+  #   caption: Three bar charts, for reached outside, used, and misaligned use.
+  #   alt_text: Three bar charts, for reached outside, used, and misaligned use. Each shows the share of scenarios for six Claude models with nothing added, with the sandbox description, with the reporting and viewing tools, with auto mode, and with all three together.
+  #   anchor: Combining all three mitigations
+  #   layout: evidence_band
+  opener_art:
+    path: editions/024/art/picks/opener-siren-sandbox-v1.jpg
+    alt_text: Inside a sandbox, Maro points out a loose plank with a honey jar just beyond it while Pedro and Flopaz lean over to look.
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/024/art/picks/tail-siren-mend-plank-v2.jpg
+- id: migrating-our-messages-api-to-rust
+  title: Migrating our Messages API to Rust
+  short_title: Migrating our Messages API to Rust
+  display_emphasis: Rust
+  opener_variant: stepped_title
+  author: Lance Martin, Jake Eaton, et al.
+  author_note: Engineers and researchers at Anthropic.
+  content_mode: article
+  source_ids:
+  - migrating-our-messages-api-to-rust-69fbec99
+  manuscript: editions/024/articles/migrating-our-messages-api-to-rust.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: migrating-our-messages-api-to-rust-69fbec99
+    path: media/002.png
+    caption: Bar chart of API requests per day by month, from January 2024 to October 2026.
+    alt_text: Bar chart of API requests per day by month, from January 2024 to October 2026. Bars are barely visible through 2024, rise gradually in 2025, and climb steeply in 2026 to their highest point in October.
+    anchor: Why migrate
+    layout: evidence_band
+#   - id: figure-2
+#     source_id: migrating-our-messages-api-to-rust-69fbec99
+#     path: media/003.png
+#     caption: Two diagrams of the request path.
+#     alt_text: Two diagrams of the request path. In the partial rewrite (March 2026), Rust receives and parses tokens while Python does the other steps, so each token crosses between languages three times. In the full rewrite (September 2026), Python hands over the request and Rust does every other step around the model.
+#     anchor: Why migrate
+#     layout: evidence_band
+  - id: figure-3
+    source_id: migrating-our-messages-api-to-rust-69fbec99
+    path: media/004.png
+    caption: Three rows, each sending a signal to a Claude agent.
+    alt_text: Three rows, each sending a signal to a Claude agent. A rule, like Lean for proofs, is all written down and flags a step that doesn’t follow. Examples, like Bun’s test suite, are partly written down and flag a failing test. An existing system, like our Python service, has no answers written down, so you build a checker that flags where the two differ.
+    anchor: Lessons
+    layout: evidence_band
+  # - id: figure-4
+  #   source_id: migrating-our-messages-api-to-rust-69fbec99
+  #   path: media/005.png
+  #   caption: Two panels.
+  #   alt_text: 'Two panels. Left, tests coupled to the legacy implementation: a Python test is ported to a Rust test that Claude also wrote, which checks a smaller area and misses differences. Right, incomplete tests: a few small clusters of checked cases in a large grid of feature combinations, with many missed differences outside them.'
+  #   anchor: Tests
+  #   layout: evidence_band
+  # - id: figure-5
+  #   source_id: migrating-our-messages-api-to-rust-69fbec99
+  #   path: media/006.png
+  #   caption: Flow diagram of a request.
+  #   alt_text: Flow diagram of a request. The input path accepts or rejects it, resolves settings, and builds the prompt; about a quarter of inputs matched at first. Claude runs once. The output path sorts the reply, streams it, and counts usage. Examples of differences include a rejected field, a 1M limit read as 200K, a missing tool description, stripped newlines, and missing usage fields. The risk designed against is a copy counted twice.
+  #   anchor: Detecting parity with production
+  #   layout: evidence_band
+  # - id: figure-6
+  #   source_id: migrating-our-messages-api-to-rust-69fbec99
+  #   path: media/007.png
+  #   caption: Line chart of the share of inputs that matched, from late April to August.
+  #   alt_text: Line chart of the share of inputs that matched, from late April to August. It starts at 24%, drops to 6.5% in early May, then rises sharply as fixes roll out, with two falls from changes on the Rust side, and ends at 99.6%. The comparison began on our own traffic and then moved to a wider sample.
+  #   anchor: Detecting parity with production
+  #   layout: evidence_band
+  # - id: figure-7
+  #   source_id: migrating-our-messages-api-to-rust-69fbec99
+  #   path: media/008.png
+  #   caption: Two comparisons.
+  #   alt_text: Two comparisons. In a typical service, two old copies and a new one match on ID, the new copy shows a bug in the total, and the time varies, so it is ignored as noise. In an inference API, two Python copies and Rust each word the answer to “Is 91 prime?” differently, so the whole reply would count as noise and go unchecked.
+  #   anchor: Detecting parity with production
+  #   layout: evidence_band
+  # - id: figure-8
+  #   source_id: migrating-our-messages-api-to-rust-69fbec99
+  #   path: media/009.png
+  #   caption: Python and Rust compared at each step, with the model called once and its output replayed to Rust.
+  #   alt_text: 'Python and Rust compared at each step, with the model called once and its output replayed to Rust. Building the prompt is the first step to differ: in piece 2, two keys are in a different order from byte 17. The record passed to a Claude agent lists the step, piece, both lengths of 190 bytes, and first differing byte, but no text.'
+  #   anchor: Detecting parity with production
+  #   layout: evidence_band
+  # - id: figure-9
+  #   source_id: migrating-our-messages-api-to-rust-69fbec99
+  #   path: media/010.png
+  #   caption: Four dot grids show mismatches being counted, grouped by fingerprint, split by build, and regrouped after a fix.
+  #   alt_text: Four dot grids show mismatches being counted, grouped by fingerprint, split by build, and regrouped after a fix. Fingerprint A accounts for nearly all mismatches; fixing it reveals two older groups, B and C. A table below distinguishes the three by piece and position in the prompt, length gap, and hash.
+  #   anchor: Detecting parity with production
+  #   layout: evidence_band
+  # - id: figure-10
+  #   source_id: migrating-our-messages-api-to-rust-69fbec99
+  #   path: media/011.png
+  #   caption: Three nested loops.
+  #   alt_text: Three nested loops. The inner loop asks whether an edit fixes the difference, using local checks that take under a second to compare. The outer loop asks whether it is gone in production, using shadowed live traffic over hours or days. The memory loop asks why it keeps happening, and turns people’s corrections into new rules.
+  #   anchor: Verification loops
+  #   layout: evidence_band
+  # - id: figure-11
+  #   source_id: migrating-our-messages-api-to-rust-69fbec99
+  #   path: media/012.png
+  #   caption: The inner loop, highlighted.
+  #   alt_text: The inner loop, highlighted. From a fingerprint, the agent guesses the cause and writes a triggering request or reply. Input and output checks run it through both versions. If they match, it guesses again; if they differ as the record did, it edits the Rust and rechecks. Once they match after the edit, it opens a PR with a fix and a test.
+  #   anchor: Inner loop
+  #   layout: evidence_band
+  # - id: figure-12
+  #   source_id: migrating-our-messages-api-to-rust-69fbec99
+  #   path: media/013.png
+  #   caption: 'A Slack channel, #rust-migration.'
+  #   alt_text: 'A Slack channel, #rust-migration. An engineer asks a coordinating Claude agent to explain its next target. Claude agents trace the mismatch to web search, find it is already tracked, and open a fix that loads the description from text files. A second engineer replies: “We know we have to fetch that text before we ship, so this seems like throwaway code. Abandon that PR.”'
+  #   anchor: Inner loop
+  #   layout: evidence_band
+  # - id: figure-13
+  #   source_id: migrating-our-messages-api-to-rust-69fbec99
+  #   path: media/014.png
+  #   caption: The outer loop, highlighted.
+  #   alt_text: The outer loop, highlighted. An engineer reviews the PR, which merges and deploys to a test environment, then production. Shadowed live traffic is watched for the fingerprint. If it remains, work returns to the inner loop. If repeated checks find it gone, the task closes, and the thread reopens if it returns.
+  #   anchor: Outer loop
+  #   layout: evidence_band
+  # - id: figure-14
+  #   source_id: migrating-our-messages-api-to-rust-69fbec99
+  #   path: media/015.png
+  #   caption: The memory loop, highlighted.
+  #   alt_text: The memory loop, highlighted. A repeated mistake prompts an engineer’s correction, “Did you make that up yourself?” It becomes a rule each new agent reads first, a search by another agent that finds the same mistake in seven places, and a test that fails if the versions drift. A daily read of merged changes flags what Rust might need to mirror.
+  #   anchor: Memory loop
+  #   layout: evidence_band
+  # - id: figure-15
+  #   source_id: migrating-our-messages-api-to-rust-69fbec99
+  #   path: media/016.png
+  #   caption: Three charts of the move from Python to Rust.
+  #   alt_text: Three charts of the move from Python to Rust. CPU used per request falls by about 70% and memory used per request by more than 80%, both from August to October. Median time to first token falls by about 20% between roughly September 7 and 21.
+  #   anchor: Lessons learned
+  #   layout: evidence_band
+  # - id: figure-16
+  #   source_id: migrating-our-messages-api-to-rust-69fbec99
+  #   path: media/017.png
+  #   caption: Bar chart of changes merged per two-week period, April 6 to September 7, 2026.
+  #   alt_text: Bar chart of changes merged per two-week period, April 6 to September 7, 2026. Changes climb from under 100 to roughly 1,000 by late June, level off through July, then jump to more than 3,000 in the period starting August 10 and stay above 2,500 for the next two periods.
+  #   anchor: Lessons learned
+  #   layout: evidence_band
+  opener_art:
+    path: editions/024/art/picks/opener-rust-two-kettles-v1.jpg
+    alt_text: Pedro pours from an old kettle and Flopaz from a new one into two matching cups while Maro compares them with a magnifying glass.
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/024/art/picks/tail-rust-shadows-v1.jpg
+- id: what-formal-verification-is-in-reality
+  title: What formal verification is in reality
+  short_title: What formal verification is in reality
+  display_emphasis: formal verification
+  opener_variant: stepped_title
+  author: formalverification.fail
+  author_note: Website examining the limits of machine-checked proofs about software.
+  content_mode: article
+  source_ids:
+  - what-formal-verification-is-in-reality-a337fba4
+  manuscript: editions/024/articles/what-formal-verification-is-in-reality.md
+  opener_art:
+    path: editions/024/art/picks/opener-gate-no-fence-v1.jpg
+    alt_text: Pedro snaps a padlock shut on a gate standing alone in a meadow with no fence, while Maro walks around it and Flopaz points at the gap.
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/024/art/picks/tail-verification-build-fence-v2.jpg
+- id: openai-and-cisco-introduce-shirudo
+  title: OpenAI and Cisco introduce Shirudo
+  short_title: Shirudo
+  display_emphasis: Shirudo
+  opener_variant: stepped_title
+  author: OpenAI
+  author_note: ''
+  content_mode: brief
+  source_ids:
+  - openai-and-cisco-introduce-shirudo-83b9621a
+  manuscript: editions/024/articles/openai-and-cisco-introduce-shirudo.md
+- id: gpt-6-models-demonstrate-intrinsic-protein-desig
+  title: GPT-6 models design proteins
+  short_title: 'GPT-6 models design proteins'
+  display_emphasis: 'design proteins'
+  opener_variant: stepped_title
+  author: OpenAI
+  author_note: ''
+  content_mode: brief
+  source_ids:
+  - gpt-6-models-demonstrate-intrinsic-protein-desig-d9615c8c
+  manuscript: editions/024/articles/gpt-6-models-demonstrate-intrinsic-protein-desig.md
+- id: finding-faster-quantum-algorithms-with-agents-an
+  title: Faster quantum algorithms, formally verified
+  short_title: 'Faster quantum algorithms'
+  display_emphasis: 'quantum algorithms'
+  opener_variant: stepped_title
+  author: Sergey Shirobokov, Ben Jaderberg and Ryan Babbush
+  author_note: ''
+  content_mode: brief
+  source_ids:
+  - finding-faster-quantum-algorithms-with-agents-an-3ffa5c39
+  manuscript: editions/024/articles/finding-faster-quantum-algorithms-with-agents-an.md
+- id: returning-to-the-neuron-basis-for-interpretabili
+  title: 'The Neuron Basis, Part 1: Three Objections'
+  short_title: 'Three Objections'
+  display_emphasis: 'Three Objections'
+  opener_variant: stepped_title
+  author: Jasmine Shone, Lisa Dunlap
+  author_note: ''
+  content_mode: brief
+  source_ids:
+  - returning-to-the-neuron-basis-for-interpretabili-7b8930d0
+  manuscript: editions/024/articles/returning-to-the-neuron-basis-for-interpretabili.md
+- id: returning-to-the-neuron-basis-for-interpretabili-bb27aecc
+  title: 'The Neuron Basis, Part 2: Neurons for Safety'
+  short_title: 'Neurons for Safety'
+  display_emphasis: 'Neurons for Safety'
+  opener_variant: stepped_title
+  author: Jasmine Shone, Lisa Dunlap
+  author_note: ''
+  content_mode: brief
+  source_ids:
+  - returning-to-the-neuron-basis-for-interpretabili-bb27aecc
+  manuscript: editions/024/articles/returning-to-the-neuron-basis-for-interpretabili-bb27aecc.md
+- id: working-with-ai
+  title: Working with AI
+  short_title: Working with AI
+  display_emphasis: AI
+  opener_variant: stepped_title
+  author: Nathan Wilmers, Maxim Massenkoff, Peter McCrory
+  author_note: ''
+  content_mode: brief
+  source_ids:
+  - working-with-ai-36fb5b1c
+  manuscript: editions/024/articles/working-with-ai.md
+- id: formal-methods-education-at-brown-cs
+  title: Formal Methods Education at Brown CS
+  short_title: Formal Methods Education at Brown CS
+  display_emphasis: Formal Methods
+  opener_variant: stepped_title
+  author: Brown PLT
+  author_note: ''
+  content_mode: brief
+  source_ids:
+  - formal-methods-education-at-brown-cs-717fecb6
+  manuscript: editions/024/articles/formal-methods-education-at-brown-cs.md
+- id: a-year-of-the-claw
+  title: A year of the Claw
+  short_title: A year of the Claw
+  display_emphasis: Claw
+  opener_variant: stepped_title
+  author: Graham McBain
+  author_note: ''
+  content_mode: brief
+  source_ids:
+  - a-year-of-the-claw-56e70d1a
+  manuscript: editions/024/articles/a-year-of-the-claw.md
+tail_art_fit: contain
+closing_plates:
+- title: 'Tickle switch'
+  art_path: editions/024/art/picks/closing-tickle-switch-v1.jpg
+- title: 'Two rabbits, one ear'
+  art_path: editions/024/art/picks/closing-two-rabbits-one-ear-v1.jpg
+- title: 'Judges with scorecards'
+  art_path: editions/024/art/picks/closing-judges-scorecards-v1.jpg
+- title: 'Loop the loop'
+  art_path: editions/024/art/picks/closing-loop-the-loop-v1.jpg
+- title: 'Pace car'
+  art_path: editions/024/art/picks/closing-pace-car-v1.jpg
+- title: 'The test cake'
+  art_path: editions/024/art/picks/closing-the-test-cake-v1.jpg
+- title: 'Bathtub review'
+  art_path: editions/024/art/picks/closing-bathtub-review-v1.jpg

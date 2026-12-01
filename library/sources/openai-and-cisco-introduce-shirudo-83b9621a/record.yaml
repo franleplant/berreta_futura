@@ -1,0 +1,9 @@
+id: openai-and-cisco-introduce-shirudo-83b9621a
+title: 'OpenAI and Cisco introduce Shirudo'
+author: 'OpenAI'
+url: https://openai.com/index/introducing-shirudo/
+site: 'OpenAI'
+captured_at: '2026-11-30T23:36:01Z'
+published_at: '2026-11-23'
+tags: []
+synopsis: 'OpenAI and Cisco are open-sourcing Shirudo, an eBPF-based runtime that lets operators test, sign, and deploy temporary "shields" to protect running Linux systems from exploits while permanent patches are prepared, demonstrated by blocking a Java4Shell attack on a live Elasticsearch service.'

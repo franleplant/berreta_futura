@@ -1,0 +1,9 @@
+id: the-practical-test-pyramid-93dce576
+title: 'The Practical Test Pyramid'
+author: 'Ham Vocke'
+url: https://martinfowler.com/articles/practical-test-pyramid.html
+site: 'martinfowler.com'
+captured_at: '2026-11-30T23:43:50Z'
+published_at: '2018-02-26'
+tags: []
+synopsis: 'The article explains the test pyramid and shows, with a Spring Boot sample application, how to write and balance unit, integration, contract, UI, end-to-end and acceptance tests, plus exploratory testing, pipeline placement and clean test code.'

@@ -1,0 +1,8 @@
+id: how-to-specify-it-a-guide-to-writing-properties-276f05cc
+title: 'How to Specify It!: A Guide to Writing Properties of Pure Functions'
+author: 'John Hughes'
+url: https://research.chalmers.se/publication/517894/file/517894_Fulltext.pdf
+site: 'research.chalmers.se'
+captured_at: '2026-11-30T23:40:27Z'
+tags: []
+synopsis: '. Property-based testing tools test software against a specifi-cation, rather than a set of examples. This tutorial paper presents five generic approaches to writing such specifications (for purely functional code). We discuss the costs, benefits, and bug-finding power of each'

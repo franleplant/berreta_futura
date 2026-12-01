@@ -1,0 +1,8 @@
+id: elle-inferring-isolation-anomalies-from-experime-b9af0ea5
+title: 'Elle: Inferring Isolation Anomalies from Experimental Observations'
+author: 'Kyle Kingsbury, Peter Alvaro'
+url: https://arxiv.org/pdf/2003.10554
+site: 'arxiv.org'
+captured_at: '2026-11-30T23:35:28Z'
+tags: []
+synopsis: 'Elle: Inferring Isolation Anomalies from Experimental Observations ## Kyle Kingsbury Jepsen ## aphyr@jepsen.io ## Peter Alvaro UC Santa Cruz ## palvaro@ucsc.edu ## ABSTRACT Users who care about their data store it in databases, which (at least in principle) guarantee some'

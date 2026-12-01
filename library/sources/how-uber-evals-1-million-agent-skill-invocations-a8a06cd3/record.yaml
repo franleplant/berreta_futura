@@ -1,0 +1,9 @@
+id: how-uber-evals-1-million-agent-skill-invocations-a8a06cd3
+title: 'How Uber Evals 1 Million Agent Skill Invocations a Month'
+author: 'Uber Engineering'
+url: https://x.com/UberEng/article/2125008806249930999
+site: 'X'
+captured_at: '2026-11-30T23:33:45Z'
+published_at: '2026-11-23'
+tags: []
+synopsis: 'Uber describes how it distributes, measures, evaluates, and optimizes more than 5,000 agent skills, covering its tiered marketplace, aifx CLI, Skill Workshop evals and ablation tests, cost-reduction levers such as Code Mode, and agent-filed "papercut" bug reports.'

@@ -1,0 +1,9 @@
+id: what-are-agent-swarms-f7198cf3
+title: 'What Are Agent Swarms?'
+author: 'Philipp Schmid'
+url: https://x.com/_philschmid/article/2127436989637251123
+site: 'X'
+captured_at: '2026-11-30T23:32:20Z'
+published_at: '2026-11-30'
+tags: []
+synopsis: 'Agent swarms run several peer agents in parallel with isolated workers, a shared message board, and an independent verifier, which pays off for tasks too big for one context window at the cost of extra token spend.'

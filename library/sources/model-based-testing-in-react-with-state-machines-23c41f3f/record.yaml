@@ -1,0 +1,9 @@
+id: model-based-testing-in-react-with-state-machines-23c41f3f
+title: 'Model-Based Testing in React with State Machines'
+author: 'David Khourshid'
+url: https://css-tricks.com/model-based-testing-in-react-with-state-machines/
+site: 'CSS-Tricks'
+captured_at: '2026-11-30T23:37:26Z'
+published_at: '2019-09-04'
+tags: []
+synopsis: 'The article explains how model-based testing with finite state machines (XState and @xstate/test) can autogenerate integration and end-to-end tests for a React app, reducing test maintenance while noting the learning curve and the risk of too many generated paths.'

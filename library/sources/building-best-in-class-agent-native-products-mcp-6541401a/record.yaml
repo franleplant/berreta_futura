@@ -1,0 +1,9 @@
+id: building-best-in-class-agent-native-products-mcp-6541401a
+title: 'Building Best-in-class Agent-Native Products (MCP/CLI/API)'
+author: 'Eito Miyamura'
+url: https://x.com/Eito_Miyamura/article/2127266431880568859
+site: 'X'
+captured_at: '2026-11-30T23:32:25Z'
+published_at: '2026-11-30'
+tags: []
+synopsis: 'The author argues that products should treat agents as first-class users by exposing raw capabilities through well-designed MCP servers, deep links, docs search, and feedback endpoints, while avoiding custom agent UIs, client gating, and MCP-layer progressive discovery.'

@@ -1,0 +1,40 @@
+{"attempt":0,"error":null,"label":"computer-science-achievement-and-writing-skills write","model":"opus","outcome":"ok","seconds":12.6,"ts":"2026-11-30T23-50-46","usd":0.2357}
+{"attempt":0,"error":null,"label":"introducing-search-for-agents write","model":"opus","outcome":"ok","seconds":17.7,"ts":"2026-11-30T23-50-51","usd":0.0746}
+{"attempt":0,"error":null,"label":"how-shaledb-works write","model":"opus","outcome":"ok","seconds":20.4,"ts":"2026-11-30T23-50-54","usd":0.0724}
+{"attempt":0,"error":null,"label":"principles-of-outcome-engineering write","model":"opus","outcome":"ok","seconds":20.9,"ts":"2026-11-30T23-50-54","usd":0.0563}
+{"attempt":0,"error":null,"label":"how-lsm-trees-work write","model":"opus","outcome":"ok","seconds":25.7,"ts":"2026-11-30T23-50-59","usd":0.0881}
+{"attempt":0,"error":null,"label":"why-i-m-bullish-on-mcp-for-2027 write","model":"opus","outcome":"ok","seconds":26.6,"ts":"2026-11-30T23-51-00","usd":0.1129}
+{"attempt":0,"error":null,"label":"code-execution-with-mcp-for-efficient-agents write","model":"opus","outcome":"ok","seconds":27.9,"ts":"2026-11-30T23-51-01","usd":0.104}
+{"attempt":0,"error":null,"label":"how-uber-protects-against-retry-storms write","model":"opus","outcome":"ok","seconds":29.2,"ts":"2026-11-30T23-51-03","usd":0.1158}
+{"attempt":0,"error":null,"label":"building-best-in-class-agent-native-products-mcp write","model":"opus","outcome":"ok","seconds":29.4,"ts":"2026-11-30T23-51-03","usd":0.0882}
+{"attempt":0,"error":null,"label":"code-mode-give-agents-an-entire-api-in-1-000-tok write","model":"opus","outcome":"ok","seconds":30.1,"ts":"2026-11-30T23-51-04","usd":0.1286}
+{"attempt":0,"error":null,"label":"deterministic-simulation-testing-for-async-rust write","model":"opus","outcome":"ok","seconds":31.7,"ts":"2026-11-30T23-51-05","usd":0.0988}
+{"attempt":0,"error":null,"label":"mcp-servers-can-now-ship-skills-run-tasks-and-mo write","model":"opus","outcome":"ok","seconds":19.2,"ts":"2026-11-30T23-51-05","usd":0.0891}
+{"attempt":0,"error":null,"label":"why-i-like-working-on-hard-problems write","model":"opus","outcome":"ok","seconds":33.9,"ts":"2026-11-30T23-51-07","usd":0.1164}
+{"attempt":0,"error":null,"label":"how-we-continuously-validate-formal-specificatio write","model":"opus","outcome":"ok","seconds":35.4,"ts":"2026-11-30T23-51-09","usd":0.164}
+{"attempt":0,"error":null,"label":"ephyra-a-new-agentic-property-based-testing-libr write","model":"opus","outcome":"ok","seconds":36.9,"ts":"2026-11-30T23-51-10","usd":0.1366}
+{"attempt":0,"error":null,"label":"the-database-pin-zero-downtime-database-migratio write","model":"opus","outcome":"ok","seconds":39.6,"ts":"2026-11-30T23-51-13","usd":0.1452}
+{"attempt":0,"error":null,"label":"eval-driven-development-how-to-choose-model-retr write","model":"opus","outcome":"ok","seconds":48.3,"ts":"2026-11-30T23-51-22","usd":0.246}
+{"attempt":0,"error":null,"label":"eval-driven-development-how-to-choose-model-retr trim1","model":"opus","outcome":"ok","seconds":24.8,"ts":"2026-11-30T23-51-47","usd":0.2396}
+{"attempt":0,"error":null,"label":"article-labels","model":"opus","outcome":"ok","seconds":17.0,"ts":"2026-11-30T23-52-04","usd":0.0665}
+{"attempt":0,"error":"bios: how-lsm-trees-work: drop \"lsmtrees\": the bio never repeats the byline or the title; how-lsm-trees-work: drop \"fyi\": the bio never repeats the byline or the title; mcp-servers-can-now-ship-skills","label":"author-bios","model":"opus","outcome":"rejected","seconds":13.9,"ts":"2026-11-30T23-52-17","usd":0.0613}
+{"attempt":1,"error":null,"label":"author-bios","model":"opus","outcome":"ok","seconds":23.0,"ts":"2026-11-30T23-52-40","usd":0.0613}
+{"attempt":0,"error":null,"label":"why-i-m-bullish-on-mcp-for-2027 figure anchors","model":"haiku","outcome":"ok","seconds":4.8,"ts":"2026-11-30T23-52-45","usd":0.0009}
+{"attempt":0,"error":null,"label":"mcp-servers-can-now-ship-skills-run-tasks-and-mo figure anchors","model":"haiku","outcome":"ok","seconds":5.0,"ts":"2026-11-30T23-52-45","usd":0.001}
+{"attempt":0,"error":null,"label":"ephyra-a-new-agentic-property-based-testing-libr figure anchors","model":"haiku","outcome":"ok","seconds":5.2,"ts":"2026-11-30T23-52-46","usd":0.0007}
+{"attempt":0,"error":null,"label":"the-database-pin-zero-downtime-database-migratio figure anchors","model":"haiku","outcome":"ok","seconds":5.7,"ts":"2026-11-30T23-52-46","usd":0.0008}
+{"attempt":0,"error":null,"label":"how-we-continuously-validate-formal-specificatio figure anchors","model":"haiku","outcome":"ok","seconds":5.7,"ts":"2026-11-30T23-52-46","usd":0.0011}
+{"attempt":0,"error":null,"label":"how-uber-protects-against-retry-storms figure anchors","model":"haiku","outcome":"ok","seconds":6.3,"ts":"2026-11-30T23-52-47","usd":0.0008}
+{"attempt":0,"error":null,"label":"code-execution-with-mcp-for-efficient-agents figure anchors","model":"haiku","outcome":"ok","seconds":7.4,"ts":"2026-11-30T23-52-48","usd":0.0012}
+{"attempt":0,"error":null,"label":"building-best-in-class-agent-native-products-mcp figure anchors","model":"haiku","outcome":"ok","seconds":7.8,"ts":"2026-11-30T23-52-48","usd":0.0009}
+{"attempt":0,"error":null,"label":"code-mode-give-agents-an-entire-api-in-1-000-tok figure anchors","model":"haiku","outcome":"ok","seconds":9.7,"ts":"2026-11-30T23-52-50","usd":0.0014}
+{"attempt":0,"error":null,"label":"introducing-search-for-agents figure anchors","model":"haiku","outcome":"ok","seconds":10.4,"ts":"2026-11-30T23-52-51","usd":0.0014}
+{"attempt":0,"error":null,"label":"front-matter","model":"opus","outcome":"ok","seconds":30.8,"ts":"2026-11-30T23-53-22","usd":0.2879}
+{"attempt":0,"error":null,"label":"compression-and-intelligence write","model":"opus","outcome":"ok","seconds":48.8,"ts":"2026-12-01T04-28-29","usd":0.2754}
+{"attempt":0,"error":null,"label":"article-labels","model":"opus","outcome":"ok","seconds":3.5,"ts":"2026-12-01T04-28-33","usd":0.0259}
+{"attempt":0,"error":"bios: compression-and-intelligence: drop \"greene\": the bio never repeats the byline or the title","label":"author-bios","model":"opus","outcome":"rejected","seconds":5.3,"ts":"2026-12-01T04-28-38","usd":0.0292}
+{"attempt":1,"error":null,"label":"author-bios","model":"opus","outcome":"ok","seconds":6.9,"ts":"2026-12-01T04-28-45","usd":0.0306}
+{"attempt":0,"error":null,"label":"ephyra-a-new-agentic-property-based-testing-libr figure anchors","model":"haiku","outcome":"ok","seconds":5.1,"ts":"2026-12-01T04-28-50","usd":0.0009}
+{"attempt":0,"error":null,"label":"code-execution-with-mcp-for-efficient-agents figure anchors","model":"haiku","outcome":"ok","seconds":6.0,"ts":"2026-12-01T04-28-51","usd":0.0012}
+{"attempt":0,"error":null,"label":"compression-and-intelligence figure anchors","model":"haiku","outcome":"ok","seconds":6.4,"ts":"2026-12-01T04-28-51","usd":0.0018}
+{"attempt":0,"error":null,"label":"code-mode-give-agents-an-entire-api-in-1-000-tok figure anchors","model":"haiku","outcome":"ok","seconds":9.4,"ts":"2026-12-01T04-28-54","usd":0.0017}

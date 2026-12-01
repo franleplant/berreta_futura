@@ -1,0 +1,8 @@
+id: deterministic-simulation-testing-how-it-works-an-719df2c2
+title: 'Deterministic simulation testing - how it works and when to use it'
+author: 'Antithesis'
+url: https://antithesis.com/docs/resources/deterministic_simulation_testing/
+site: 'Antithesis'
+captured_at: '2026-11-30T23:35:45Z'
+tags: []
+synopsis: 'The article explains deterministic simulation testing (DST), in which software runs in a simulated deterministic environment so complex distributed-system bugs can be found and reliably reproduced, and covers how it works, how to implement it, its strengths and limitations, and which systems benefit most.'

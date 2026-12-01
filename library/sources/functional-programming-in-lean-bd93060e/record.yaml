@@ -1,0 +1,8 @@
+id: functional-programming-in-lean-bd93060e
+title: 'Functional Programming in Lean'
+author: 'David Thrane Christiansen'
+url: https://lean-lang.org/functional_programming_in_lean/
+site: 'lean-lang.org'
+captured_at: '2026-11-30T23:38:40Z'
+tags: []
+synopsis: 'The landing page of a free book on using Lean as a programming language, with code samples tested against Lean release 4.33.0, listing its chapters from the Introduction through Next Steps.'

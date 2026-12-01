@@ -1,0 +1,8 @@
+id: what-formal-verification-is-in-reality-a337fba4
+title: 'What formal verification is in reality'
+author: 'formalverification.fail'
+url: https://formalverification.fail/
+site: 'formalverification.fail'
+captured_at: '2026-11-30T23:32:12Z'
+tags: []
+synopsis: 'A dated collection of cases where formally verified software, proofs, specifications and proof checkers still contained bugs or gaps, with commentary on what each proof did and did not cover.'

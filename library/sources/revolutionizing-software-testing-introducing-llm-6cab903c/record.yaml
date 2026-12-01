@@ -1,0 +1,9 @@
+id: revolutionizing-software-testing-introducing-llm-6cab903c
+title: 'Revolutionizing software testing: Introducing LLM-powered bug catchers'
+author: 'Christopher Foster, Abhishek Gulati, Mark Harman, Inna Harper, Ke Mao, Jillian Ritchey, Hervé Robert, Shubho Sengupta'
+url: https://engineering.fb.com/2025/02/05/security/revolutionizing-software-testing-llm-powered-bug-catchers-meta-ach/
+site: 'Engineering at Meta'
+captured_at: '2026-11-30T23:37:48Z'
+published_at: '2025-02-05'
+tags: []
+synopsis: 'Meta describes its Automated Compliance Hardening (ACH) tool, which uses LLMs to generate realistic faults (mutants) for a described area of concern and then generates tests that catch them, and reports applying it to privacy testing across Facebook Feed, Instagram, Messenger, and WhatsApp.'

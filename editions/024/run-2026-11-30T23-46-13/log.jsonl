@@ -1,0 +1,49 @@
+{"attempt":0,"error":null,"label":"formal-methods-education-at-brown-cs write","model":"opus","outcome":"ok","seconds":12.7,"ts":"2026-11-30T23-46-25","usd":0.061}
+{"attempt":0,"error":null,"label":"a-year-of-the-claw write","model":"opus","outcome":"ok","seconds":17.9,"ts":"2026-11-30T23-46-31","usd":0.0529}
+{"attempt":0,"error":null,"label":"working-with-ai write","model":"opus","outcome":"ok","seconds":19.5,"ts":"2026-11-30T23-46-32","usd":0.1649}
+{"attempt":0,"error":null,"label":"software-factories-vs-agent-teams write","model":"opus","outcome":"ok","seconds":19.5,"ts":"2026-11-30T23-46-32","usd":0.0689}
+{"attempt":0,"error":null,"label":"superintelligence-is-arriving write","model":"opus","outcome":"ok","seconds":21.6,"ts":"2026-11-30T23-46-34","usd":0.061}
+{"attempt":0,"error":null,"label":"swarm-scaling write","model":"opus","outcome":"ok","seconds":23.7,"ts":"2026-11-30T23-46-36","usd":0.0768}
+{"attempt":0,"error":null,"label":"vmcp-inside-the-software-factory write","model":"opus","outcome":"ok","seconds":23.8,"ts":"2026-11-30T23-46-36","usd":0.081}
+{"attempt":0,"error":null,"label":"what-formal-verification-is-in-reality write","model":"opus","outcome":"ok","seconds":31.4,"ts":"2026-11-30T23-46-44","usd":0.1642}
+{"attempt":0,"error":null,"label":"what-happens-when-everyone-in-your-company-can-s write","model":"opus","outcome":"ok","seconds":32.6,"ts":"2026-11-30T23-46-45","usd":0.1196}
+{"attempt":0,"error":null,"label":"introducing-claude-ship write","model":"opus","outcome":"ok","seconds":33.0,"ts":"2026-11-30T23-46-46","usd":0.0971}
+{"attempt":0,"error":null,"label":"finding-faster-quantum-algorithms-with-agents-an write","model":"opus","outcome":"ok","seconds":13.5,"ts":"2026-11-30T23-46-46","usd":0.0457}
+{"attempt":0,"error":null,"label":"measuring-and-mitigating-agent-sandbox-escape-wi write","model":"opus","outcome":"ok","seconds":33.5,"ts":"2026-11-30T23-46-46","usd":0.1554}
+{"attempt":0,"error":null,"label":"building-a-software-factory-around-human-attenti write","model":"opus","outcome":"ok","seconds":35.0,"ts":"2026-11-30T23-46-48","usd":0.1338}
+{"attempt":0,"error":null,"label":"lessons-from-building-claude-code-how-we-use-ski write","model":"opus","outcome":"ok","seconds":35.4,"ts":"2026-11-30T23-46-48","usd":0.159}
+{"attempt":0,"error":null,"label":"dario-amodei-we-must-pace-the-frontier-part-2 write","model":"opus","outcome":"ok","seconds":36.0,"ts":"2026-11-30T23-46-49","usd":0.1537}
+{"attempt":0,"error":null,"label":"openai-and-cisco-introduce-shirudo write","model":"opus","outcome":"ok","seconds":15.0,"ts":"2026-11-30T23-46-49","usd":0.0693}
+{"attempt":0,"error":null,"label":"gpt-6-models-demonstrate-intrinsic-protein-desig write","model":"opus","outcome":"ok","seconds":20.2,"ts":"2026-11-30T23-46-51","usd":0.1519}
+{"attempt":0,"error":null,"label":"glm-5-4-toward-generalized-coding-with-our-first write","model":"opus","outcome":"ok","seconds":27.9,"ts":"2026-11-30T23-46-53","usd":0.1083}
+{"attempt":0,"error":"a-practical-guide-to-shipping-with-claude-code write: fenced code block is not a contiguous exact run of any captured source; copy code verbatim or drop the block whole","label":"a-practical-guide-to-shipping-with-claude-code write","model":"opus","outcome":"rejected","seconds":44.5,"ts":"2026-11-30T23-46-57","usd":0.1657}
+{"attempt":0,"error":null,"label":"glm-5-4-toward-generalized-coding-with-our-first models","model":"sonnet","outcome":"ok","seconds":4.5,"ts":"2026-11-30T23-46-58","usd":0.011}
+{"attempt":0,"error":null,"label":"how-uber-evals-1-million-agent-skill-invocations write","model":"opus","outcome":"ok","seconds":26.3,"ts":"2026-11-30T23-46-58","usd":0.1403}
+{"attempt":0,"error":null,"label":"shipping-100-prs-to-production-in-a-week write","model":"opus","outcome":"ok","seconds":46.1,"ts":"2026-11-30T23-46-59","usd":0.1345}
+{"attempt":0,"error":null,"label":"management-in-the-age-of-ai write","model":"opus","outcome":"ok","seconds":23.0,"ts":"2026-11-30T23-46-59","usd":0.0746}
+{"attempt":0,"error":null,"label":"returning-to-the-neuron-basis-for-interpretabili-bb27aecc write","model":"opus","outcome":"ok","seconds":16.0,"ts":"2026-11-30T23-47-01","usd":0.3233}
+{"attempt":0,"error":null,"label":"returning-to-the-neuron-basis-for-interpretabili write","model":"opus","outcome":"ok","seconds":16.7,"ts":"2026-11-30T23-47-02","usd":0.2521}
+{"attempt":0,"error":null,"label":"gpt-6-models-demonstrate-intrinsic-protein-desig emdash1","model":"opus","outcome":"ok","seconds":12.4,"ts":"2026-11-30T23-47-03","usd":0.141}
+{"attempt":0,"error":null,"label":"migrating-our-messages-api-to-rust write","model":"opus","outcome":"ok","seconds":32.2,"ts":"2026-11-30T23-47-09","usd":0.1655}
+{"attempt":1,"error":null,"label":"a-practical-guide-to-shipping-with-claude-code write","model":"opus","outcome":"ok","seconds":23.0,"ts":"2026-11-30T23-47-20","usd":0.1311}
+{"attempt":0,"error":"what-are-agent-swarms write: fenced code block is not a contiguous exact run of any captured source; copy code verbatim or drop the block whole","label":"what-are-agent-swarms write","model":"opus","outcome":"rejected","seconds":36.2,"ts":"2026-11-30T23-47-20","usd":0.1098}
+{"attempt":0,"error":"fix every problem:","label":"glm-5-4-toward-generalized-coding-with-our-first card","model":"opus","outcome":"rejected","seconds":23.3,"ts":"2026-11-30T23-47-21","usd":0.0854}
+{"attempt":1,"error":null,"label":"glm-5-4-toward-generalized-coding-with-our-first card","model":"opus","outcome":"ok","seconds":12.4,"ts":"2026-11-30T23-47-33","usd":0.0609}
+{"attempt":1,"error":null,"label":"what-are-agent-swarms write","model":"opus","outcome":"ok","seconds":18.4,"ts":"2026-11-30T23-47-39","usd":0.0649}
+{"attempt":0,"error":null,"label":"glm-5-4-toward-generalized-coding-with-our-first card art 1-figure","model":"opus","outcome":"ok","seconds":19.5,"ts":"2026-11-30T23-47-53","usd":0.0524}
+{"attempt":0,"error":null,"label":"glm-5-4-toward-generalized-coding-with-our-first card sources","model":"sonnet","outcome":"ok","seconds":34.8,"ts":"2026-11-30T23-48-28","usd":0.1477}
+{"attempt":0,"error":null,"label":"article-labels","model":"opus","outcome":"ok","seconds":26.2,"ts":"2026-11-30T23-48-54","usd":0.0739}
+{"attempt":0,"error":"bios: management-in-the-age-of-ai: drop \"management\": the bio never repeats the byline or the title; lessons-from-building-claude-code-how-we-use-ski: drop \"claude\": the bio never repeats the byline o","label":"author-bios","model":"opus","outcome":"rejected","seconds":19.2,"ts":"2026-11-30T23-49-13","usd":0.0472}
+{"attempt":1,"error":null,"label":"author-bios","model":"opus","outcome":"ok","seconds":19.3,"ts":"2026-11-30T23-49-32","usd":0.0587}
+{"attempt":0,"error":"'General approaches' is not a heading of this manuscript; the headings are: Why migrate | Why tests weren't enough | Comparing against production | Verification loops | Lessons","label":"migrating-our-messages-api-to-rust figure anchors","model":"haiku","outcome":"rejected","seconds":4.6,"ts":"2026-11-30T23-49-37","usd":0.0012}
+{"attempt":0,"error":"'Claude Ship helps teams review PRs, fix them, and decides what's ready to merge.' is not a heading of this manuscript; the headings are: Why we built it | Three agents, one pull request | Two ways to","label":"introducing-claude-ship figure anchors","model":"haiku","outcome":"rejected","seconds":4.6,"ts":"2026-11-30T23-49-37","usd":0.0011}
+{"attempt":0,"error":null,"label":"shipping-100-prs-to-production-in-a-week figure anchors","model":"haiku","outcome":"ok","seconds":5.3,"ts":"2026-11-30T23-49-38","usd":0.0011}
+{"attempt":0,"error":null,"label":"how-uber-evals-1-million-agent-skill-invocations figure anchors","model":"haiku","outcome":"ok","seconds":5.3,"ts":"2026-11-30T23-49-38","usd":0.0013}
+{"attempt":0,"error":"'Spread the decisions across the lifecycle' is not a heading of this manuscript; the headings are: The bottleneck | What the factory is | How it eases attention | How we run ours | What we've seen so ","label":"building-a-software-factory-around-human-attenti figure anchors","model":"haiku","outcome":"rejected","seconds":5.5,"ts":"2026-11-30T23-49-38","usd":0.0012}
+{"attempt":0,"error":null,"label":"lessons-from-building-claude-code-how-we-use-ski figure anchors","model":"haiku","outcome":"ok","seconds":5.5,"ts":"2026-11-30T23-49-38","usd":0.0012}
+{"attempt":0,"error":null,"label":"what-are-agent-swarms figure anchors","model":"haiku","outcome":"ok","seconds":7.1,"ts":"2026-11-30T23-49-39","usd":0.0013}
+{"attempt":0,"error":null,"label":"what-happens-when-everyone-in-your-company-can-s figure anchors","model":"haiku","outcome":"ok","seconds":7.5,"ts":"2026-11-30T23-49-40","usd":0.0013}
+{"attempt":1,"error":null,"label":"building-a-software-factory-around-human-attenti figure anchors","model":"haiku","outcome":"ok","seconds":4.3,"ts":"2026-11-30T23-49-42","usd":0.0007}
+{"attempt":1,"error":null,"label":"introducing-claude-ship figure anchors","model":"haiku","outcome":"ok","seconds":6.2,"ts":"2026-11-30T23-49-43","usd":0.0011}
+{"attempt":1,"error":null,"label":"migrating-our-messages-api-to-rust figure anchors","model":"haiku","outcome":"ok","seconds":6.9,"ts":"2026-11-30T23-49-44","usd":0.0012}
+{"attempt":0,"error":null,"label":"front-matter","model":"opus","outcome":"ok","seconds":27.3,"ts":"2026-11-30T23-50-11","usd":0.3259}

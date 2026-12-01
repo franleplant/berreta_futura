@@ -1,0 +1,9 @@
+id: in-praise-of-property-based-testing-increment-te-3068aed6
+title: 'In praise of property-based testing – Increment: Testing'
+author: 'David MacIver'
+url: https://increment.com/testing/in-praise-of-property-based-testing/
+site: 'increment.com'
+captured_at: '2026-11-30T23:38:19Z'
+published_at: '2019-08-01'
+tags: []
+synopsis: 'The article argues that property-based testing, as implemented in libraries like Hypothesis, improves on example-based tests by letting irrelevant details vary, exposing hidden assumptions and subtle bugs, and it offers advice on adopting the practice incrementally.'

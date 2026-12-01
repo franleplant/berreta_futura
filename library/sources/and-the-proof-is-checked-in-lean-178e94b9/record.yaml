@@ -1,0 +1,9 @@
+id: and-the-proof-is-checked-in-lean-178e94b9
+title: '“…and the proof is checked in Lean”'
+author: 'Kevin Buzzard'
+url: https://xenaproject.wordpress.com/2026/11/12/and-the-proof-is-checked-in-lean/
+site: 'Xena'
+captured_at: '2026-11-30T23:42:18Z'
+published_at: '2026-11-12'
+tags: []
+synopsis: 'The post explains that a claim of a theorem being "checked in Lean" requires four checks of a Lean repository (statement matches the informal theorem, the code compiles, the proof addresses the stated theorem via `lake comparator`, and no kernel bug is exploited via `lake comparator --paranoid`), especially for AI-generated code such as OpenAI''s theorem dump.'

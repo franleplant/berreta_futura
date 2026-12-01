@@ -1,0 +1,8 @@
+id: the-sel4-microkernel-an-introduction-b7572ec3
+title: 'The seL4 Microkernel – An Introduction'
+author: 'Gernot Heiser'
+url: https://sel4.systems/About/seL4-whitepaper.pdf
+site: 'sel4.systems'
+captured_at: '2026-11-30T23:49:38Z'
+tags: []
+synopsis: 'This whitepaper provides an introduction to and overview of seL4. We explain what seL4 is (and is not) and explore its defining features. We explain what makes seL4 uniquely qualified as the operating-system kernel of choice for security- and safety-critical'

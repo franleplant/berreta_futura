@@ -1,0 +1,9 @@
+id: deterministic-simulation-testing-for-async-rust-8caa0dec
+title: 'Deterministic simulation testing for async Rust'
+author: 'Shikhar Bhushan'
+url: https://s2.dev/blog/dst
+site: 'S2'
+captured_at: '2026-11-30T23:34:17Z'
+published_at: '2025-04-02'
+tags: []
+synopsis: 'S2''s engineers explain how they achieved fully deterministic simulation testing for a Tokio-based Rust codebase by combining single-threaded Tokio, Turmoil''s simulated networking, and MadSim-derived libc overrides for time and entropy in the mad-turmoil crate.'

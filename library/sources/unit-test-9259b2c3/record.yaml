@@ -1,0 +1,9 @@
+id: unit-test-9259b2c3
+title: 'Unit Test'
+author: 'Martin Fowler'
+url: https://martinfowler.com/bliki/UnitTest.html
+site: 'martinfowler.com'
+captured_at: '2026-11-30T23:39:33Z'
+published_at: '2014-05-05'
+tags: []
+synopsis: 'Martin Fowler explains that unit testing is loosely defined, describing common traits (low-level, programmer-written, fast), the solitary versus sociable distinction and the classic versus mockist styles, and why test suites should run fast enough to be run frequently.'

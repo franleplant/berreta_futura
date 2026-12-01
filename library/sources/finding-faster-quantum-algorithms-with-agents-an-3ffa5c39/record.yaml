@@ -1,0 +1,9 @@
+id: finding-faster-quantum-algorithms-with-agents-an-3ffa5c39
+title: 'Finding faster quantum algorithms with agents and formal verification'
+author: 'Sergey Shirobokov, Ben Jaderberg and Ryan Babbush'
+url: https://deepmind.google/blog/finding-faster-quantum-algorithms-with-agents-and-formal-verification/
+site: 'Google DeepMind'
+captured_at: '2026-11-30T23:35:52Z'
+published_at: '2026-11-23'
+tags: []
+synopsis: 'Google DeepMind and Google Quantum AI used teams of Gemini 4 agents, with results verified in the Lean theorem prover, to find substantially cheaper quantum circuits for fusion, chemistry, enzyme, Grover''s search and arcsin applications, and open-sourced the Lean library and solutions.'

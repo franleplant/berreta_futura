@@ -1,0 +1,8 @@
+id: testdesiderata-ae38b9de
+title: 'TestDesiderata'
+author: 'Kent Beck'
+url: https://testdesiderata.com/
+site: 'TestDesiderata'
+captured_at: '2026-11-30T23:40:45Z'
+tags: []
+synopsis: 'The page lists twelve properties that make tests more valuable (isolated, composable, deterministic, fast, writable, readable, behavioral, structure-insensitive, automated, specific, predictive, inspiring) and explains that these properties can support or interfere with each other, though composability can resolve apparent conflicts.'

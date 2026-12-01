@@ -1,0 +1,9 @@
+id: what-s-the-big-deal-about-deterministic-simulati-1eea3b7a
+title: 'What''s the big deal about Deterministic Simulation Testing?'
+author: 'Phil Eaton'
+url: https://notes.eatonphil.com/2024-08-20-deterministic-simulation-testing.html
+site: 'notes.eatonphil.com'
+captured_at: '2026-11-30T23:40:06Z'
+published_at: '2024-08-20'
+tags: []
+synopsis: 'Deterministic Simulation Testing runs a system on a single thread with controlled randomness, time and injected faults so bugs can be reproduced from a seed, but it has limits including untested edges, workload quality, mocking fidelity, and seeds that stop reproducing as code changes.'

@@ -1,0 +1,9 @@
+id: postmortem-for-the-kernel-soundness-bug-hunt-leo-554db114
+title: 'Postmortem for the Kernel Soundness Bug Hunt — Leonardo de Moura'
+author: 'Leonardo de Moura'
+url: https://leodemoura.github.io/blog/2026-8-24-postmortem-for-the-kernel-soundness-bug-hunt/
+site: 'leodemoura.github.io'
+captured_at: '2026-11-30T23:38:59Z'
+published_at: '2026-08-24'
+tags: []
+synopsis: 'Lean FRO describes a kernel soundness bug hunt using OpenAI internal models, the kernel and runtime bugs found and fixed in Lean v4.33.1, and planned steps such as `lake check`, additional checkers, and verified kernels to increase trust.'

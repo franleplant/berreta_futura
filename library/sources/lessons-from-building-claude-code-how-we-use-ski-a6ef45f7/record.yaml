@@ -1,0 +1,9 @@
+id: lessons-from-building-claude-code-how-we-use-ski-a6ef45f7
+title: 'Lessons from building Claude Code: How we use skills'
+author: 'Thariq Shihipar'
+url: https://claude.dev/blog/lessons-from-building-claude-code-how-we-use-skills/
+site: 'claude.dev Blog'
+captured_at: '2026-11-30T23:35:01Z'
+published_at: '2026-06-03'
+tags: []
+synopsis: 'The article shares lessons from Anthropic''s internal use of hundreds of Claude Code skills, covering nine skill categories, tips for writing them, and how to distribute, compose, and measure them.'

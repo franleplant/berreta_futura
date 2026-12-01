@@ -1,0 +1,9 @@
+id: migrating-our-messages-api-to-rust-69fbec99
+title: 'Migrating our Messages API to Rust'
+author: 'Lance Martin, Jake Eaton, Arvin Aminpour, Emma Webb, Bharat Mediratta, Ravi Trivedi'
+url: https://www.anthropic.com/research/migrating-api-to-rust
+site: 'anthropic.com'
+captured_at: '2026-11-30T23:33:10Z'
+published_at: '2026-11-25'
+tags: []
+synopsis: 'Anthropic describes migrating its Messages API from Python to Rust by using shadowed production traffic as a verifier, with agent-driven inner, outer, and memory loops, resulting in about 70% less CPU per request and about 20% lower median time to first token.'

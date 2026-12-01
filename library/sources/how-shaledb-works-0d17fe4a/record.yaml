@@ -1,0 +1,8 @@
+id: how-shaledb-works-0d17fe4a
+title: 'How shaledb works'
+author: 'Dillon Mulroy'
+url: https://shaledb.mulroy.workers.dev
+site: 'shaledb.mulroy.workers.dev'
+captured_at: '2026-11-30T23:31:14Z'
+tags: []
+synopsis: 'shaledb is a SlateDB-style log-structured merge tree on Cloudflare in which each database has one Durable Object writer, immutable SSTs in R2 with CAS-versioned manifests, Workflow-run compaction, and cron-driven garbage collection.'

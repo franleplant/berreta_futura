@@ -1,0 +1,8 @@
+id: published-as-ali-basiri-niosha-behnam-ruud-de-ro-e68af630
+title: 'Chaos Engineering'
+author: 'Ali Basiri, Niosha Behnam, Ruud de Rooij, Lorin Hochstein, Luke Kosewski, Justin Reynolds, Casey Rosenthal'
+url: https://arxiv.org/pdf/1702.05843
+site: 'arxiv.org'
+captured_at: '2026-11-30T23:35:27Z'
+tags: []
+synopsis: 'Modern softwarebased services are implemented as distributed systems with complex behavior and failure modes. Many large tech organizations are using experimentation to verify the reliability of such systems. We use the term "Chaos Engineering" to refer to this approach, and'

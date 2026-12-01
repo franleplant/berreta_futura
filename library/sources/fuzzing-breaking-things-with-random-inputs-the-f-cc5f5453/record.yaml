@@ -1,0 +1,9 @@
+id: fuzzing-breaking-things-with-random-inputs-the-f-cc5f5453
+title: 'Fuzzing: Breaking Things with Random Inputs - The Fuzzing Book'
+author: 'Andreas Zeller, Rahul Gopinath, Marcel Böhme, Gordon Fraser, and Christian Holler'
+url: https://www.fuzzingbook.org/html/Fuzzer.html
+site: 'fuzzingbook.org'
+captured_at: '2026-11-30T23:42:23Z'
+published_at: '2024-11-09'
+tags: []
+synopsis: 'The chapter introduces fuzzing, the generation of random inputs to uncover program failures, explains the kinds of bugs it finds and how checkers detect them, and builds reusable Runner and Fuzzer classes in Python.'

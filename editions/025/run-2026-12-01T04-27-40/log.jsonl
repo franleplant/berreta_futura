@@ -1,0 +1,70 @@
+{"attempt":0,"error":null,"label":"types-contracts-and-runtime-checks write","model":"opus","outcome":"ok","seconds":45.7,"ts":"2026-12-01T04-28-26","usd":0.3596}
+{"attempt":0,"error":null,"label":"fuzzing write","model":"opus","outcome":"ok","seconds":46.4,"ts":"2026-12-01T04-28-27","usd":0.369}
+{"attempt":0,"error":null,"label":"fault-injection-chaos-engineering-and-jepsen write","model":"opus","outcome":"ok","seconds":53.0,"ts":"2026-12-01T04-28-33","usd":0.4748}
+{"attempt":0,"error":null,"label":"unit-integration-and-end-to-end-tests write","model":"opus","outcome":"ok","seconds":53.0,"ts":"2026-12-01T04-28-33","usd":0.4851}
+{"attempt":0,"error":null,"label":"model-checking-with-tla write","model":"opus","outcome":"ok","seconds":53.1,"ts":"2026-12-01T04-28-34","usd":0.379}
+{"attempt":0,"error":null,"label":"model-based-testing-and-state-machines write","model":"opus","outcome":"ok","seconds":58.2,"ts":"2026-12-01T04-28-39","usd":0.3993}
+{"attempt":0,"error":null,"label":"trusting-machine-checked-proofs-when-ai-writes-them write","model":"opus","outcome":"ok","seconds":60.0,"ts":"2026-12-01T04-28-40","usd":0.5818}
+{"attempt":0,"error":null,"label":"property-based-testing write","model":"opus","outcome":"ok","seconds":61.3,"ts":"2026-12-01T04-28-42","usd":0.4682}
+{"attempt":0,"error":null,"label":"verification-for-ai-written-code write","model":"opus","outcome":"ok","seconds":61.6,"ts":"2026-12-01T04-28-42","usd":0.3555}
+{"attempt":0,"error":null,"label":"proof-assistants-and-verified-programs write","model":"opus","outcome":"ok","seconds":62.3,"ts":"2026-12-01T04-28-43","usd":0.7109}
+{"attempt":0,"error":null,"label":"mutation-testing write","model":"opus","outcome":"ok","seconds":63.4,"ts":"2026-12-01T04-28-44","usd":0.4566}
+{"attempt":0,"error":null,"label":"symbolic-execution-and-bounded-model-checking write","model":"opus","outcome":"ok","seconds":74.2,"ts":"2026-12-01T04-28-55","usd":0.4134}
+{"attempt":0,"error":null,"label":"fuzzing trim1","model":"opus","outcome":"ok","seconds":28.7,"ts":"2026-12-01T04-28-56","usd":0.3891}
+{"attempt":0,"error":null,"label":"types-contracts-and-runtime-checks trim1","model":"opus","outcome":"ok","seconds":29.9,"ts":"2026-12-01T04-28-56","usd":0.388}
+{"attempt":0,"error":null,"label":"deterministic-simulation-testing write","model":"opus","outcome":"ok","seconds":78.1,"ts":"2026-12-01T04-28-59","usd":0.3101}
+{"attempt":0,"error":null,"label":"model-checking-with-tla trim1","model":"opus","outcome":"ok","seconds":31.1,"ts":"2026-12-01T04-29-05","usd":0.3933}
+{"attempt":0,"error":null,"label":"proof-assistants-and-verified-programs trim1","model":"opus","outcome":"ok","seconds":28.8,"ts":"2026-12-01T04-29-12","usd":0.6956}
+{"attempt":0,"error":null,"label":"property-based-testing trim1","model":"opus","outcome":"ok","seconds":33.0,"ts":"2026-12-01T04-29-15","usd":0.4549}
+{"attempt":0,"error":null,"label":"mutation-testing trim1","model":"opus","outcome":"ok","seconds":31.7,"ts":"2026-12-01T04-29-16","usd":0.4223}
+{"attempt":0,"error":null,"label":"trusting-machine-checked-proofs-when-ai-writes-them trim1","model":"opus","outcome":"ok","seconds":37.6,"ts":"2026-12-01T04-29-18","usd":0.6103}
+{"attempt":0,"error":null,"label":"unit-integration-and-end-to-end-tests trim1","model":"opus","outcome":"ok","seconds":45.1,"ts":"2026-12-01T04-29-19","usd":0.5352}
+{"attempt":0,"error":null,"label":"symbolic-execution-and-bounded-model-checking trim1","model":"opus","outcome":"ok","seconds":31.7,"ts":"2026-12-01T04-29-26","usd":0.3946}
+{"attempt":0,"error":null,"label":"deterministic-simulation-testing trim1","model":"opus","outcome":"ok","seconds":29.8,"ts":"2026-12-01T04-29-28","usd":0.2628}
+{"attempt":0,"error":null,"label":"verification-for-ai-written-code trim1","model":"opus","outcome":"ok","seconds":57.9,"ts":"2026-12-01T04-29-40","usd":0.411}
+{"attempt":0,"error":null,"label":"fault-injection-chaos-engineering-and-jepsen trim1","model":"opus","outcome":"ok","seconds":68.1,"ts":"2026-12-01T04-29-42","usd":0.5694}
+{"attempt":0,"error":null,"label":"model-based-testing-and-state-machines trim1","model":"opus","outcome":"ok","seconds":87.2,"ts":"2026-12-01T04-30-06","usd":0.511}
+{"attempt":0,"error":null,"label":"a-map-of-software-verification write","model":"opus","outcome":"ok","seconds":81.1,"ts":"2026-12-01T04-31-27","usd":0.6624}
+{"attempt":0,"error":null,"label":"a-map-of-software-verification trim1","model":"opus","outcome":"ok","seconds":36.0,"ts":"2026-12-01T04-32-03","usd":0.6526}
+{"attempt":0,"error":"labels for fault-injection-chaos-engineering-and-jepsen: short_title \"Fault injection, chaos engineering and Jepsen\" (40 characters at most) and display_emphasis \"Jepsen\" must each be copied exactly f","label":"article-labels","model":"opus","outcome":"rejected","seconds":10.7,"ts":"2026-12-01T04-32-14","usd":0.0207}
+{"attempt":1,"error":null,"label":"article-labels","model":"opus","outcome":"ok","seconds":18.8,"ts":"2026-12-01T04-32-32","usd":0.0328}
+{"attempt":0,"error":"bios: fault-injection-chaos-engineering-and-jepsen: drop \"chaos\": the bio never repeats the byline or the title; fault-injection-chaos-engineering-and-jepsen: drop \"engineering\": the bio never repeats","label":"author-bios","model":"opus","outcome":"rejected","seconds":43.8,"ts":"2026-12-01T04-33-16","usd":0.064}
+{"attempt":1,"error":null,"label":"author-bios","model":"opus","outcome":"ok","seconds":26.1,"ts":"2026-12-01T04-33-42","usd":0.0688}
+{"attempt":0,"error":null,"label":"model-checking-with-tla figure anchors","model":"haiku","outcome":"ok","seconds":6.0,"ts":"2026-12-01T04-33-48","usd":0.0011}
+{"attempt":0,"error":null,"label":"property-based-testing figure anchors","model":"haiku","outcome":"ok","seconds":6.1,"ts":"2026-12-01T04-33-48","usd":0.001}
+{"attempt":0,"error":null,"label":"trusting-machine-checked-proofs-when-ai-writes-them figure anchors","model":"haiku","outcome":"ok","seconds":7.3,"ts":"2026-12-01T04-33-50","usd":0.0011}
+{"attempt":0,"error":null,"label":"mutation-testing figure anchors","model":"haiku","outcome":"ok","seconds":7.6,"ts":"2026-12-01T04-33-50","usd":0.0011}
+{"attempt":0,"error":null,"label":"fuzzing figure anchors","model":"haiku","outcome":"ok","seconds":8.0,"ts":"2026-12-01T04-33-50","usd":0.0015}
+{"attempt":0,"error":null,"label":"proof-assistants-and-verified-programs figure anchors","model":"haiku","outcome":"ok","seconds":8.2,"ts":"2026-12-01T04-33-51","usd":0.0013}
+{"attempt":0,"error":null,"label":"model-based-testing-and-state-machines figure anchors","model":"haiku","outcome":"ok","seconds":8.3,"ts":"2026-12-01T04-33-51","usd":0.0014}
+{"attempt":0,"error":null,"label":"unit-integration-and-end-to-end-tests figure anchors","model":"haiku","outcome":"ok","seconds":9.3,"ts":"2026-12-01T04-33-52","usd":0.0015}
+{"attempt":0,"error":null,"label":"verification-for-ai-written-code figure anchors","model":"haiku","outcome":"ok","seconds":9.3,"ts":"2026-12-01T04-33-52","usd":0.0016}
+{"attempt":0,"error":null,"label":"a-map-of-software-verification figure anchors","model":"haiku","outcome":"ok","seconds":10.0,"ts":"2026-12-01T04-33-52","usd":0.0017}
+{"attempt":0,"error":null,"label":"front-matter","model":"opus","outcome":"ok","seconds":22.5,"ts":"2026-12-01T04-34-15","usd":0.353}
+{"attempt":0,"error":null,"label":"model-based-testing-and-state-machines write","model":"opus","outcome":"ok","seconds":50.0,"ts":"2026-12-01T04-41-48","usd":0.0921}
+{"attempt":0,"error":null,"label":"mutation-testing write","model":"opus","outcome":"ok","seconds":54.0,"ts":"2026-12-01T04-41-52","usd":0.0961}
+{"attempt":0,"error":null,"label":"deterministic-simulation-testing write","model":"opus","outcome":"ok","seconds":58.5,"ts":"2026-12-01T04-41-57","usd":0.0974}
+{"attempt":0,"error":null,"label":"verification-for-ai-written-code write","model":"opus","outcome":"ok","seconds":64.3,"ts":"2026-12-01T04-42-03","usd":0.1237}
+{"attempt":0,"error":null,"label":"types-contracts-and-runtime-checks write","model":"opus","outcome":"ok","seconds":65.4,"ts":"2026-12-01T04-42-04","usd":0.1106}
+{"attempt":0,"error":null,"label":"proof-assistants-and-verified-programs write","model":"opus","outcome":"ok","seconds":70.9,"ts":"2026-12-01T04-42-09","usd":0.1322}
+{"attempt":0,"error":null,"label":"trusting-machine-checked-proofs-when-ai-writes-them write","model":"opus","outcome":"ok","seconds":71.3,"ts":"2026-12-01T04-42-10","usd":0.1317}
+{"attempt":0,"error":null,"label":"fault-injection-chaos-engineering-and-jepsen write","model":"opus","outcome":"ok","seconds":76.2,"ts":"2026-12-01T04-42-15","usd":0.1179}
+{"attempt":0,"error":null,"label":"property-based-testing write","model":"opus","outcome":"ok","seconds":82.6,"ts":"2026-12-01T04-42-21","usd":0.1315}
+{"attempt":0,"error":null,"label":"unit-integration-and-end-to-end-tests write","model":"opus","outcome":"ok","seconds":84.9,"ts":"2026-12-01T04-42-23","usd":0.1401}
+{"attempt":0,"error":null,"label":"model-checking-with-tla write","model":"opus","outcome":"ok","seconds":92.7,"ts":"2026-12-01T04-42-31","usd":0.1493}
+{"attempt":0,"error":null,"label":"symbolic-execution-and-bounded-model-checking write","model":"opus","outcome":"ok","seconds":104.6,"ts":"2026-12-01T04-42-43","usd":0.2143}
+{"attempt":0,"error":null,"label":"fuzzing write","model":"opus","outcome":"ok","seconds":105.0,"ts":"2026-12-01T04-42-43","usd":0.1365}
+{"attempt":0,"error":null,"label":"model-checking-with-tla emdash1","model":"opus","outcome":"ok","seconds":30.8,"ts":"2026-12-01T04-43-02","usd":0.3981}
+{"attempt":0,"error":null,"label":"a-map-of-software-verification write","model":"opus","outcome":"ok","seconds":68.2,"ts":"2026-12-01T04-44-10","usd":0.8057}
+{"attempt":0,"error":null,"label":"fuzzing figure anchors","model":"haiku","outcome":"ok","seconds":5.5,"ts":"2026-12-01T04-44-16","usd":0.0017}
+{"attempt":0,"error":null,"label":"unit-integration-and-end-to-end-tests figure anchors","model":"haiku","outcome":"ok","seconds":5.8,"ts":"2026-12-01T04-44-16","usd":0.0015}
+{"attempt":0,"error":null,"label":"model-based-testing-and-state-machines figure anchors","model":"haiku","outcome":"ok","seconds":5.8,"ts":"2026-12-01T04-44-16","usd":0.001}
+{"attempt":0,"error":null,"label":"model-checking-with-tla figure anchors","model":"haiku","outcome":"ok","seconds":5.9,"ts":"2026-12-01T04-44-16","usd":0.0012}
+{"attempt":0,"error":null,"label":"a-map-of-software-verification figure anchors","model":"haiku","outcome":"ok","seconds":6.9,"ts":"2026-12-01T04-44-17","usd":0.0015}
+{"attempt":0,"error":null,"label":"trusting-machine-checked-proofs-when-ai-writes-them figure anchors","model":"haiku","outcome":"ok","seconds":7.1,"ts":"2026-12-01T04-44-17","usd":0.0017}
+{"attempt":0,"error":null,"label":"property-based-testing figure anchors","model":"haiku","outcome":"ok","seconds":7.2,"ts":"2026-12-01T04-44-17","usd":0.0013}
+{"attempt":0,"error":null,"label":"verification-for-ai-written-code figure anchors","model":"haiku","outcome":"ok","seconds":8.6,"ts":"2026-12-01T04-44-19","usd":0.0015}
+{"attempt":0,"error":null,"label":"proof-assistants-and-verified-programs figure anchors","model":"haiku","outcome":"ok","seconds":9.0,"ts":"2026-12-01T04-44-19","usd":0.0017}
+{"attempt":0,"error":null,"label":"mutation-testing figure anchors","model":"haiku","outcome":"ok","seconds":12.6,"ts":"2026-12-01T04-44-23","usd":0.0015}
+{"attempt":0,"error":null,"label":"trusting-machine-checked-proofs-when-ai-writes-them figure anchors","model":"haiku","outcome":"ok","seconds":6.3,"ts":"2026-12-01T04-53-50","usd":0.0018}
+{"attempt":0,"error":null,"label":"model-based-testing-and-state-machines figure anchors","model":"haiku","outcome":"ok","seconds":6.4,"ts":"2026-12-01T04-53-50","usd":0.001}

@@ -1,0 +1,8 @@
+id: consistency-f7fce31b
+title: 'Consistency'
+author: 'Kyle Kingsbury'
+url: https://jepsen.io/consistency
+site: 'jepsen.io'
+captured_at: '2026-11-30T23:38:17Z'
+tags: []
+synopsis: 'A reference guide from Jepsen introducing consistency models, the phenomena they proscribe, and the operation dependencies used to define them.'

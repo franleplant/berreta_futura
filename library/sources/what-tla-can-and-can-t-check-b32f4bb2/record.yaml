@@ -1,0 +1,9 @@
+id: what-tla-can-and-can-t-check-b32f4bb2
+title: 'What TLA+ can and can''t check'
+author: 'Hillel Wayne'
+url: https://buttondown.com/hillelwayne/archive/what-tla-can-and-cant-check
+site: 'buttondown.com'
+captured_at: '2026-11-30T23:57:17Z'
+published_at: '2026-09-30'
+tags: []
+synopsis: 'The article argues that TLA+ can only check properties that hold for every individual behavior (invariants, action properties, liveness), so it cannot natively express reachability properties, hyperproperties, multi-step properties or state-space metaproperties, though hacks can mimic some of them at a cost.'

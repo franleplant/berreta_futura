@@ -1,0 +1,8 @@
+id: verus-overview-verus-tutorial-and-reference-71806e9e
+title: 'Verus overview (Verus Tutorial and Reference)'
+author: 'The Verus team'
+url: https://verus-lang.github.io/verus/guide/
+site: 'verus-lang.github.io'
+captured_at: '2026-11-30T23:40:58Z'
+tags: []
+synopsis: 'The Verus guide introduces Verus, a tool for statically verifying the functional correctness of Rust code using an SMT solver, and describes the goals and structure of the tutorial.'

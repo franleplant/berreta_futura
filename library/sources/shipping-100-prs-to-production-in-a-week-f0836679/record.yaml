@@ -1,0 +1,9 @@
+id: shipping-100-prs-to-production-in-a-week-f0836679
+title: 'Shipping 100+ PRs to production in a week'
+author: 'Will Larson'
+url: https://lethain.com/passing-100-prs-in-a-week/
+site: 'lethain.com'
+captured_at: '2026-11-30T23:32:24Z'
+published_at: '2026-11-22'
+tags: []
+synopsis: 'Will Larson describes how Imprint reached 115 merged PRs in a week (170 in the peak seven-day period) by successively removing bottlenecks in deployment, context quality, issue management, cloud agent orchestration, review, verification, and work supply.'

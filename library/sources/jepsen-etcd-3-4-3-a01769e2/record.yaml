@@ -1,0 +1,9 @@
+id: jepsen-etcd-3-4-3-a01769e2
+title: 'Jepsen: etcd 3.4.3'
+author: 'Kyle Kingsbury'
+url: https://jepsen.io/analyses/etcd-3.4.3
+site: 'jepsen.io'
+captured_at: '2026-11-30T23:38:44Z'
+published_at: '2020-01-30'
+tags: []
+synopsis: 'Jepsen''s analysis of etcd 3.4.3 found key-value operations strict serializable and watches ordered, but etcd locks do not guarantee mutual exclusion, worsened by a bug that skipped lease validity checks after waiting for a lock.'

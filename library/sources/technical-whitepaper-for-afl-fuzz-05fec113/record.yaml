@@ -1,0 +1,8 @@
+id: technical-whitepaper-for-afl-fuzz-05fec113
+title: 'Technical "whitepaper" for afl-fuzz'
+author: 'Michał Zalewski'
+url: https://lcamtuf.coredump.cx/afl/technical_details.txt
+site: 'lcamtuf.coredump.cx'
+captured_at: '2026-12-01T00:03:59Z'
+tags: []
+synopsis: 'A technical overview of how American Fuzzy Lop (afl-fuzz) works, covering its edge-coverage instrumentation, queue evolution, corpus culling, trimming, mutation strategies, dictionaries, crash de-duplication, fork server, parallelization, QEMU binary-only mode, and the afl-analyze tool.'

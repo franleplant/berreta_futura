@@ -1,0 +1,9 @@
+id: how-open-source-projects-are-using-kani-to-write-256c6476
+title: 'How Open Source Projects are Using Kani to Write Better Software in Rust'
+author: 'Rahul Kumar'
+url: https://aws.amazon.com/blogs/opensource/how-open-source-projects-are-using-kani-to-write-better-software-in-rust/
+site: 'Amazon Web Services'
+captured_at: '2026-11-30T23:35:56Z'
+published_at: '2023-11-06'
+tags: []
+synopsis: 'The article describes how open source projects such as Firecracker, hifitime, and s2n-quic use the Kani Rust Verifier, an AWS-developed automated reasoning tool, to find bugs and verify properties of Rust code, and how Kani integrates with Bolero and ChatGPT.'

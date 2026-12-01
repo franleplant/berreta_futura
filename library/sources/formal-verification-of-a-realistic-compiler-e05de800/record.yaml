@@ -1,0 +1,8 @@
+id: formal-verification-of-a-realistic-compiler-e05de800
+title: 'Formal verification of a realistic compiler'
+author: 'Xavier Leroy'
+url: https://xavierleroy.org/publi/compcert-CACM.pdf
+site: 'xavierleroy.org'
+captured_at: '2026-11-30T23:48:37Z'
+tags: []
+synopsis: 'This paper reports on the development and formal verifica-tion (proof of semantic preservation) of CompCert, a com-piler from Clight (a large subset of the C programming lan-guage) to PowerPC assembly code, using the Coq proof as-sistant both for programming the'

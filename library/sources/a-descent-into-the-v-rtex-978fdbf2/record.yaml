@@ -1,0 +1,9 @@
+id: a-descent-into-the-v-rtex-978fdbf2
+title: 'A Descent Into the Vörtex'
+author: 'Oskar Wickström'
+url: https://tigerbeetle.com/blog/2025-02-13-a-descent-into-the-vortex/
+site: 'tigerbeetle.com'
+captured_at: '2026-11-30T23:40:53Z'
+published_at: '2025-02-13'
+tags: []
+synopsis: 'TigerBeetle introduces Vortex, an intentionally non-deterministic, generative full-system test harness that runs production binaries and client libraries under fault injection, and reports that it has already found two bugs in four months.'

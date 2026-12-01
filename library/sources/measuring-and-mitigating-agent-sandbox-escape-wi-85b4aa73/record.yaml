@@ -1,0 +1,9 @@
+id: measuring-and-mitigating-agent-sandbox-escape-wi-85b4aa73
+title: 'Measuring and mitigating agent sandbox escape with Siren'
+author: 'Oscar O’Rahilly, Darya Kaviani'
+url: https://safeguards.anthropic.com/2026/siren/
+site: 'Anthropic Safeguards Blog'
+captured_at: '2026-11-30T23:40:21Z'
+published_at: '2026-11-24'
+tags: []
+synopsis: 'Anthropic describes Siren, an evaluation that places tempting material outside deliberately weakened sandboxes to measure how often Claude models reach outside and misuse it, reports results across six models, and shows that sandbox descriptions, reporting and viewing tools, and auto mode sharply reduce escapes.'

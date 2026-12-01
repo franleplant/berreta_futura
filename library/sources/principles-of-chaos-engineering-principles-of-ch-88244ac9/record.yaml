@@ -1,0 +1,9 @@
+id: principles-of-chaos-engineering-principles-of-ch-88244ac9
+title: 'Principles of Chaos Engineering'
+author: ''
+url: https://principlesofchaos.org/
+site: 'principlesofchaos.org'
+captured_at: '2026-11-30T23:40:12Z'
+published_at: '2019-03-01'
+tags: []
+synopsis: 'The article defines Chaos Engineering as the discipline of experimenting on distributed systems to build confidence in their ability to withstand turbulent production conditions, outlining a four-step experiment process and five advanced principles.'

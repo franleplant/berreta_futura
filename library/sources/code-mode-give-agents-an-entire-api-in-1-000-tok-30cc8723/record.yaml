@@ -1,0 +1,9 @@
+id: code-mode-give-agents-an-entire-api-in-1-000-tok-30cc8723
+title: 'Code Mode: give agents an entire API in 1,000 tokens'
+author: 'Matt Carey'
+url: https://blog.cloudflare.com/code-mode-mcp/
+site: 'Cloudflare Blog'
+captured_at: '2026-11-30T23:36:57Z'
+published_at: '2026-02-20'
+tags: []
+synopsis: 'Cloudflare introduces an MCP server for its entire API that uses server-side Code Mode, exposing just two tools, search() and execute(), at a fixed cost of around 1,000 tokens instead of an estimated 1.17 million, and open-sources a Code Mode SDK.'
