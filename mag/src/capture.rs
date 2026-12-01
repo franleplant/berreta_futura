@@ -19,8 +19,27 @@ static HTML_ENTITY: LazyLock<Regex> =
 static SR_ONLY_SPAN: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r#"(?is)<span\b[^>]*class="[^"]*\bsr-only\b[^"]*"[^>]*>.*?</span>"#).unwrap()
 });
-static MATH_ELEMENT: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r#"(?is)<math\b[^>]*?\balttext="([^"]*)"[^>]*>.*?</math>"#).unwrap()
+static MATH_ELEMENT: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?is)<math\b([^>]*)>(.*?)</math>").unwrap());
+static MATH_ALTTEXT: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r#"\balttext="([^"]*)""#).unwrap());
+static TEX_ANNOTATION: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r#"(?is)<annotation\b[^>]*encoding="application/x-tex"[^>]*>(.*?)</annotation>"#)
+        .unwrap()
+});
+static KATEX_HTML: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r#"<span\b[^>]*class="katex-html""#).unwrap());
+static LATEX_NOTE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r#"<span\b[^>]*class="ltx_note ltx_role_footnote""#).unwrap());
+static LATEX_NOTE_MARK: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r#"(?is)<sup\b[^>]*class="ltx_note_mark"[^>]*>.*?</sup>|<span\b[^>]*class="ltx_tag ltx_tag_note"[^>]*>.*?</span>"#)
+        .unwrap()
+});
+static FOOTNOTE_REF: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r##"(?is)<sup\b[^>]*>\s*<a\b[^>]*href="#fn[^"]*"[^>]*>[^<]*</a>\s*</sup>"##).unwrap()
+});
+static TEMPLATE_SCRIPT: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r#"(?is)<script\b[^>]*\btype=["']text/template["'][^>]*>(.*?)</script>"#).unwrap()
 });
 static LATEX_BIBLIOGRAPHY: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r#"(?is)<section\b[^>]*class="[^"]*\bltx_bibliography\b[^"]*"[^>]*>.*?</section>"#)
@@ -61,7 +80,8 @@ static DATETIME_ATTR: LazyLock<Regex> =
 static NUMBERED_ITEM: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\d+\.\s").unwrap());
 static CODE_FENCE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?s)```[^\n]*\n(.*?)```").unwrap());
-static MD_LINK: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\[([^\]]*)\]\([^)]*\)").unwrap());
+static MD_LINK: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(`[^`\n]*`)|\[([^\]]*)\]\((?:[^()\s]|\([^()\s]*\))*\)").unwrap());
 static MD_IMAGE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"!\[([^\]]*)\]\([^)]*\)").unwrap());
 static REMOTE_MD_IMAGE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"!\[[^\]]*\]\((https?://[^)\s]+)\)").unwrap());
@@ -341,10 +361,11 @@ pub fn decode_entities(s: &str) -> String {
 
 static STRIP_BLOCKS: LazyLock<[(&'static str, Regex); 6]> = LazyLock::new(|| {
     ["script", "style", "svg", "noscript", "button", "head"].map(|tag| {
-        (
-            tag,
-            Regex::new(&format!(r"(?is)<{tag}\b.*?</{tag}>")).unwrap(),
-        )
+        let end = match tag {
+            "head" => r"(?:</head>|<body\b[^>]*>)",
+            _ => &format!("</{tag}>"),
+        };
+        (tag, Regex::new(&format!(r"(?is)<{tag}\b.*?{end}")).unwrap())
     })
 });
 static REGION_SEL: LazyLock<scraper::Selector> =
@@ -360,9 +381,85 @@ fn strip_block(html: &str, tag: &str) -> String {
         .into_owned()
 }
 
+fn element_end(html: &str, tag: &str) -> usize {
+    let (open, close) = (format!("<{tag}"), format!("</{tag}>"));
+    let mut depth = 0;
+    let mut at = 0;
+    while let Some(i) = html[at..].find('<').map(|i| at + i) {
+        if html[i..].starts_with(&close) {
+            depth -= 1;
+            at = i + close.len();
+            if depth == 0 {
+                return at;
+            }
+        } else {
+            depth += usize::from(
+                html[i..].starts_with(&open)
+                    && html[i + open.len()..].starts_with(|c: char| !c.is_alphanumeric()),
+            );
+            at = i + 1;
+        }
+    }
+    html.len()
+}
+
+fn lift_spans(html: &str, marker: &Regex, mut lifted: impl FnMut(&str) -> String) -> String {
+    let mut out = String::new();
+    let mut rest = html;
+    while let Some(m) = marker.find(rest) {
+        let end = m.start() + element_end(&rest[m.start()..], "span");
+        out.push_str(&rest[..m.start()]);
+        out.push_str(&lifted(&rest[m.start()..end]));
+        rest = &rest[end..];
+    }
+    out + rest
+}
+
+fn notes_after_paragraphs(html: &str) -> String {
+    let mut out = String::new();
+    let mut pending = String::new();
+    let mut rest = html;
+    loop {
+        let note = LATEX_NOTE.find(rest).map(|m| m.start());
+        match (note, rest.find("</p>")) {
+            (Some(n), close) if close.is_none_or(|c| n < c) => {
+                let end = n + element_end(&rest[n..], "span");
+                out.push_str(&rest[..n]);
+                let text = LATEX_NOTE_MARK.replace_all(&rest[n..end], "");
+                pending.push_str(&format!("<p>{text}</p>"));
+                rest = &rest[end..];
+            }
+            (_, Some(c)) => {
+                out.push_str(&rest[..c + 4]);
+                out.push_str(&std::mem::take(&mut pending));
+                rest = &rest[c + 4..];
+            }
+            _ => return out + &pending + rest,
+        }
+    }
+}
+
+fn math_as_tex(c: &regex::Captures) -> String {
+    if let Some(alt) = MATH_ALTTEXT.captures(&c[1]) {
+        return alt[1].to_string();
+    }
+    let fence = if c[1].contains(r#"display="block""#) {
+        "$$"
+    } else {
+        "$"
+    };
+    TEX_ANNOTATION.captures(&c[2]).map_or_else(
+        || c[0].to_string(),
+        |t| format!("{fence}{}{fence}", t[1].trim()),
+    )
+}
+
 fn latex_page(html: &str) -> String {
-    let html = LATEX_BIBLIOGRAPHY.replace_all(html, " ");
-    MATH_ELEMENT.replace_all(&html, "$1").into_owned()
+    let html = TEMPLATE_SCRIPT.replace_all(html, "$1");
+    let html = LATEX_BIBLIOGRAPHY.replace_all(&html, " ");
+    let html = notes_after_paragraphs(&html);
+    let html = lift_spans(&html, &KATEX_HTML, |_| String::new());
+    MATH_ELEMENT.replace_all(&html, math_as_tex).into_owned()
 }
 
 static EMBED_CARD: LazyLock<Regex> = LazyLock::new(|| {
@@ -386,6 +483,7 @@ fn print_page(html: &str) -> String {
         println!("  dropped {embeds} embed(s): link cards, videos, tweets, iframes");
     }
     let html = EMBED_CARD.replace_all(html, " ");
+    let html = FOOTNOTE_REF.replace_all(&html, "");
     let html = DRAFT_NOTE.replace_all(&html, "");
     let Some(hero) = meta_content(&html, &["og:image", "twitter:image"]) else {
         return html.into_owned();
@@ -944,7 +1042,7 @@ fn fidelity_gate(
     );
     let body = CODE_FENCE.replace_all(article, " ");
     let body = MD_IMAGE.replace_all(&body, " ");
-    let body = MD_LINK.replace_all(&body, "$1");
+    let body = unlink(&body);
 
     let page = fold_page(haystack);
     let r = recall(&body, &covers, &page);
@@ -986,8 +1084,16 @@ fn fidelity_gate(
     edge_check(article, paragraphs)
 }
 
+fn unlink(markdown: &str) -> String {
+    MD_LINK
+        .replace_all(markdown, |c: &regex::Captures| {
+            c.get(1).or(c.get(2)).map_or("", |m| m.as_str()).to_string()
+        })
+        .into_owned()
+}
+
 fn edge_check(article: &str, paragraphs: &[String]) -> Result<()> {
-    let folded = comparison_form(&MD_LINK.replace_all(article, "$1")).replace(PROSE_FOLD, "");
+    let folded = comparison_form(&unlink(article)).replace(PROSE_FOLD, "");
     let covered: Vec<bool> = paragraphs
         .iter()
         .map(|p| {
@@ -2299,6 +2405,41 @@ mod tests {
     fn latex_page_reads_math_as_tex_and_drops_the_bibliography() {
         let html = r#"<p>soft <math alttext="B_{1}" display="inline"><mi>B</mi><annotation>B_{1}</annotation></math>.</p><section id="bib" class="ltx_bibliography"><li>Ref</li></section>"#;
         assert_eq!(latex_page(html), "<p>soft B_{1}.</p> ");
+    }
+
+    #[test]
+    fn a_head_left_open_until_the_end_of_the_file_stops_at_the_body() {
+        let html = "<html><head><title>T</title><script>x</script><body><p>Kept</p></body></head>";
+        assert!(page_for_model(html).contains("<p>Kept</p>"));
+    }
+
+    #[test]
+    fn a_text_template_script_is_read_as_page_html() {
+        let html = "<div class='post-content'><script type='text/template'><p>The post</p></script></div><script>var x;</script>";
+        assert_eq!(page_text(&latex_page(html)), "The post");
+    }
+
+    #[test]
+    fn katex_reads_as_its_tex_source_once() {
+        let html = r#"<p>model <span class="katex"><span class="katex-mathml"><math><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="mord">θ</span></span></span></span> and</p><math display="block"><annotation encoding="application/x-tex">X</annotation></math>"#;
+        assert_eq!(page_text(&latex_page(html)), r"model $\theta$ and $$X$$");
+    }
+
+    #[test]
+    fn latex_footnotes_follow_their_paragraph() {
+        let html = r#"<p>Before<span class="ltx_note ltx_role_footnote"><sup class="ltx_note_mark">1</sup><span class="ltx_note_outer"><span class="ltx_note_content"><sup class="ltx_note_mark">1</sup><span class="ltx_tag ltx_tag_note">1</span>The note.</span></span></span> after.</p><p>Next.</p>"#;
+        assert_eq!(
+            page_text(&latex_page(html)),
+            "Before after. The note. Next."
+        );
+    }
+
+    #[test]
+    fn footnote_markers_leave_the_page_and_links_inside_code_stay_code() {
+        let html = r##"<p>TLA+<sup id="fnref:tla"><a class="footnote-ref" href="#fn:tla">1</a></sup> finds races.</p>"##;
+        assert_eq!(page_text(&print_page(html)), "TLA+ finds races.");
+        let md = "`[](x)` is a [ton](https://w.org/a_(b)) here";
+        assert_eq!(unlink(md), "`[](x)` is a ton here");
     }
 
     #[test]
