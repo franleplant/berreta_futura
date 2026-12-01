@@ -618,14 +618,73 @@
 
 #let cover-spine-layer(body) = place(top + left, [#block(width: COVER-W * 1pt, height: COVER-H * 1pt, body)<mag-spine>])
 
+#let cover-label-word(d, label, size, face: "bold", tracking: 1.8) = cover-run(face, size, upper(label), fill: rgb(d.color.paper), tracking: tracking, edges: ("cap-height", "baseline"))
+
 #let cover-tab(d, label) = {
-  let word = cover-run("bold", 8.5, upper(label), fill: rgb(d.color.paper), tracking: 1.8, edges: ("cap-height", "baseline"))
+  let word = cover-label-word(d, label, 8.5)
   let (w, h) = (measure(word).width.pt() - 1.8, measure(word).height.pt())
   let (pad-x, pad-y) = (12, 7)
   let x = COVER-W - w - 2 * pad-x
   cover-put(x, 22, cover-box(w + 2 * pad-x + 1.5, h + 2 * pad-y, fill: rgb(d.color.orange)))
   cover-put(x + pad-x, 22 + pad-y, word)
 }
+
+#let cover-sash(d, label) = {
+  let word = cover-label-word(d, label, 11, tracking: 2.2)
+  let (w, h) = (240, 30)
+  let (cx, cy) = (COVER-W - 52, 52)
+  cover-put(0, 0, block(width: COVER-W * 1pt, height: COVER-H * 1pt, clip: true,
+    cover-put(cx - w / 2, cy - h / 2, rotate(45deg, origin: center + horizon, box(width: w * 1pt, height: h * 1pt, fill: rgb(d.color.orange), stroke: (top: 0.8pt + rgb(d.color.paper), bottom: 0.8pt + rgb(d.color.paper)), align(center + horizon, word))))))
+}
+
+#let cover-seal(d, label) = {
+  let words = upper(label).split(" ")
+  let r = 40
+  let (cx, cy) = (COVER-W - 62, 128)
+  let lines = stack(dir: ttb, spacing: 10pt,
+    align(center, cover-run("display", 17, words.first(), fill: rgb(d.color.paper), tracking: 0.6, edges: ("cap-height", "baseline"))),
+    ..words.slice(1).map(w => align(center, cover-run("bold", 7.5, w, fill: rgb(d.color.paper), tracking: 2.4, edges: ("cap-height", "baseline")))))
+  cover-put(cx - r, cy - r, rotate(-12deg, box(width: 2 * r * 1pt, height: 2 * r * 1pt, {
+    place(circle(radius: r * 1pt, fill: rgb(d.color.orange)))
+    place(dx: 4pt, dy: 4pt, circle(radius: (r - 4) * 1pt, stroke: (paint: rgb(d.color.paper), thickness: 0.9pt, dash: "dotted")))
+    place(center + horizon, lines)
+  })))
+}
+
+#let cover-banner(d, label) = {
+  let unit = upper(label) + "  \u{2022}  "
+  let one = cover-width("bold", 7.5, unit, tracking: 1.8)
+  let run = cover-run("bold", 7.5, unit * int((COVER-W - d.spine.wrap) / one), fill: rgb(d.color.paper), tracking: 1.8, edges: ("cap-height", "baseline"))
+  let h = 17
+  cover-put(0, 0, block(width: COVER-W * 1pt, height: h * 1pt, fill: rgb(d.color.orange), clip: true, place(dx: (d.spine.wrap + 8) * 1pt, dy: ((h - measure(run).height.pt()) / 2) * 1pt, run)))
+}
+
+#let cover-strip(d, label) = {
+  let word = cover-label-word(d, label, 8, tracking: 2.6)
+  let (w, h) = (measure(word).width.pt(), measure(word).height.pt())
+  let band = 18
+  let x = d.spine.wrap
+  cover-put(x, 0, cover-box(band, COVER-H, fill: rgb(d.color.orange)))
+  cover-put(x + (band - h) / 2, COVER-H / 2 - w / 2, rotate(-90deg, reflow: true, word))
+}
+
+#let cover-stamp(d, label) = {
+  let ink = rgb(d.color.orange)
+  let word = cover-run("display", 46, upper(label.split(" ").first()), fill: ink, tracking: 1.5, edges: ("cap-height", "baseline"))
+  let rest = cover-run("bold", 9, upper(label.split(" ").slice(1).join(" ")), fill: ink, tracking: 4, edges: ("cap-height", "baseline"))
+  let body = box(inset: (x: 12pt, y: 9pt), stroke: 2.6pt + ink, radius: 3pt, stack(dir: ttb, spacing: 14pt, align(center, word), align(center, rest)))
+  let (w, h) = (measure(body).width.pt(), measure(body).height.pt())
+  cover-put(COVER-W - w - 34, 92, rotate(-9deg, reflow: false, body))
+}
+
+#let cover-plate-label(d, label) = {
+  let word = cover-run("display", 15, upper(label), fill: rgb(d.color.paper), tracking: 0.4, edges: ("cap-height", "baseline"))
+  let (w, h) = (measure(word).width.pt(), measure(word).height.pt())
+  let plate = skew(ax: -12deg, box(fill: rgb(d.color.orange), inset: (x: 9pt, y: 6pt), stroke: 1.4pt + rgb(d.color.ink), word))
+  cover-put(112, 93, plate)
+}
+
+#let COVER-LABELS = (tab: cover-tab, plate: cover-plate-label, sash: cover-sash, seal: cover-seal, banner: cover-banner, strip: cover-strip, stamp: cover-stamp)
 
 #let cover-front-page(spec) = {
   let d = spec.design
@@ -634,7 +693,13 @@
   let modes = (framed: cover-framed, footer_caption: cover-caption, honored_plate: cover-plate)
   assert(spec.layout in modes, message: "Unknown cover layout '" + spec.layout + "': expected framed, footer_caption, or honored_plate")
   (modes.at(spec.layout))(d, spec.text, spec)
-  if spec.text.at("label", default: none) != none { cover-tab(d, spec.text.label) }
+  let label = spec.text.at("label", default: none)
+  if label != none {
+    let style = spec.text.at("label_style", default: none)
+    let style = if style == none { "tab" } else { style }
+    assert(style in COVER-LABELS, message: "Unknown cover label_style '" + style + "': expected " + COVER-LABELS.keys().join(", "))
+    (COVER-LABELS.at(style))(d, label)
+  }
   cover-spine-layer({
     cover-put(-1.5, -1.5, cover-box(d.spine.wrap + 1.5, COVER-H + 3, fill: rgb(d.color.at(d.spine.color))))
     cover-spine-ticks(d, cover-spine-mm(d) * 36 / 25.4)

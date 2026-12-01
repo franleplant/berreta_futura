@@ -62,6 +62,7 @@ rows! {
         headline: Option<String>,
         deck: Option<String>,
         edition_label: Option<String>,
+        label_style: Option<String>,
         back_text: Option<String>,
         endpaper_path: Option<String>,
         footer_caption: Option<String>,
