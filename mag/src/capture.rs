@@ -38,6 +38,7 @@ static LATEX_NOTE_MARK: LazyLock<Regex> = LazyLock::new(|| {
 static FOOTNOTE_REF: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r##"(?is)<sup\b[^>]*>\s*<a\b[^>]*href="#fn[^"]*"[^>]*>[^<]*</a>\s*</sup>"##).unwrap()
 });
+static PLAIN_BREAK: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\n[ \t]*\n").unwrap());
 static TEMPLATE_SCRIPT: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r#"(?is)<script\b[^>]*\btype=["']text/template["'][^>]*>(.*?)</script>"#).unwrap()
 });
@@ -160,7 +161,31 @@ pub(crate) fn curl_text(url: &str) -> Result<String> {
     }
     let split = out.stdout.iter().rposition(|b| *b == b'\n').unwrap_or(0);
     let (body, content_type) = out.stdout.split_at(split);
-    decode_page(body, &String::from_utf8_lossy(content_type))
+    let content_type = String::from_utf8_lossy(content_type);
+    let page = decode_page(body, &content_type)?;
+    Ok(match content_type.trim().starts_with("text/plain") {
+        true => plain_as_html(&page),
+        false => page,
+    })
+}
+
+fn plain_as_html(text: &str) -> String {
+    let escaped = text
+        .replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('\r', "");
+    let title = escaped
+        .lines()
+        .find(|l| l.chars().any(char::is_alphanumeric))
+        .unwrap_or("")
+        .trim();
+    let blocks: String = PLAIN_BREAK
+        .split(&escaped)
+        .filter(|b| !b.trim().is_empty())
+        .map(|b| format!("<p>{}</p>\n", b.trim_end()))
+        .collect();
+    format!("<html><head><title>{title}</title></head><body><main>\n{blocks}</main></body></html>")
 }
 
 fn declared_charset(body: &[u8], content_type: &str) -> Option<String> {
@@ -2411,6 +2436,14 @@ mod tests {
     fn a_head_left_open_until_the_end_of_the_file_stops_at_the_body() {
         let html = "<html><head><title>T</title><script>x</script><body><p>Kept</p></body></head>";
         assert!(page_for_model(html).contains("<p>Kept</p>"));
+    }
+
+    #[test]
+    fn a_plain_text_page_reads_as_escaped_paragraphs_titled_by_its_first_words() {
+        let html =
+            plain_as_html("=====\nThe <title>\n=====\n\n  x = <RANDOM>;\n  \nNext & last.\n");
+        assert_eq!(page_title(&html).as_deref(), Some("The <title>"));
+        assert!(page_text(&html).ends_with("===== x = <RANDOM>; Next & last."));
     }
 
     #[test]
