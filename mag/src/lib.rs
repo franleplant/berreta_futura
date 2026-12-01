@@ -8,6 +8,7 @@ pub mod cards;
 pub mod cover;
 pub mod critic;
 mod curate;
+pub mod gate;
 pub mod highlight;
 pub mod impose;
 pub mod model;

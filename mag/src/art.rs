@@ -113,7 +113,7 @@ pub struct CastCheckArgs {
     pub model: String,
 }
 
-static YAML_FENCE: LazyLock<Regex> =
+pub(crate) static YAML_FENCE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?s)```ya?ml\s*\n(.*?)```").unwrap());
 static KEBAB_ID: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^[a-z0-9]+(-[a-z0-9]+)*$").unwrap());
@@ -944,6 +944,7 @@ struct ShowcaseItem {
     selected: bool,
     picked: bool,
     verdicts: Vec<MemberVerdict>,
+    off_style: Vec<String>,
 }
 
 impl ShowcaseItem {
@@ -991,6 +992,7 @@ fn collect_showcase_items(edition_dir: &Path, selected: &[String]) -> Result<Vec
         } else {
             HashMap::new()
         };
+        let style = crate::gate::read_style_round(round_dir)?;
         let generated = round.get("generated").and_then(|v| v.as_sequence());
         for item in generated.into_iter().flatten() {
             let ok = item
@@ -1025,6 +1027,7 @@ fn collect_showcase_items(edition_dir: &Path, selected: &[String]) -> Result<Vec
                 selected: selected.contains(&repo_path),
                 picked: false,
                 verdicts: checks.get(file).cloned().unwrap_or_default(),
+                off_style: style.results.get(file).cloned().unwrap_or_default(),
             });
         }
     }
@@ -1069,6 +1072,7 @@ fn pick_items(edition_dir: &Path, items: &[ShowcaseItem]) -> Result<Vec<Showcase
                     selected: true,
                     picked: true,
                     verdicts: Vec::new(),
+                    off_style: Vec::new(),
                 })
         })
         .collect())
@@ -1379,6 +1383,35 @@ fn cover_previews(edition_dir: &Path, items: &[ShowcaseItem]) -> HashMap<String,
     previews
 }
 
+fn showcase_badges(item: &ShowcaseItem, off: &[&str]) -> String {
+    let style: Vec<&str> = item
+        .off_style
+        .iter()
+        .map(|f| f.split(" (").next().unwrap_or(f))
+        .collect();
+    [
+        (
+            item.selected,
+            "badge",
+            "SELECTED in edition.yaml".to_string(),
+        ),
+        (
+            !off.is_empty(),
+            "offbadge",
+            format!("OFF-MODEL: {}", off.join(", ")),
+        ),
+        (
+            !style.is_empty(),
+            "offbadge stylebadge",
+            format!("OFF-STYLE: {}", style.join(", ")),
+        ),
+    ]
+    .into_iter()
+    .filter(|(shown, _, _)| *shown)
+    .map(|(_, class, text)| format!("<span class=\"{class}\">{}</span>\n", escape_html(&text)))
+    .collect()
+}
+
 fn showcase_figure(item: &ShowcaseItem, edition_dir: &Path, preview: Option<&Preview>) -> String {
     let off: Vec<&str> = item
         .verdicts
@@ -1390,7 +1423,7 @@ fn showcase_figure(item: &ShowcaseItem, edition_dir: &Path, preview: Option<&Pre
     if item.selected {
         classes.push("selected");
     }
-    if !off.is_empty() {
+    if !off.is_empty() || !item.off_style.is_empty() {
         classes.push("offmodel");
     }
     let repo_path = format!("{}/art/{}", edition_dir.display(), item.rel());
@@ -1414,15 +1447,7 @@ fn showcase_figure(item: &ShowcaseItem, edition_dir: &Path, preview: Option<&Pre
         escape_html(&slot),
         escape_html(&format!("{} v{}", item.brief_id, item.variant))
     );
-    if item.selected {
-        html += "<span class=\"badge\">SELECTED in edition.yaml</span>\n";
-    }
-    if !off.is_empty() {
-        html += &format!(
-            "<span class=\"offbadge\">OFF-MODEL: {}</span>\n",
-            escape_html(&off.join(", "))
-        );
-    }
+    html += &showcase_badges(item, &off);
     let shown = match preview {
         Some(Ok(href)) => href.as_str(),
         _ => full.as_str(),
@@ -1455,11 +1480,12 @@ fn showcase_figure(item: &ShowcaseItem, edition_dir: &Path, preview: Option<&Pre
          <button data-copy=\"path\">copy path</button></div>\n",
         escape_html(&full)
     );
-    if !item.verdicts.is_empty() {
+    if !item.verdicts.is_empty() || !item.off_style.is_empty() {
         let lines: Vec<String> = item
             .verdicts
             .iter()
             .map(|v| format!("{}: {}, {}", v.name, v.verdict, v.reason))
+            .chain(item.off_style.iter().map(|f| format!("off style: {f}")))
             .collect();
         html += &format!(
             "<div class=\"verdicts\">{}</div>\n",
@@ -1508,6 +1534,7 @@ const SHOWCASE_CSS: &str = "<style>\n\
             padding: 0.15rem 0.5rem; border-radius: 999px; pointer-events: none; }\n\
         .badge { top: 0.4rem; right: 0.4rem; background: #4a4; color: #041; }\n\
         .offbadge { top: 0.4rem; left: 0.4rem; background: #c73; color: #310; }\n\
+        .stylebadge { top: auto; bottom: 0.4rem; max-width: 90%; }\n\
         .errbadge { bottom: 0.4rem; left: 0.4rem; background: #d33; color: #fff; }\n\
         figcaption { margin-top: 0.5rem; font-size: 0.85rem; }\n\
         figcaption span { display: block; color: #777; font-size: 0.72rem; }\n\
@@ -2366,6 +2393,7 @@ pub fn cast_check_run(args: &CastCheckArgs) -> Result<i32> {
         if !check_round(round_dir, &cast, &license, model)? {
             exit = 1;
         }
+        check_style(round_dir, &cast, &direction_text)?;
     }
     let showcase = write_showcase(&edition_dir, &edition_label)?;
     println!("showcase: {}", showcase.display());
@@ -2978,50 +3006,6 @@ fn card_round(opts: &ArtRun, edition_dir: &Path, edition_label: &str) -> Result<
     launch(opts, &briefs, &round_dir, edition_dir, edition_label)
 }
 
-const ANATOMY_PROMPT: &str = "You check generated illustrations for broken anatomy before they \
-     go to print. Look at the attached image (if it is not attached, view it with the Read tool \
-     at the path below). List every hand you can see, including hands holding props and robot \
-     mitts. For each hand, follow its wrist back along a visible arm or sleeve to a shoulder and \
-     name the character it belongs to. A hand is broken when no continuous arm connects it to a \
-     shoulder, when one character has more than two hands, when an arm leaves the body somewhere \
-     no shoulder is, or when fingers are fused, extra, or missing. Reply with exactly one fenced \
-     yaml block:\n```yaml\nhands:\n- owner: <character>\n  traced: true | false\n  note: \
-     where the arm runs, or what breaks\nverdict: clean | broken\nreason: one short sentence\n```";
-
-#[derive(Deserialize)]
-struct AnatomyReply {
-    hands: Vec<HandTrace>,
-    verdict: String,
-    reason: String,
-}
-
-#[derive(Deserialize)]
-struct HandTrace {
-    traced: bool,
-    note: String,
-}
-
-fn parse_anatomy(reply: &str) -> Result<Option<String>> {
-    let body = YAML_FENCE
-        .captures_iter(reply)
-        .last()
-        .and_then(|c| c.get(1))
-        .map_or(reply, |m| m.as_str());
-    let doc: AnatomyReply =
-        serde_norway::from_str(body).context("anatomy reply is not the yaml asked for")?;
-    let untraced: Vec<&str> = doc
-        .hands
-        .iter()
-        .filter(|h| !h.traced)
-        .map(|h| h.note.as_str())
-        .collect();
-    Ok(match (doc.verdict.as_str(), untraced.is_empty()) {
-        ("clean", true) => None,
-        _ if untraced.is_empty() => Some(doc.reason),
-        _ => Some(untraced.join("; ")),
-    })
-}
-
 fn anatomy_gate(edition_dir: &Path) -> Result<()> {
     let text = read(&edition_dir.join("edition.yaml"))?;
     let picks: Vec<PathBuf> = art_slots(&serde_norway::from_str(&text)?)
@@ -3034,57 +3018,12 @@ fn anatomy_gate(edition_dir: &Path) -> Result<()> {
         })
         .map(|(_, p)| Path::new(&p).canonicalize())
         .collect::<std::io::Result<_>>()?;
-    if art_direction_section(&text)?.is_none() || picks.is_empty() {
-        return Ok(());
-    }
-    println!(
-        "checking {} pick(s) for broken anatomy with opus",
-        picks.len()
-    );
-    let model = ModelSpec::parse("opus")?;
-    let caller = Caller::new(&edition_dir.join("art"));
-    let outcomes = parallel(&picks, |pick| {
-        let cache = pick.with_extension("anatomy.yaml");
-        if let Ok(cached) = read(&cache) {
-            return Ok(serde_norway::from_str::<Option<String>>(&cached)?);
+    match art_direction_section(&text)? {
+        Some((_, direction)) if !picks.is_empty() => {
+            crate::gate::gate_picks(edition_dir, &picks, &direction)
         }
-        let prompt = format!("{ANATOMY_PROMPT}\n\nImage: {}", pick.display());
-        let judge = |n: u8| {
-            caller.call_with_parse_images(
-                &format!("anatomy {n} {}", pick.display()),
-                &model,
-                &prompt,
-                std::slice::from_ref(pick),
-                parse_anatomy,
-            )
-        };
-        let verdict = match (judge(1)?, judge(2)?) {
-            (Some(first), Some(_)) => Some(first),
-            (Some(only), None) | (None, Some(only)) => {
-                println!(
-                    "  warning: one of two judges doubts {}: {only}",
-                    pick.display()
-                );
-                None
-            }
-            (None, None) => None,
-        };
-        write_atomic(&cache, serde_norway::to_string(&verdict)?)?;
-        Ok(verdict)
-    });
-    let mut bad = Vec::new();
-    for (pick, outcome) in picks.iter().zip(outcomes) {
-        if let Some(reason) = outcome? {
-            bad.push(format!("  {}: {reason}", pick.display()));
-        }
+        _ => Ok(()),
     }
-    if !bad.is_empty() {
-        bail!(
-            "these picks have broken anatomy; pick another variant in the showcase:\n{}",
-            bad.join("\n")
-        );
-    }
-    Ok(())
 }
 
 fn promote_picks(edition_dir: &Path, edition_label: &str) -> Result<i32> {
@@ -3123,8 +3062,28 @@ fn check_cast(edition_dir: &Path, round_dir: &Path) -> Result<()> {
             &cast_license(&direction)?,
             &ModelSpec::parse("sonnet")?,
         )?;
+        check_style(round_dir, &cast, &direction)?;
     }
     Ok(())
+}
+
+fn check_style(round_dir: &Path, cast: &[CastMember], direction: &str) -> Result<()> {
+    let files: Vec<String> = check_targets(round_dir, cast)?
+        .into_iter()
+        .filter(|t| {
+            matches!(
+                t.purpose,
+                ArtPurpose::Opener | ArtPurpose::Tail | ArtPurpose::Closing
+            )
+        })
+        .map(|t| t.file)
+        .collect();
+    crate::gate::style_round(
+        round_dir,
+        &files,
+        direction,
+        &ModelSpec::parse(crate::gate::STYLE_JUDGE)?,
+    )
 }
 
 fn generate_and_finish(
@@ -3160,7 +3119,7 @@ fn generate_and_finish(
         println!("  {} [{}]: {ok} ok, {fail} failed", brief.id, brief.purpose);
     }
     println!(
-        "\nnext:\n  1. off-model and malformed candidates are badged in the showcase (cast-check ran on this round)\n  \
+        "\nnext:\n  1. off-model, malformed, and off-style candidates are badged in the showcase (cast-check and style-check ran on this round; promote refuses off-style picks)\n  \
          2. the agent picks opener_art.path, tail_art_path, and closing_plates itself (skip badged candidates) and writes them into edition.yaml; \
          the editor picks cover.art_path, cover.endpaper_path, and card_art_path in editions/{edition_label}/art/showcase.html and gives the final ok on all of it; \
          rounds stay local, out of git\n  \
@@ -3682,6 +3641,11 @@ mod tests {
         .unwrap();
         fs::write(round.join("cover-wildcard-v1.png"), b"png").unwrap();
         fs::write(round.join("opener-a-v1.png"), b"png").unwrap();
+        fs::write(
+            round.join("style-check.yaml"),
+            "key: k\nresults:\n  opener-a-v1.png: ['top tshirt (bare forearms)']\n",
+        )
+        .unwrap();
         let selected_path = format!(
             "{}/art/rounds/2026-01-01T00-00-00/opener-a-v1.png",
             ed.to_string_lossy()
@@ -3716,6 +3680,11 @@ mod tests {
 
         assert!(html.contains("none generated yet"), "{html}");
         assert_eq!(html.matches("PREVIEW FAILED").count(), 1, "{html}");
+        assert!(html.contains("OFF-STYLE: top tshirt</span>"), "{html}");
+        assert!(
+            html.contains("off style: top tshirt (bare forearms)"),
+            "{html}"
+        );
     }
 
     #[test]

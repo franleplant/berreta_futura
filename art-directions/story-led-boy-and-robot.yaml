@@ -38,6 +38,28 @@ direction:
       ponytail with straight bangs; soft rose-pink pinafore dress with side pockets over a white
       short-sleeve top; white socks, muted-green flat shoes. Calm and observant. Always this
       outfit. Never twin pigtails, never a hat, never glasses.'
+  style_check:
+  - id: pedro_top
+    question: What is Pedro, the boy with black hair and round glasses, wearing on his upper body?
+    pass:
+      sweater: a knit crew-neck sweater with long sleeves, ribbed cuffs, and a ribbed collar, as on the model sheet
+      other: clothing the scene calls for that leaves the forearms covered, such as pajamas, a coat, or a costume
+    fail:
+      tshirt: a short-sleeve T-shirt, or any top that leaves his forearms bare
+  - id: maro_pouch
+    question: How is the coral pouch carried on Maro, the small white robot?
+    pass:
+      pocket: a pocket fixed straight onto his body at any height, tools poking out of its top, with no strap or belt, as on the model sheet
+      none: there is no pouch, or the front of his body is turned away or covered
+    fail:
+      belt_pouch: a pouch or bag hung from a strap or belt that you can see running around his waist
+  - id: eyes
+    question: How are Pedro's and Flopaz's eyes drawn?
+    pass:
+      manga: large eyes with dark irises and clear white highlight dots, as on the model sheet
+      closed: both children have their eyes closed or hidden
+    fail:
+      dots: small solid dark dots or ovals with no white highlight
   cast_license:
     cover: >-
       The cast_poster cover branch carries the closing-plate license at its grandest: mood and

@@ -1,8 +1,8 @@
 use anyhow::Result;
 use clap::{Parser, Subcommand};
 use mag::{
-    anchors, art, book, capture, cards, observe, plan_cmd, print_cmd, produce, publish, render,
-    site, sourcecodes, translate,
+    anchors, art, book, capture, cards, gate, observe, plan_cmd, print_cmd, produce, publish,
+    render, site, sourcecodes, translate,
 };
 use std::path::Path;
 use std::time::Instant;
@@ -40,9 +40,12 @@ enum Cmd {
     /// Generate cast model-sheet candidates for an art direction (no brief-writer call;
     /// human approves by pointing the cast's `reference:` at the chosen variant)
     CastSheet(art::CastSheetArgs),
-    /// Judge an edition's generated candidates against the cast canon (advisory:
-    /// writes cast-check.yaml into the round, badges off-model images in the showcase)
+    /// Judge an edition's generated candidates against the cast canon and the house style (advisory:
+    /// writes cast-check.yaml and style-check.yaml into the round, badges OFF-MODEL and OFF-STYLE in the showcase)
     CastCheck(art::CastCheckArgs),
+    /// Judge image files with the art gates promote runs: house style against the model sheet
+    /// (two haiku judges) and, with --anatomy, broken hands (two opus judges)
+    ArtCheck(gate::ArtCheckArgs),
     /// Write editions/<edition>/source-codes: one QR SVG per source for the web
     /// edition and codes.json with the print fit (run after picking opener art, before render)
     SourceCodes(sourcecodes::SourceCodesArgs),
@@ -85,6 +88,7 @@ fn cmd_meta(cmd: &Cmd) -> (&'static str, Option<String>) {
         Cmd::Art(a) => ("art", Some(a.edition.clone())),
         Cmd::CastSheet(_) => ("cast-sheet", None),
         Cmd::CastCheck(a) => ("cast-check", Some(a.edition.clone())),
+        Cmd::ArtCheck(_) => ("art-check", None),
         Cmd::SourceCodes(a) => ("source-codes", Some(a.edition.clone())),
         Cmd::Anchors(a) => ("anchors", Some(a.edition.clone())),
         Cmd::Render(a) => ("render", a.edition.clone()),
@@ -117,6 +121,7 @@ fn dispatch(cmd: Cmd) -> Result<i32> {
         Cmd::Art(args) => art::run(&args),
         Cmd::CastSheet(args) => art::cast_sheet_run(&args),
         Cmd::CastCheck(args) => art::cast_check_run(&args),
+        Cmd::ArtCheck(args) => gate::art_check_run(&args),
         Cmd::SourceCodes(args) => sourcecodes::run(&args),
         Cmd::Anchors(args) => anchors::run(&args),
         Cmd::Render(args) => render::run(&args),
