@@ -1,9 +1,9 @@
 piece: fault-injection-chaos-engineering-and-jepsen
 mode: guide
-words: 2130
-draft_words: 2130
-trim_passes: 0
+words: 1453
+draft_words: 2047
+trim_passes: 1
 em_dash_fixes: 0
-code_blocks: 1
-invented_code_blocks: 1
+code_blocks: 0
+invented_code_blocks: 0
 state: written

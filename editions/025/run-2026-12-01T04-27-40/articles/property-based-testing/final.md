@@ -9,123 +9,91 @@ content_mode: guide
 label: GUIDE
 ---
 
-An ordinary test checks one case: `reverse([1, 2, 3])` should give `[3, 2, 1]`. A property-based test states a rule meant to hold for every input, such as "decoding what you encoded gives back the original," and lets a library generate hundreds of inputs to try to break it. When an input breaks it, the library shrinks that input to the smallest one it can find, so you see the cause and little else. The method finds edge cases nobody thought to write, and it costs very little code. Its price is that you must be able to say what "correct" means without rewriting the program. A green run means the rule held for the inputs tried. It says nothing about rules you never wrote or inputs the generator never makes.
+A unit test checks one example: this input, that output. A property-based test states a rule that should hold for every input, such as "decoding what I encoded gives back the original", and lets a library generate hundreds of inputs to try to break it. When an input breaks the rule, the library shrinks it to the smallest version that still fails, so the cause is plain to see. The method finds edge cases nobody thought to write down, for a few lines of code. Its limit is that you must be able to state the rule. A passing run means the rule survived the inputs the tool tried. It says nothing about rules you never wrote.
 
-## From a story to a claim
+## Examples claim more than they show
 
-David MacIver, who wrote the Python library Hypothesis, starts from a typical test. A project has a collaborator limit; the test creates a project with a limit of 3, adds three users named alex, kim and pat at the same email domain, and checks that all three are on the team. It is called `test_can_add_users_up_to_collaborator_limit`.
+David MacIver, who wrote the Python library Hypothesis, gives a typical test. It creates a project with a collaborator limit of 3, adds three users with addresses at one domain, and checks they are all on the team. It is called `test_can_add_users_up_to_collaborator_limit`.
 
-The name makes a general claim. The test checks one instance of it. MacIver's point is that example-based tests "make far stronger claims than they are actually able to demonstrate." We treat them as specifications, but they are stories, full of details whose relevance nobody states. Does the limit have to be 3? Does the shared domain matter? The test does not say.
+The name makes a general claim. The test checks one case. A truthful name would mention three users, one domain and a limit of 3. Nothing in the test tells the reader which of those details matter. MacIver puts it this way: we treat tests as specifications, but they are stories.
 
-The property-based version lets those details vary:
+A property-based version lets the irrelevant details vary. The project name becomes any string. The users become any list of users with distinct emails, and the limit becomes the length of that list. The test now says what was meant.
 
-```python
-@given(text(), lists(models(User), unique_by=lambda u: u.email))
-def test_can_add_users_up_to_collaborator_limit(self, project_name, collaborators):
-    project = Project.create(name=project_name,
-                             collaborator_limit=len(collaborators))
-    for c in collaborators:
-        project.add_user(c)
-    for c in collaborators:
-        self.assertTrue(project.team_contains(c))
-```
+## How it works
 
-Any name, any list of users with distinct emails, a limit equal to their number. The test now says what it means.
+A **property** is a statement that must be true for every input in some range. A **generator** produces random inputs in that range; Hypothesis calls generators **strategies**. A **counterexample** is an input that makes the property false. **Shrinking** is the search for a smaller counterexample that still fails.
 
-Three terms:
-
-- A **property** is a statement that should be true for every valid input.
-- A **generator** produces random inputs of a given shape. Hypothesis calls its generators **strategies**: `text()` for strings, `lists(floats())` for lists of floats, and so on, composed like building blocks.
-- **Shrinking** is the search, after a failure, for a smaller input that still fails.
-
-## How a run works
-
-The commonest first property is the round trip: serialize, deserialize, compare. MacIver recommends it from the start, because nearly every application serializes its state somewhere and that code usually has bugs.
+Here is a test from MacIver's work on the version control tool Mercurial:
 
 ```python
-@given(datetimes())
-def test_can_parse_iso_format(dt):
-    formatted = dt.isoformat()
-    assert formatted == parse(formatted).isoformat()
+from hypothesis import given
+from hypothesis.strategies import binary
+
+@given(binary())
+def test_decode_inverts_encode(s):
+    assert fromutf8b(toutf8b(s)) == s
 ```
 
-Run against the `dateutil` library, this test failed on `0005-01-01T00:00:05`, which the parser read as `0001-05-01T00:00:05`, swapping year and month. The bug appears only when the year equals the second. MacIver judges it very unlikely that a human tester would have found it.
+`@given(binary())` says: run this for arbitrary byte strings. This test found two bugs in Mercurial.
 
-When Hypothesis runs a test, it:
+When a test runs, Hypothesis first tries any failing example saved from a previous run. If there is none, it generates inputs looking for one. If it finds one, it shrinks it and reports the result. Because failures are saved, a bug does not disappear by luck on the next run. MacIver calls this repeatable random testing.
 
-1. Checks its local database for an input that failed before.
-2. If none, tries to generate a failing input.
-3. If it finds none, passes the test.
-4. If it finds one, shrinks it.
-5. Reports the shrunk input.
-
-The first step matters. Once a failure is found, the test keeps failing on it until the bug is fixed. MacIver calls this "repeatable random testing": a bug does not vanish by chance. The other side is that a hard bug may take several runs to appear at all. His round-trip test on Mercurial's UTF-8 encoding found two bugs, but he warns it may pass a few times first.
-
-QuickCheck, the Haskell library where the method began, runs 100 random tests by default.
-
-## Shrinking
-
-Random inputs are large and messy, which puts you back to asking which details matter. Shrinking answers that question for you.
-
-MacIver's team tested Python bindings for Argon2, a password-hashing library: hash a password with random settings, then verify it. The reported failure:
+Shrinking matters more than it sounds. MacIver tested Python bindings for Argon2, a password-hashing library, letting six settings vary. The reported failure was:
 
 ```
 password='', time_cost=1, parallelism=1, memory_cost=8, hash_len=513, salt_len=8
 ```
 
-Every setting is at its minimum except `hash_len`, which sits at the smallest value that still fails. Replace 513 with 512 and the bug disappears. A hash longer than 512 bytes overflowed a fixed-size buffer in the C library; hashing seemed to work, but the hash would not verify the password.
+Every value is at its minimum except `hash_len`, which is the smallest value that still fails. With 512 the bug vanishes. Above 512, a fixed-size buffer in the underlying C library made hashes that would not verify their own password. The raw random input would have been large and noisy. The shrunk one points at the cause.
 
-John Hughes, co-author of QuickCheck, shows the same effect with a deliberately false property, `reverse(xs) == xs`. QuickCheck almost always reports `[0, 1]`: a list needs two different elements to break the rule, and 0 and 1 are the smallest pair.
+## Where properties come from
 
-## What properties look like
+Finding the rule is the hard part. A few patterns cover most cases.
 
-Finding properties is the hard part. Hughes, in "How to Specify It!", sorts them into kinds, tested on a binary search tree with eight planted bugs:
+- **It never crashes.** Feed arbitrary input and assert nothing beyond survival. MacIver ran this against BinaryOrNot, a library that guesses whether a file is binary or text. A three-byte string raised a Unicode decoding error, traced to a mismatch between what BinaryOrNot assumed about another library, Chardet, and what Chardet actually documented.
+- **Round trip.** Encode, decode, compare. MacIver's favourite: formatting a random date as ISO 8601 and parsing it back with the dateutil library. `0005-01-01T00:00:05` came back as `0001-05-01T00:00:05`, year and month swapped. It happens only when the year equals the second. No person would have picked that input.
+- **Invariants.** Some data must always satisfy a condition, such as keys in a binary search tree staying in order. John Hughes, co-creator of QuickCheck, the Haskell tool where the technique began, calls these validity properties: every operation should return a valid result.
+- **Postconditions.** What must be true after a call? After inserting key `k` with value `v`, looking up `k` returns `v`, and other keys are unchanged.
+- **Metamorphic properties.** Two related calls should give related results, even when neither result is easy to predict alone. Inserting two different keys in either order yields a tree with the same contents.
 
-- **Never crashes.** Feed in anything and assert nothing. MacIver tested BinaryOrNot, a library that guesses whether bytes are text or binary, with only `is_binary_string(s)` on random bytes. It crashed with a Unicode error, because BinaryOrNot assumed a contract from the Chardet library that Chardet did not actually follow.
-- **Round trip.** `decode(encode(x)) == x`.
-- **Validity.** Every operation returns a well-formed result; for a search tree, keys stay ordered. Necessary but weak: Hughes notes that if every function returned the empty tree, all validity properties would pass.
-- **Postconditions.** What should be true after one call? After inserting key `k` with value `v`, finding `k` returns `v`, and other keys are unchanged.
-- **Metamorphic properties.** Related calls give related results. Inserting two different keys in either order gives a tree with the same contents. The first draft usually needs fixing: Hughes's failed because inserting the same key twice depends on order ("the last insertion wins"), and again because different orders build different tree shapes holding the same data.
-- **Model-based properties.** Compare the result to a much simpler model, such as a sorted list of pairs. In Hughes's study these found every bug and found them fastest. They belong to the model-based testing article later in this issue.
+Hughes also describes model-based properties, which compare the code with a simpler reference version. They found bugs fastest in his study; a neighbouring article covers them.
 
 ## The oracle problem
 
-To check an output you need to know the right output. This is the **oracle problem**. For `reverse`, the obvious property is `reverse(xs) == predict_rev(xs)`, but `predict_rev` is `reverse` written again. Hughes calls this both expensive and low in value, since any misconception in the code gets copied into the test. His rule: "Avoid replicating your code in your tests."
+An **oracle** is whatever tells you the right answer. For an input you did not choose, you cannot precompute the answer. Hughes calls this the oracle problem.
 
-The usual escape is to check a relation instead of a value. `reverse(reverse(xs)) == xs` needs no expected output. It is also weak: a `reverse` that returns its input unchanged passes. Properties tend to be either strong and costly or cheap and porous, and you often need several to close the gaps.
+The obvious escape is to compute the expected result in the test. For a list `reverse` function, that means writing a second `reverse`. Hughes warns against it: "Avoid replicating your code in your tests." The copy costs as much as the original and repeats its mistakes.
 
-Preconditions open gaps of their own. Hughes's "weak" metamorphic properties excluded equal keys to avoid an awkward case, and missed bugs that lived exactly in that case.
+The next escape is a weaker rule: reversing twice gives back the list. It passes, but so does a `reverse` that returns its input unchanged. A property is only as strong as the wrong programs it rules out.
 
-## Green about what
+Hughes planted eight bugs in a tree library and ran every property against each. Validity properties missed five of the eight. Properties that excluded awkward cases by precondition, such as requiring two keys to differ, missed bugs their stronger forms caught. Every bug was found by at least one postcondition and one metamorphic property, but no single property found them all. Write several, of different kinds.
 
-A passing property tells you the rule held for the inputs the generator produced. Each word in that sentence hides a limit.
+## Generators are part of the test
 
-**The inputs produced.** Hughes measured his tests and found that in almost 80% of them the chosen key was absent from the random tree, so most effort went to checking that inserting one key did not create an unrelated one. Drawing keys from a smaller range brought "present" to about 55%. Collisions matter: if two integers are drawn uniformly from the whole 64-bit range, a test of `x != y` will in practice never fail. Libraries let you label cases and print the distribution. Look at it.
+Hughes's tree generator was built by inserting random keys. When he planted a bug in `insert`, the generator itself produced broken trees, and tests of `delete` and `union` failed for reasons that had nothing to do with those functions. His remedy is to test the generator: a property asserting that every generated input is valid, and another for every shrunk input. If those fail, fix them before reading any other failure.
 
-**The generator.** Generators are code and can be wrong. Hughes built test trees by repeated insertion; when he planted a bug in `insert`, the tests for `delete` and `union` also failed, because they had been handed invalid trees. His advice is to test your tests: check that every generated input, and every shrunk one, is valid.
+Distribution matters as well. With plain integers as keys, a random key was absent from a random tree in about 80% of tests, so most of the effort checked that inserting one key did not create an unrelated one. Drawing keys from a smaller range raised the "present" share to about 55%. Collisions, the same value drawn in two places, are often where bugs hide.
 
-**Valid inputs.** Real data has preconditions. Hillel Wayne's example is an exam and a student's answers, which must have the same length. Hypothesis's `filter` and `assume` discard bad inputs, which is easy but slow, and may leave too few valid cases. Building valid inputs directly, with `builds` or `@composite`, is better:
+When inputs carry constraints, Hillel Wayne advises against generating freely and discarding what fails, as Hypothesis's `filter` and `assume` do. Discarding is easy to write but slow, and the tool may run out of valid inputs. It is better to build only valid inputs, with tools such as `builds` and `composite` that let one drawn value shape the next. An exam answer list, for example, must be as long as the exam's answer key.
 
-```python
-@s.composite
-def exam_instance(draw):
-    exam = draw(s.from_type(Exam))
-    n = len(exam.answer_key)
-    answers = draw(s.lists(s.one_of(s.none(), s.integers(1, 5)),
-                           min_size=n, max_size=n))
-    return ExamInstance(student=1, exam=exam, answers=answers)
-```
+## What a green run covers
 
-**The rule.** Everything you did not state goes unchecked. The space of possible inputs is, for practical purposes, endless; a few hundred draws are a lamp carried through a corner of it, and the property decides what you look for there.
+A pass means: the property you wrote held for every input the generator produced, in the number of runs made. QuickCheck runs 100 by default.
+
+It does not cover properties you did not write. It does not cover inputs your generator never makes, or makes too rarely to matter. A weak property can pass wrong code. The space of possible inputs is endless, and any run visits a small corner of it. Hypothesis chooses that corner well, but it is still a corner.
 
 ## When to reach for it
 
-Reach for it on serialization and parsing, data structures with invariants, functions with many configuration options, and boundaries where your code relies on someone else's library. It is weaker where you cannot say what correct means, and plain properties fit pure functions best: Hughes notes that code with side effects needs tests built from sequences of operations, usually through state-machine models.
+Reach for it where a rule is easy to state and the inputs are many: parsers, serializers, encoders, data structures, date and number handling, and functions with several configuration options. A crash test costs one line and suits almost anything that takes untrusted input.
 
-MacIver's advice on starting is to start small. Convert a couple of existing example tests, then ask in code review: "Can this test be a property-based test?" If a whole team spends a day on it, he warns, "You will probably find an awful lot of bugs!"
+It is harder where the only way to state the right answer is to rewrite the code. Code with side effects needs sequences of operations as test cases; Hughes notes that state-machine modelling tools exist for this, and other articles in this issue cover them.
+
+MacIver's advice on starting: convert a couple of existing example tests into properties, then ask in code review, "Can this test be a property-based test?" He also warns that a team-wide day of writing properties tends to find a lot of bugs.
 
 ## Agents and properties
 
-Writing good generators has always taken time and skill. Ephyra, an open source library from Datadog described by Alp Keles in November 2026, divides the work: engineers define properties, and coding agents write and improve the generators, using feedback from test runs to push into code not yet covered. Across 26 well-tested open source systems, the team reported 535 previously unknown bugs; maintainers have confirmed 373 and fixed 313. Among them were a database corruption in SQLite nearly 13 years old and a PostgreSQL parsing bug at least 21 years old, in which each extra level of nested `BETWEEN` doubled time and memory. Keles is careful about what this shows: evidence that agent-driven generator improvement works, not yet a validation of Ephyra's design. The team still checked every bug report by hand.
+Writing good generators has always taken time and skill. Ephyra, an open-source research library from Datadog, hands that work to coding agents. Engineers define properties; agents write generators and improve them using feedback from test runs, such as code coverage. Alp Keles reports that across 26 well-tested open-source systems this found 535 previously unknown bugs, of which maintainers have confirmed 373 and fixed 313. They include a database corruption in SQLite that had been in its code for nearly 13 years, a memory-safety bug in OCaml present for 24 years, and a PostgreSQL query of 670 bytes that needed nearly 100 GB of memory to parse.
 
-For a programmer who now reviews more code than they write, the method suits the work. An agent can read a function and propose properties; you judge whether they say what you mean. An agent can turn each fixed bug into a property, so the next variant of it is caught. Then ask the questions that decide what a green result covers: what the generator produces, how often the interesting cases occur, and whether the generator itself has been tested.
+The authors are careful about what this shows. Ephyra is experimental and not a supported product. They personally validated every bug report, and they say the results do not yet validate Ephyra's design choices.
+
+For daily work, two requests to an agent are worth making. Ask it to read a module and propose properties. When a bug is fixed, ask it to state the general rule the bug broke and add that as a property, so the whole class of bug stays caught. Then read each property yourself. An agent that derives a property from the code may copy the code's mistakes into the test, which is the replication Hughes warned against. The agent can write the generator; deciding what must be true remains your job.

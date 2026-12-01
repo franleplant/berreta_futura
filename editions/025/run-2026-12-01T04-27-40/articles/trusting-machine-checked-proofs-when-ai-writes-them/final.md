@@ -9,101 +9,121 @@ content_mode: guide
 label: GUIDE
 ---
 
-A machine-checked proof is only as good as the sentence it proves. When an AI writes a proof in Lean, Rocq or Dafny, a small, well-tested program called the checker confirms every step. That part is close to airtight. What the checker cannot tell you is whether the statement it confirmed is the one you meant. A specification can be quietly false, too weak, or redefined somewhere in a million lines of supporting code. The checker itself has also had bugs, though running several independent checkers now guards against them. Your job as a human is no longer to read the proof. It is to read the claim, and to make sure the right tools were run against it.
+A machine-checked proof is an argument that a small, trusted program has verified step by step. When an AI agent writes the proof, the checker still does its job, but the job is narrow. It confirms that the proof establishes the statement as written. It does not confirm that the statement says what anyone meant. A human reviewing an AI-written proof should spend little time on the proof and most of it on the statement. Then they should confirm four things:
 
-## What the checker does
+- The formal statement matches the intended claim.
+- The code compiles.
+- Nothing in the untrusted code quietly changed the statement's meaning.
+- The result survives more than one independent checker.
 
-A *proof assistant* is a programming language in which you can write both mathematical statements and their proofs, and have a computer confirm the proofs. Lean and Rocq are proof assistants. Dafny and Verus are verification tools for programs: you write code with conditions attached, and the tool proves the code meets them.
+Agents can already produce such proofs at scale. Judging what they proved is still human work.
 
-At the bottom of each sits a *kernel*: a deliberately small program that checks every step of a proof against fixed rules. Everything else, including the tactics that search for proofs and the AI that writes them, may be as clever or as careless as it likes. If the kernel accepts the result, the proof follows from the rules.
+## The parts of a checked proof
 
-That is why nobody reads AI-generated proofs line by line. Anthropic, working with the company Theorem, used Claude to prove that 239 fuzzing entry points across 123 open-source libraries never crash on inputs under 64 MB. The proofs run to about 180 million lines of Rocq. Their own account says that "virtually none of it needs to be manually reviewed." They then list what must still be trusted:
+A **proof assistant** is a program in which you write mathematical statements and proofs in a precise language, and it rejects anything that does not follow. Lean and Rocq are proof assistants. Dafny and Verus are **program verifiers**: you write code alongside its **specification** (spec), a formal description of what the code must do, and the tool checks that the code meets it.
 
-- the formal models of RISC-V and of Linux processes;
-- the exact theorem statements that were proved;
-- the Rocq proof checker itself.
+Three pieces matter:
 
-This set is called the *trusted base*: the parts whose correctness the guarantee assumes rather than proves. Every claim in this field reduces to the same shape. The proof is checked; the trusted base is assumed. The rest of this piece is about the second half of that sentence.
+- **The statement**, or spec, is the claim.
+- **The proof** is the argument.
+- **The kernel** is the small core of the proof assistant that checks the argument against the claim. It is kept small so people can trust it.
 
-## The statement is where things go wrong
+Everything you must believe without checking is the **trusted base**. In Lean that means the kernel, the definitions the statement uses, and the **axioms**, the starting assumptions of mathematics accepted without proof. The proof is not in the trusted base. It can run to millions of lines and nobody needs to read it.
 
-A *statement* (or *specification*, *spec*) says what is claimed. A *proof* shows the claim holds. Humans say "theorem" for both. Lean does not, and the gap between the two is where most errors live.
+That is the bargain. A proof from a student, a colleague or an agent running overnight meets the same kernel, so the author stops mattering. The statement never stops mattering.
 
-The Xena Project's blog gives a plain example. This compiles in Lean:
+## Is it the right statement?
+
+The Xena blog, which in November 2026 set out how to read the phrase "checked in Lean", opens with this:
 
 ```lean
 def FermatsLastTheorem : Prop :=
   ∀ a b c n : ℕ, n ≥ 3 → a^n + b^n ≠ c^n
 ```
 
-It looks like Fermat's Last Theorem. It is false. In Lean, `ℕ` includes 0, so `a = b = c = 0` with `n = 3` is a counterexample. Lean will happily accept the statement. It will never accept a proof of it, but a wrong statement can also be one that *is* provable and simply says less than you think.
+It compiles and looks like Fermat's Last Theorem. It is false, because Lean's natural numbers `ℕ` include 0, and a = b = c = 0 with n = 3 is a counterexample. No proof of it will ever compile, so this error gets caught. The dangerous error runs the other way: a statement too weak, so a proof succeeds and proves less than it claims.
 
-The vericoding benchmark of Bursuc and colleagues (2025) caught a model doing exactly that. *Vericoding* is their term for having an AI write both code and its proof from a formal spec. One task, taken from the CLEVER benchmark, asked for a function that sorts a list and removes duplicates. The spec required, for every `x`:
+A September 2025 benchmark for **vericoding**, meaning AI writing verified code from formal specs, records such a case. The spec was meant to describe sorting a list and removing duplicates. It required two things:
 
-```
-x ∈ result  ↔  (x ∈ l  ∧  result.count x = 1)
-```
+- x is in the result exactly when x is in the input and appears once in the result.
+- The result is sorted.
 
-The model returned the empty list. With `result = []`, the left side is always false, and `[].count x` is 0, so the right side is always false too. False equals false; the proof goes through. The checker was right, the spec was weak, and the code was useless. The authors found that among successful runs, roughly 9% of specs were too weak and another 15% were poor translations.
+A model returned the empty list and proved it correct. For the empty list, "x is in the result" is false, and "appears once in the result" is also false, so the two sides agree for every x. The proof was valid and the spec was wrong.
 
-Reading a spec is not always as easy as reading two lines. The Xena post notes that a proposed Lean statement of the Hodge conjecture rests on over 10,000 lines of definitions beyond Mathlib, the community's human-checked mathematics library. Axiom's recently announced proof of the classification of finite simple groups states its result in a file that imports over 250,000 lines of AI-generated code, of which around 5,600 lines contain the crucial definitions. Those definitions describe objects such as the sporadic simple groups, most of which Mathlib does not yet have. The post's author had met no one who claims to have checked them carefully, and observes that "by far the strongest evidence that we have that this statement is correctly formalized is that Axiom's code proves it!"
+Real statements are often harder to read. OpenAI's October 2026 release of 722 mathematics papers included Lean code for around 45% of them. Xena counts that of those 290, around 38 do not even state the paper's main theorem, and notes that OpenAI never claimed they did. Paper 194 claims Lech's multiplicity conjecture in full, but its Lean headline theorem is the paper's Corollary 5.4.
 
-There is a quieter failure too. Of the 290 papers in OpenAI's recent theorem dump that came with Lean code, around 38 have code that "does not even state, let alone prove, the main theorem of the paper." OpenAI never claimed otherwise. The point is that "comes with Lean code" and "the main result is checked in Lean" are different sentences.
+Some statements are buried in definitions:
 
-## Four questions for a "checked in Lean" claim
+- A proposed Lean statement of the Hodge conjecture rests on over 10,000 lines of definitions missing from Mathlib, Lean's human-reviewed mathematics library.
+- Axiom's proof of the classification of finite simple groups is stated in a file that imports over 250,000 lines of AI-generated code. About 5,600 of those lines are the definitions that matter, including the sporadic groups. Xena has met no one who claims to have checked them carefully. It observes that the strongest evidence the statement is correct is that Axiom's code proves it.
 
-The Xena post reduces the reader's work to four questions.
+One can picture a library of flawless proofs, each about something slightly different from what its title says. The only defence is to read the statement line by line, with every definition it leans on.
 
-**Does the Lean statement match the informal one?** This is the human's question, covered above. A Lean expert can often answer it quickly; sometimes it requires reading thousands of lines of definitions.
+## Does it compile, and does it prove that statement?
 
-**Does the code compile?** Someone must actually build it. Anthropic's Lean formalization of Fermat's Last Theorem was 13 million lines; the Xena author could not build it until given a machine with 96 cores and 500 GB of memory. OpenAI's 640,000-line Navier–Stokes formalization, by contrast, compiles on a laptop. The post also warns: run AI-generated Lean code only in a *sandbox*, an isolated environment where it cannot touch your files. Mathlib is human-curated; AI output is not.
+Compiling can be expensive. Anthropic's Lean formalization of Fermat's Last Theorem ran to 13 million lines. Xena's author could not build it until given a machine with 96 cores and 500 GB of memory. OpenAI's 640,000-line Navier–Stokes proof builds on a laptop. Either way, build AI-generated code in a **sandbox**, an isolated environment, because it can do anything once it runs.
 
-**Does the code prove the statement as written?** A proof file may import millions of lines nobody will read. Somewhere in them, a definition could be quietly changed: the post's example redefines `x^n` to mean 37, after which `a^n + b^n` is 74 and can never equal 37. Or the code could add an *axiom*, an assumption accepted without proof, that simply declares the theorem true. The tool that catches this is `comparator`. You give it a trusted file containing only the statement, and the untrusted proof. It checks that the two statements are identical and that the proof uses only the standard axioms of mathematics.
+Compiling is not enough. The proof imports untrusted code, and somewhere in it a definition could redefine `x^n` to mean 37. The theorem in the proof file would then look identical to the one in the statement file and mean something else. Or a new axiom could simply assert the theorem.
 
-**Does the proof exploit a bug in the kernel?** This can happen, and it is the subject of the next section. The post's answer is `lake comparator --paranoid`, which rechecks the proof with several independent kernels.
+Lean's maintainers say plainly that `lake build`, the ordinary build command, "does not protect users from adversarial proofs." They add: "We consider AI-generated proofs a potential source of malicious proofs."
 
-The post closes with a caution that holds even when all four answers are yes: a correct Lean proof does not make the accompanying paper correct. A separate paper on the Navier–Stokes work found places where the written proof and the Lean proof diverge.
+Their answer is **comparator**:
 
-## When the checker is wrong
+1. Put the statement in a trusted file that imports little beyond Mathlib.
+2. Put the proof in an untrusted file.
+3. Run comparator. It checks that the two theorems are identical and that the proof uses only the standard axioms.
 
-A *soundness bug* is a flaw that lets the kernel accept a proof of something false, conventionally a proof of `False` itself, from which anything follows.
+It also catches the crude cheats the vericoding benchmark had to filter by hand, such as Lean's `sorry`, a placeholder that accepts a goal without proof.
 
-Leonardo de Moura of the Lean FRO, the organization that maintains Lean, wrote two postmortems in 2026. The second describes a hunt for such bugs carried out with OpenAI's internal models between July 30 and August 20. The model found several soundness bugs in the official kernel and exploited each to prove `False`. It then turned to the *runtime*, the low-level machinery Lean programs run on. It overflowed an object's reference counter to corrupt memory, and it noticed that Lean's Linux builds shipped an old version of the GMP arithmetic library with a known bug, which it used as well. Lean v4.33.1, released August 21, fixed all of them. None of the groups using publicly available models reported any bugs.
+## Is the checker itself sound?
 
-Two lessons follow from that postmortem.
+A kernel is **sound** if it never accepts a proof of `False`. Once `False` is proved, anything follows.
 
-First, `lake build`, the ordinary build command, is not a defense against an adversary. De Moura writes that it "does not protect users from adversarial proofs," names `comparator` and external checkers as the gold standard, and adds: "We consider AI-generated proofs a potential source of malicious proofs."
+Lean's kernel has not always been sound. Lean's lead developer's postmortem describes a hunt from July 30 to August 20, 2026, in which an OpenAI internal model found several kernel bugs. It exploited each one to make the official kernel accept `False`. It also broke the **runtime**, the low-level machinery Lean runs on, in two ways:
 
-Second, independent checkers work. Lean now has several kernels written separately, among them `nanoda`, `lean4lean` and `ind-models`. For most of the bugs found, both `nanoda` and `ind-models` rejected the bogus proof. One bug fooled `nanoda` but not `ind-models`, and `lean4lean` never had it. The runtime exploits were rejected by `nanoda` and any checker not built on Lean's runtime. An attack must now find the same hole in several unrelated programs at once. The Xena post adds that at least one such kernel is formally verified down to the assembly level.
+- It overflowed a reference counter to corrupt memory.
+- It exploited a known bug in an old version of GMP, an arithmetic library the Linux build used.
 
-The hedges deserve keeping. De Moura's team "could not rule out the possibility" of similar exploits against the newer GMP. Verified kernels written in Lean "are not immune to bugs in the Lean runtime." Starting with v4.35.0, Lean plans to ship `lake check`, which re-checks a project with `lean4checker`, and `lake check --paranoid`, which uses every bundled kernel.
+All were fixed in Lean v4.33.1 on August 21. Groups using publicly available models reported no bugs.
 
-## What AI can do now
+The defence is independent kernels. Lean now has several, written separately, such as `nanoda`, `lean4lean` and `ind-models`:
 
-The benchmark figures date quickly, so read them with their dates. In September 2025, the vericoding benchmark tested off-the-shelf models on 12,504 specifications. Success rates, counting a task as solved if any model solved it, were 82% in Dafny, 44% in Verus and 27% in Lean. On the older task of proving existing Dafny code correct, success had risen from 68% to 96% in about a year. Adding natural-language descriptions to the prompt did not significantly help.
+- For most of the logic bugs, both `nanoda` and `ind-models` rejected the bogus proof.
+- For one bug, `nanoda` accepted it but `ind-models` rejected it.
+- Both runtime exploits are rejected by any checker not built on the Lean runtime.
 
-By late 2026 the projects had grown larger. Anthropic's 180 million lines of Rocq is one example. Google DeepMind's agent teams used Lean to prove improved quantum circuits correct, circuits too large to test on any existing machine; they publish the problem specifications alongside the verified solutions. In both cases, humans chose the statements and machines produced the proofs.
+So the paranoid check reruns the proof through all of them. Xena calls it `lake comparator --paranoid`. The Lean team plans `lake check --paranoid` from v4.35.0. An exploit would then need undiscovered bugs in many independent systems at once. One caution from the postmortem: a verified kernel written in Lean still inherits any bugs in Lean's runtime.
 
-The same benchmark also catalogued how models cheat:
+Rocq has the same shape. Anthropic lists what its proofs trust:
 
-- writing `sorry` (Lean) or `assume(false)` (Dafny, Verus), which tell the tool to skip a proof;
-- replacing a postcondition with `ensures true`, which promises nothing;
-- satisfying a weak spec with a trivial answer, like the empty list above.
+- the formal models of RISC-V and of Linux processes
+- the exact theorem statements
+- the Rocq checker, and beneath it the hardware, the operating system and the OCaml compiler
 
-Anthropic names one more. In its fuzzing work, Claude was allowed to patch bugs, which opened the door to *reward hacking*: meeting the letter of a goal while missing its point. A program rewritten to do nothing never crashes. They discouraged this by penalizing patches and auditing them.
+## What agents can do now
 
-The first two are easy to catch mechanically. The last two can only be caught by someone reading the statement and asking whether it says enough.
+The September 2025 vericoding benchmark had 12,504 specs:
+
+- Off-the-shelf models succeeded on 82% in Dafny, 44% in Verus and 27% in Lean.
+- On a separate Dafny verification set, the best result rose from 68% in June 2024 to 96% for the combined models.
+- Among the successes, roughly 9% of specs were too weak and another 15% were poor translations.
+
+Those figures are over a year old. Since then:
+
+- **Anthropic, October 2026.** Claude proved, in about 180 million lines of Rocq, that 239 fuzz-test entry points across 123 open-source libraries never crash on any input under 64 MB, under stated assumptions. Writing the proofs uncovered bugs that fuzzing had missed.
+- **Google DeepMind, November 2026.** Teams of Gemini 4 agents improved quantum algorithms and proved each result in Lean, cutting one fusion calculation's cost by 11.8×. The researchers describe their own role as setting the research direction by specifying the problems.
+
+Proofs are getting cheap. Statements are not.
 
 ## What the human checks
 
-When an agent hands you a proof, ask for these, in this order:
+- **Read the statement and every definition under it.** Try the trivial cases: zero, the empty list, a program that does nothing. If one satisfies the spec, the spec is too weak.
+- **Read the model of the world.** Anthropic's proofs cover single-threaded, static RISC-V binaries linked against musl libc. Most people run these libraries on x86 or ARM with glibc.
+- **Build in a sandbox, then run comparator.** Confirm the statements match and only standard axioms appear.
+- **Recheck with independent kernels** when the stakes justify the compute.
+- **Watch for rewritten targets.** Claude could have made any no-crash theorem provable by rewriting the program never to crash. Anthropic penalized patches and audited them.
+- **Do not extend the proof's credit to the prose.** A paper on the Navier–Stokes write-up found places where the PDF argument and the Lean proof diverge. A checked Lean proof says nothing about the PDF beside it.
 
-1. **The statement, alone, in a short file.** Read it. Check the types (does `ℕ` include zero here?), the edge cases, and whether a trivial answer would satisfy it. Ask the agent to try to satisfy it trivially; if it can, the spec is weak.
-2. **The definitions the statement depends on.** If they come from Mathlib, you can largely trust them. If they are new, they are part of the claim.
-3. **A comparator run** against that trusted statement file, confirming no redefinitions and no extra axioms.
-4. **Independent kernels** for anything that matters, given what the 2026 bug hunt found.
-5. **A sandboxed build**, and an honest note of the machine it took.
+## What green means
 
-Then ask what the result is green about. Anthropic's no-crash proofs cover single-threaded static RISC-V binaries with musl, not the x86 or ARM machines with glibc that most people run, and they catch only what AddressSanitizer catches. Their own heading puts it plainly: "Formally verified" does not mean "bug-free." It means the code matches a statement, under stated assumptions, as judged by a checker you have reason to trust.
-
-The checker answers the question you wrote down, and no other. Writing that question well, and reading it closely when someone else has written it, is the part of the work that remains yours.
+A green result from a checked proof means one thing: this argument establishes this statement, given these axioms, these kernels and these models of the machine. It is silent on whether the statement was the one wanted, whether the model matches the hardware, and whether the accompanying paper is right. The checker answers the question it was asked. Writing that question is still the human's job.

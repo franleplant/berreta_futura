@@ -10,98 +10,106 @@ content_mode: map
 label: MAP
 ---
 
-Software verification asks one question: does the program do what it should? Every technique answers only part of it. A unit test covers the cases someone wrote. A property test covers the inputs a generator produced. A fuzzer covers the inputs it found in the time it ran. A simulation covers the seeds and faults it tried. A model checker covers every state of a small model. A proof covers every input, under its assumptions. The techniques differ in four ways: how much they cover, what they examine, what they cost, and when they run. Real teams combine them and save the costly ones for the places where a bug would hurt most. AI agents now write code faster than people can check it. They also make the costly checks cheaper to build. That leaves the human with the work no tool does: deciding what must be true, and asking of every passing result what it actually covered.
+Verification means checking that software does what it should. Every technique, from a single unit test to a machine-checked proof, compares behaviour with some statement of what is correct, over some range of cases. The techniques differ in four ways: how wide that range is, whether they check the code or a model of it, what they cost, and whether they run before release or in production. None covers everything, so every passing result raises the same question: green about what? Agents now write code faster than people can read it. They can also write the checks, including properties, models and proofs that were once specialist work. What remains for people is deciding what must be true. This issue walks the territory from cheap, narrow checks to costly, wide ones, and ends with what changes when agents write the code.
 
 ## What verification is
 
-A *specification* says what software must do. An *implementation* is the code that runs. *Verification* is the work of showing that the implementation meets the specification.
+A **specification** says what software must do. An **implementation** is what it actually does. **Verification** checks the second against the first.
 
-Testing and proving are usually treated as opposites. They are two ends of one scale. Both ask the same question: what did this check cover? A test covers the cases you ran. A proof covers every input, but only under the assumptions it states and only for the property it was asked about. Dijkstra put the limit of testing this way: "Program testing can be used to show the presence of bugs, but never to show their absence." Proofs have a limit as well. They can show that bugs are absent only relative to a statement that a person wrote, and that statement can be wrong.
+A test runs chosen inputs and compares the outputs with expected ones. A proof shows that every input gives a correct result, under stated assumptions. Between the two lie techniques that try thousands of inputs, millions of event orderings, or every state of a simplified model. Each passing result speaks only for what it checked: these inputs, this model, this bound, these assumptions. Dijkstra put the limit of testing in one line: it "can be used very effectively to show the presence of bugs but never to show their absence."
 
-So a passing result, the green tick in a CI run, speaks only for what was checked: these inputs, this model, this bound, these assumptions. The question to ask of any green result is what it is green about.
+Every technique beyond plain examples needs something more general than one expected output:
 
-Every technique beyond plain examples needs the same thing: a statement of correctness more general than one expected output. Depending on the field it is called a *property*, an *invariant*, a *specification* or an *oracle*, but it is always a rule that decides whether a result is right. Here is one, written as a property-based test in Python:
+- A **property** is a rule that should hold for every input.
+- An **invariant** is a condition that should hold in every state.
+- An **oracle** is any means of telling a right answer from a wrong one.
+
+Here is a property, written for the Python library Hypothesis:
 
 ```python
 @given(lists(integers()))
-def test_sorting_twice_changes_nothing(xs):
-    assert sorted(sorted(xs)) == sorted(xs)
+def test_sorting_twice_equals_once(xs):
+    assert my_sort(my_sort(xs)) == my_sort(xs)
 ```
 
-The test generates many lists and checks the rule on each. It is also weak. A "sort" that always returned an empty list would pass. Learning to state rules precisely, and to notice when they say too little, is the skill that carries from one technique to the next.
+The rule is weak. A `my_sort` that returns its input unchanged passes, because nothing here says the output is in order. As the article on property-based testing puts it, a property is only as strong as the wrong programs it rules out.
 
-## Four ways the techniques differ
+A specification of a design looks similar. This TLA+ module describes two processes sharing a critical section, a stretch of code only one may run at a time:
 
-**Reach.** How much of the space of inputs or states a green result covers. Picture every input a program could receive as a library too large to walk through. Examples take a few books off the shelves. Generated inputs take thousands. Simulations and fault injection walk through messy histories, with crashes and reordered messages. Model checking visits every room of a small model of the library. A proof speaks for every shelf at once.
-
-**Target.** What is examined. Some techniques check the code itself. Others check a *model*, a simplified description of the design that is cheaper to explore but can drift away from the code as the code changes. A third group checks the running code against the model.
-
-**Cost.** What it takes to write the check, to run it, and to keep it true as the code changes. Where this issue places a technique on that scale is an editorial judgment. Nobody has measured it.
-
-**Timing.** Tests, fuzzers, checkers and provers run at build time, before the code ships. Contracts, monitors and checks on production logs run at run time, against real executions.
-
-## The family tree
-
-**Examples.** Unit, integration and end-to-end tests check chosen cases at different sizes. Contract tests check the agreement between a service and its callers. Snapshot tests compare output with a saved copy. The article on unit, integration and end-to-end tests covers these, and the article on mutation testing measures how good such tests are by planting small bugs and seeing whether any test notices.
-
-**Many inputs.** Property-based testing generates inputs and checks a stated rule against each one. Fuzzing feeds a program huge numbers of mutated inputs and watches for crashes and failed checks. *Differential testing* uses an old system as the specification: the new one must behave the same way. It appears in the articles on fuzzing and on verifying AI-written code.
-
-**Behaviour over sequences.** Model-based testing describes a feature as a small state machine and generates tests from its paths. It is covered in the article on model-based testing and state machines.
-
-**Messy runs.** Deterministic simulation testing runs a whole distributed system on one thread with a fake clock, network and disk, so that any failure can be replayed exactly. Fault injection, chaos engineering and Jepsen break real running systems on purpose and check what survives. Each has its own article.
-
-**Cheap proofs and runtime watching.** Types rule out whole classes of bad values before the program runs. Contracts state what a function requires and promises. Runtime verification watches executions for broken rules. All three are in the article on types, contracts and runtime checks.
-
-**Solver-driven.** Symbolic execution treats inputs as unknowns and asks a solver whether any value breaks an assertion. Bounded model checking does the same up to a size limit. See the article on symbolic execution and bounded model checking.
-
-**Design level.** Model checking explores every state of a design model written in a language such as TLA+, P or Alloy. Here is a small TLA+ module:
-
-```
----- MODULE Account ----
-EXTENDS Naturals
-VARIABLE balance
-Init == balance = 10
-Next == \/ (balance >= 3 /\ balance' = balance - 3)
-        \/ (balance < 10 /\ balance' = balance + 1)
-NoOverdraft == balance >= 0
+```tla
+---- MODULE Mutex ----
+VARIABLE crit
+Init == crit = {}
+Next == \E p \in {1, 2} : \/ crit = {} /\ crit' = {p}
+                          \/ crit = {p} /\ crit' = {}
+Safe == crit \in {{}, {1}, {2}}
 ====
 ```
 
-`balance'` is the value in the next state, `\/` means "or", and `/\` means "and". The account can withdraw 3 if it holds at least 3, or deposit 1 up to a cap of 10. A model checker such as TLC visits every reachable balance and reports any state in which `NoOverdraft` is false. With one actor, the guard keeps the account safe. The article on model checking with TLA+ shows two concurrent transfers overdrawing an account that a guard like this was meant to protect.
+- `crit` is the set of processes inside the section.
+- `Init` is the starting state.
+- `Next` lists the allowed steps: enter when the section is empty, or leave.
+- `Safe` is the invariant: at most one process is inside.
 
-**Proofs.** *Auto-active verifiers* such as Dafny and Verus check annotated code with an automatic solver. *Proof assistants* such as Lean, Coq (now Rocq) and Isabelle check proofs that are built step by step. These are covered in the articles on proof assistants and on trusting machine-checked proofs written by AI.
+A model checker visits every reachable state and tests `Safe` in each. Drop the guard `crit = {}` and write `crit' = crit \union {p}`. The checker then returns the trace `{}`, `{1}`, `{1, 2}`.
 
-## How they relate and compose
+Saying precisely what correct means is the skill that carries from one technique to the next.
 
-Moving down that list buys reach and costs effort and expertise. The trade is not one-way, because each step changes what can go wrong.
+## Four ways techniques differ
 
-Models drift from code. In their 2014 paper, AWS engineers were asked how they know their code implements the design they verified. They answered "we don't." Several techniques now bridge that gap. Model-based testing drives the real application through a model's paths. Trace validation, used by Microsoft's CCF team, checks logged runs against a TLA+ specification. Runtime monitors, such as Datadog's FETCh and AWS's PObserve, check production behaviour against a formal specification.
+**Reach** is how much of the possible behaviour a passing result covers. In rising order: chosen examples; many generated inputs; messy executions with injected faults and reordered events; every state of a model within set bounds; every input.
 
-A proof does not remove risk. It moves it from the code to the specification and its assumptions. A Dafny method that promises only a non-negative result verifies even if it returns zero every time.
+**Target** is what gets checked. Some techniques check the code itself. Some check a model of the design, which is cheaper to explore but can drift from the code as the code changes. Some check the code against the model.
 
-Teams combine techniques. AWS's recent survey in *Communications of the ACM*, by Marc Brooker and Ankush Desai, describes the full set in use:
+**Cost** covers writing the check, running it, and keeping it true as the code changes.
 
-- P models for S3's move to strong consistency.
-- Property-based testing on S3's ShardStore.
-- Deterministic simulation and fault injection.
-- Fuzzing of SQL on Aurora.
-- Kani proofs on Firecracker.
-- Dafny proofs for the Cedar authorization language.
+**Timing** is when the check runs. Tests, fuzzers, model checkers and provers run at build time, before anything ships. Contracts, monitors and checks of production logs run at run time. They see real traffic, but only the traffic that actually happened.
 
-The authors name formal specifications used as test oracles as perhaps the most important part. The pattern is a common one. Types and unit tests go everywhere. Property tests and fuzzing go on parsers and data structures. Simulation goes on distributed protocols. Model checking goes on the hardest designs. Proofs go where a bug would be catastrophic.
+## The families
 
-Some questions fall outside all of these. Brooker has written that formal methods address safety and liveness, while questions of latency, cost and behaviour under overload need simulation and prototypes. The AWS engineers knew of no feasible way to model a slowdown that feeds on its own retries.
+- **Examples.** Unit, integration, end-to-end and contract tests check cases someone chose. Snapshot tests, which compare output with a saved earlier copy, belong here too. See "Unit, integration and end-to-end tests". "Mutation testing" checks the tests themselves: it plants small bugs and counts how many the suite notices.
+- **Many inputs.** "Property-based testing" states rules and generates inputs to break them. "Fuzzing" mutates inputs, guided by which code they reach, and watches for crashes. Differential testing uses an old system as the specification: run old and new on the same input and examine every difference. "Verification for AI-written code" shows it at scale.
+- **Sequences of events.** "Model-based testing and state machines" generates tests from a model of the states a feature can be in, then runs them against the real app.
+- **Messy runs.** "Deterministic simulation testing" runs a distributed system in one thread with faked time, network and disk, so any failure replays from a seed. "Fault injection, chaos engineering and Jepsen" breaks real systems on purpose and checks what survives.
+- **Cheap proofs and runtime watching.** "Types, contracts and runtime checks" covers compile-time guarantees for every input, assertions on entry and exit, and monitors that judge live runs.
+- **Solver-driven search.** "Symbolic execution and bounded model checking" treats inputs as unknowns and asks a solver whether any value can cause a failure, up to a set bound.
+- **Design level.** "Model checking with TLA+" explores every state of a design before code exists. P, used widely at AWS, and Alloy work in the same territory.
+- **Proofs.** "Proof assistants and verified programs" covers verifiers such as Dafny and Verus and proof assistants such as Lean, Rocq and Isabelle. "Trusting machine-checked proofs when AI writes them" covers what a checked proof does and does not establish.
+
+## How they fit together
+
+Moving outward on the map buys reach and costs effort and expertise. Models and code drift apart, so several techniques exist to bridge them:
+
+- **Model-based testing** generates tests from the model and runs them against the real app.
+- **Trace checking** compares logs from real runs with the specification.
+- **Runtime monitors** compiled from a specification watch production.
+
+A proof moves risk out of the code and into the specification and its assumptions. In a September 2025 benchmark, a model asked to sort a list and remove duplicates returned the empty list and proved it correct. The proof was valid and the specification was wrong.
+
+Teams that take correctness seriously stack techniques. Marc Brooker and Ankush Desai describe AWS doing exactly this:
+
+| Technique | Where AWS used it |
+| --- | --- |
+| P models | Moving S3 to strong consistency |
+| Property-based testing | S3's ShardStore |
+| Fuzzing, compared against a non-sharded engine | Aurora's sharding |
+| Dafny proofs, then differential testing of the Rust code against them | The Cedar policy language |
+| Kani | Firecracker's virtualization boundary |
+
+Their summary is that formal specifications serve as "test oracles that provide the correct answers for many of AWS's testing practices."
+
+A reasonable default follows from this. Use types and unit tests everywhere. Add property tests and fuzzing on parsers and data structures, simulation on distributed protocols, model checking on the hardest designs, and proofs where a bug would be catastrophic.
 
 ## Why now
 
-Agents generate code far faster than anyone can review it. Checking, not writing, now sets the pace. Addy Osmani, describing the Claude Code team, says that without automated verification you can run one or two agents at a time, and with it, dozens or hundreds.
+Lauren, an engineer at Cursor, argues that verification is now the slowest step in building software with agents. Without a way to trust each result, running agents in loops "just creates compounding slop and more work for humans."
 
-Agents also cut the cost of the expensive parts. Google's OSS-Fuzz team reported 26 new vulnerabilities found with fuzz harnesses written by language models, one of them in OpenSSL. Anthropic and Theorem produced about 180 million lines of Rocq proofs, of which "virtually none" needs manual review, because a checker confirms every step. Martin Kleppmann predicts that AI will bring formal verification into the mainstream. His reasoning is that a hallucinated proof does no harm when the checker rejects it.
+Agents also make the expensive parts cheaper. Datadog observes that agents can now write TLA+ specifications and simulation harnesses, turning former multi-month efforts into pipeline stages. Martin Kleppmann predicted in 2025 that this would bring formal verification into the mainstream. His reasoning: when an AI writes a proof, hallucination matters little, because the checker rejects any invalid proof.
 
-The checker cannot say whether the statement it confirmed is the one you meant. A 2025 benchmark of AI-written verified code found that roughly 9% of successful runs rested on specifications that were too weak. One model satisfied a sorting specification by returning an empty list. The human's job therefore moves upward, from reading code to deciding what must be true and judging whether a stated specification says it. The article on verifying AI-written code shows teams doing this in practice.
+The checker cannot tell whether the statement says what was meant. An agent that derives tests or properties from the code may copy the code's mistakes into them. The human job moves from writing checks to deciding what must be true and judging whether the stated specification is the right one.
 
 ## How to choose
 
-Start from the cost of a bug, not from the tool. Find where failures would hurt and where ordinary tests rarely reach: concurrency, retries, state machines, parsers of untrusted input, money, permissions. A 2014 study by Yuan and colleagues found that 92% of catastrophic failures in the distributed systems they tested came from incorrect handling of non-fatal errors. That is code the happy path never runs.
+Start from the cost of a bug, not from the tool. Find where failures would hurt and where ordinary tests rarely reach: concurrency, retries, state machines, parsers, money, permissions.
 
-Then pick the cheapest technique whose green result covers that risk. Make every check able to fail. Plant a bug and confirm the check catches it, and do not let the code under test edit the check that judges it. When the run is green, write down what it covered and what it did not.
+Pick the cheapest technique whose passing result actually covers that risk. Make every check able to fail: plant a bug and confirm the check catches it. When a result comes back green, write down what it covered and what it did not. Then decide whether that is enough to ship.

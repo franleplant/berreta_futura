@@ -1,9 +1,9 @@
 piece: proof-assistants-and-verified-programs
 mode: guide
-words: 1937
-draft_words: 1937
-trim_passes: 0
+words: 1552
+draft_words: 1939
+trim_passes: 1
 em_dash_fixes: 0
 code_blocks: 3
-invented_code_blocks: 1
+invented_code_blocks: 0
 state: written

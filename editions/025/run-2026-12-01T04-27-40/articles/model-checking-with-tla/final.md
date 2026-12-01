@@ -10,51 +10,44 @@ content_mode: guide
 label: GUIDE
 ---
 
-Model checking verifies a design, not code. You describe a system as states, the steps allowed between them, and a property that must always hold, such as "no account goes negative." A tool called a model checker then tries every possible ordering of those steps inside limits you set. If any ordering breaks the property, it returns the shortest sequence of steps that does so. This finds deep concurrency and protocol bugs before any code exists; engineers at AWS used it to find a data-loss bug that took 35 steps to trigger. The limits are real. It checks the model, not the program. It checks small, bounded worlds. It can only check properties you can write down. Keeping the model and the code in agreement is a separate job, and a growing one.
+Model checking means testing a design before it becomes code. You describe a system as states and the steps allowed between them, and you state a rule that must always hold. A program called a model checker tries every possible ordering of those steps. It either confirms the rule survives all of them or returns the shortest sequence of steps that breaks it. TLA+ is the best-known language for this. It finds concurrency and protocol bugs that testing rarely reaches. It checks the model, not the code, and only within the bounds you set. Current practice therefore checks real execution logs against the model.
 
-## The bug testing misses
+## The bug that testing misses
 
 Hillel Wayne, who teaches TLA+, starts with a bank transfer:
 
 ```
-def transfer(from, to, amount)
-  if (from.balance >= amount)  # guard
-    from.balance -= amount;    # withdraw
-    to.balance += amount;      # deposit
+if (from.balance >= amount)   # guard
+  from.balance -= amount;     # withdraw
+  to.balance += amount;       # deposit
 ```
 
-The guard stops overdrafts. Now allow two transfers at once, and let their steps interleave. Alice has $6 and sends Bob $3 and $4. Both guards run before either withdrawal: 3 is less than 6, and 4 is less than 6. Both withdrawals then run, and Alice ends at −$1.
+This is correct while transfers run one at a time. Now let two run at once and interleave, so the steps of one can fall between the steps of the other. Alice has \$6 and sends Bob \$3 and \$4. The first guard passes. Before the first withdrawal, the second guard also sees \$6 and passes. Both withdraw, and Alice ends at −\$1.
 
-Most orderings are harmless. Only a few are fatal, which is why tests rarely hit them. The same problem affects fixes. If you add a lock and the bug stops appearing, Wayne asks whether you solved it or only made it rarer. Without exploring every ordering, you cannot tell.
+Most orderings are harmless; a few are not. A test runs one ordering, so the bug survives. A fix is hard to trust for the same reason: if you add a lock and the bug stops appearing, you cannot tell whether you removed it or made it rarer.
 
-## States, steps, and properties
+## States, steps, behaviors
 
-TLA+ is a language for describing systems this way. Its vocabulary is small:
+- A **state** is a snapshot of every variable.
+- A **step** (TLA+ calls it an action) is an allowed move from one state to the next, such as "transfer X withdraws."
+- A **behavior** is one possible run: a sequence of states.
+- The **specification**, or spec, defines the starting states and the allowed steps, and therefore every behavior the system could have.
+- An **invariant** is a condition that must be true in every state of every behavior, such as "no account goes negative."
 
-- **Specification (spec):** a precise description of what the system can do.
-- **State:** the value of every variable at one moment.
-- **Action:** one allowed step from a state to a next state.
-- **Behavior:** one possible run, written as a sequence of states.
-- **Property:** a requirement that every behavior must meet.
-- **Invariant:** a property that must be true in every state of every behavior. "No account is negative" is one.
-- **Model:** the bounds you choose for a check, such as two accounts, balances up to $10, and two transfers.
-- **Model checker:** the program that generates every behavior within the model and tests each one. The standard one is called TLC.
+TLC, the standard model checker for TLA+, builds every behavior the spec permits and tests each invariant. On a violation it returns an **error trace**, the exact sequence of states leading there. One failing behavior condemns the design, however many others pass.
 
-A spec is not a program that runs once. It describes every history the system could have, and the checker reads all of them. A single history that breaks the property is enough to fail the check.
+## Reading a spec
 
-## A spec you can read
-
-Here is Wayne's transfer spec, trimmed. It is written in PlusCal, a pseudocode-like language that translates automatically into TLA+.
+Here is the core of Wayne's spec, written in PlusCal, a pseudocode-like notation that translates into TLA+:
 
 ```
 variables acct \in [People -> Money];
-
 define
   NoOverdrafts == \A p \in People: acct[p] >= 0
 end define;
 
 process wire \in 1..NumTransfers
-variables amnt \in 1..5; from \in People; to \in People;
+variables amnt \in 1..5; from \in People; to \in People
 begin
   Check:
     if acct[from] >= amnt then
@@ -64,78 +57,45 @@ begin
 end process;
 ```
 
-Four details explain it:
+- `acct \in [People -> Money]` means every assignment of balances to people. With two people and balances from 1 to 10, that is 100 starting states, and TLC explores from all of them.
+- `NoOverdrafts` reads "for all people p, p's balance is at least zero."
+- `process wire \in 1..NumTransfers` runs several transfers at once, each with any amount, sender, and receiver.
+- `Check:`, `Withdraw:`, and `Deposit:` are **labels**. Everything under one label is a single uninterruptible step; between labels, another process may run. Putting the guard and the withdrawal under different labels is what lets the race appear.
 
-- `==` means "is defined as."
-- `[People -> Money]` is the set of all ways to give each person a balance. With two people and balances from 1 to 10, that is 100 starting states, and the checker explores from every one of them.
-- `\A p \in People:` means "for every person p." `NoOverdrafts` is the invariant.
-- Each label (`Check`, `Withdraw`, `Deposit`) marks one atomic step, meaning a step nothing can interrupt. Between labels, another transfer can run. This is how the spec represents the race.
+Checked against `NoOverdrafts`, the spec fails. Nothing in it mentions databases or threads. It is a whiteboard design made precise enough to execute.
 
-Wayne marks this spec as failing. Run it with one transfer and it passes. Run it with two and TLC reports a violation, with an **error trace**: the exact sequence of states that leads to the overdraft. TLC explores states breadth-first by default, so the trace it returns is a shortest one. A natural repair is to make the check and the withdrawal a single atomic step, then run the checker again. You do not have to trust the repair; the checker tests it.
+## The model and its bounds
 
-The numbers can become parameters (`CONSTANTS People, Money, NumTransfers`), so one spec can be checked under several models.
+The set of all reachable states, the **state space**, is usually infinite, since you could always add another account or transfer. So you check a **model**: the spec plus concrete limits, such as "three accounts, up to \$10 each, two transfers." Wayne found that one transfer passes and two fail.
 
-## What AWS found
+A pass therefore means only this: no behavior of this design, within these limits, breaks these properties. Wayne says plainly that a pass does not guarantee the spec is correct, since an error may appear only at larger sizes. His empirical counterweight is that most errors appear at very small scopes: "if a system works with 3 workers, it'll probably also work with 25 workers."
 
-In a 2014 paper, Chris Newcombe and five colleagues reported that AWS engineers had used TLA+ since 2011 on 10 large, complex systems. "In every case TLA+ has added significant value," they wrote, either by finding bugs they were sure they would not have found otherwise or by giving them the confidence to make aggressive performance optimizations.
+## What it catches
 
-Three cases show the pattern:
+Chris Newcombe and colleagues at Amazon Web Services report that by 2014 TLA+ had been used on ten large, complex systems and added significant value in every case. In DynamoDB's replication it found three bugs, some needing traces of 35 steps. One could lose data under a particular sequence of failures and recoveries. It had passed extensive design reviews, code reviews, and testing, and Tim Rath, who found it, is convinced that more of that work would not have caught it. In S3, Bogdan Munteanu specified an algorithm with a known bug. TLC found it in seconds, showed that the team's reviewed fix failed through a different trace, and verified a stronger one.
 
-- **DynamoDB.** The checker found a bug that could lose data under a particular sequence of failures and recoveries. The shortest trace was 35 high-level steps. The bug had passed design reviews, code reviews, and testing.
-- **A known bug in S3.** An engineer spent two weeks learning TLA+ and writing a spec for an algorithm with a known subtle bug. TLC found it in seconds. The team's reviewed fix still failed, by a different trace. A stronger fix passed.
-- **Learning cost.** Engineers "from entry level to Principal" learned TLA+ from scratch and got useful results in two to three weeks.
+Not every gain was a bug count. With a checked spec, engineers dared to remove or narrow locks and weaken message-ordering rules. Writing a spec exposed ambiguities in design documents even when it found no bugs. Internally they pitched TLA+ as "exhaustively testable pseudo-code."
 
-To win over colleagues, the authors described TLA+ as "exhaustively testable pseudo-code" and avoided the words "formal," "verification," and "proof."
+## What it cannot see
 
-## Green about what?
+**It checks the model, not the code.** Amazon's most frequent question was how they know the code implements the verified design. Their answer: "we don't." Their defense is that a broken design almost guarantees broken code, and that a good invariant becomes good assertions in the code.
 
-A passing check says one thing: in this model, within these bounds, every behavior satisfies these properties. Each part of that sentence leaves something out.
+**It checks only what you can state.** Wayne notes that invariants look at one state and action properties at one step. A rule spanning several steps, such as "delete then undo restores the original," therefore needs workarounds. Real time and floating point are out of reach. Every property must hold for each behavior on its own. That excludes reachability ("this game is winnable") and rules that compare behaviors, which cover most security non-interference properties and percentile latency. Workarounds exist, but Wayne calls them hacks that make models messy.
 
-**The model, not the code.** The AWS engineers were asked how they know the code implements the verified design. Their answer: "we don't." They argued that the method still helps. A broken design almost guarantees broken code, and a good invariant tells you which assertions to put in the code.
-
-**These bounds.** Two transfers is not two thousand. Wayne notes that a passing model does not guarantee a correct spec, but that "empirically… most errors appear with very small scopes." Exhaustive checks can still be slow. The team behind Microsoft's Confidential Consortium Framework (CCF) reported checks that took days. For CI they switched to simulation, a weighted random walk through the states, which they found surprisingly effective at finding violations quickly.
-
-**These properties.** The checker only tests what you wrote down. AWS's table of results includes a lock manager where they "failed to find a liveness bug as we did not check liveness." A **safety** property says something bad never happens. A **liveness** property says something good eventually happens. Check only safety and a system that does nothing will pass.
-
-Wayne lists what TLA+ cannot express natively:
-
-- Anything you cannot state in logic, such as "recognizes birds."
-- Properties that span several steps, such as "delete then undo restores the original."
-- Real time and floating-point behavior.
-- Reachability: "some behavior reaches P," such as proving a game is winnable.
-- **Hyperproperties**, which compare several behaviors at once. Examples include "power-saving mode never uses more energy than normal mode," many security properties, and statistical claims like "the 95th-percentile response time is 5 ms."
-
-Workarounds exist, such as history variables or running two copies of a spec side by side. Wayne calls them hacks: they take cleverness, they inflate the state space, and they make specs harder to read.
-
-The AWS authors also name a class of failure the method cannot reach. A brief server slowdown causes client timeouts, which cause retries, which add load, which deepen the slowdown. No logic is wrong and the system eventually makes progress, but customers see an outage. They knew of no feasible way to model it.
-
-## The learning curve, and agents
-
-Marc Brooker, who has used TLA+ on EBS, Lambda, and distributed databases at AWS, says it takes effort to learn and needs "some math. Not a lot": just logic and basic set theory. He finds the syntax and whitespace rules off-putting, and he reaches for TLA+ only every couple of months. His advice is to start with a problem that clearly needs to be right.
-
-Coding agents can now absorb much of that cost. Wayne reports that Boris Cherny, who created Claude Code, said Opus was able to use TLA+ to find race conditions. Wayne welcomes the interest but warns against the idea that formal methods will solve agentic development "once and for all." The agent can write the syntax. Deciding what must be true, and reading the trace, remains your job. A useful request names all three parts: the actions, the invariant, and the bounds. For example: "Model these transfers as concurrent processes, check `NoOverdrafts` with two and three transfers, and show me any error trace."
+**It takes effort to learn.** TLA+ needs logic and basic set theory. Even so, Amazon engineers from entry level to principal got useful results in two to three weeks. Agents now absorb part of that cost. In September 2026 Wayne noted that Boris Cherny, who created Claude Code, had mentioned Opus using TLA+ to find race conditions. Wayne welcomes this but rejects the claim that formal methods will solve agentic development once and for all. He sees pitfalls as well as potential in using TLA+ to check AI-written code.
 
 ## When to reach for it
 
-Use model checking when:
+Marc Brooker, one of the Amazon authors, reaches for TLA+, or increasingly the related language P, about every couple of months. He says it adds a lot of value when he does. His test is a tricky distributed protocol, a security boundary, or tangled business logic, where correctness matters to customers. Add any change that removes a lock or loosens an ordering rule, and any fix nobody fully trusts. It is the wrong tool for a CRUD form or a latency target.
 
-- Several actors share state concurrently or across a network.
-- Failures, retries, and reorderings interact.
-- Logic has to converge from several sources of truth.
-- Being wrong would corrupt data or break a security boundary.
-
-It pays most before code exists, and again before a risky change. AWS engineers used existing specs to test whether removing a lock or weakening a message-ordering rule was safe.
-
-Do not use it for performance under load, statistical guarantees, or simple single-threaded logic that ordinary tests already cover.
+When you ask an agent for a model check, ask it to state the invariants, the bounds, and which operations are atomic. Those are what a green result is green about.
 
 ## Keeping the model honest
 
-A spec describes the system as it was when someone wrote it, and code keeps changing. Two recent efforts check the running code against the spec.
+A spec is written once; the code keeps changing.
 
-**Trace validation (CCF).** Heidi Howard and the CCF team added optional logging of internal state at key points in their consensus code. They then used TLC to check that each logged run is a behavior the spec allows. They found bugs in the spec that were not in the code, and the reverse. The hard part was that the code and the spec took steps of different sizes, which they call different "grains of atomicity." Across the project they found six consensus bugs, five of safety and one of liveness, before they reached production.
+**Trace validation.** Heidi Howard and colleagues on the Confidential Consortium Framework instrumented their 63,000-line C++ implementation to log internal state during existing tests. TLC then checked that each logged run was a behavior the spec allows. Combined with model checking and run in CI, this "smart casual verification" found six bugs in their consensus protocols. They note it lacks the guarantees of full formal verification.
 
-**Runtime monitors (Datadog).** Datadog built FETCh, which turns TLA+ specs into monitors that run beside production services. Each monitor applies the spec's allowed steps to live events. Their argument for checking steps rather than only invariants uses a lock server. An implementation can keep the invariant "no lock is held twice" and still do something the spec forbids, such as releasing a lock twice. Only a step-by-step check catches that.
+**Runtime monitors.** At Datadog, Nicolas Couvrat's team built FETCh. It compiles TLA+ specs into Rust monitors that read production logs and report any event that matches no allowed step. Checking steps matters. Consider a lock server that asserts no lock is acquired twice but lets a lock be released twice: it keeps the invariant and still breaks the spec. On the Husky event database, the monitor found conflicting placement records that a change made about a year earlier had let persist. Fewer than 0.01% of placements conflicted, but two were enough to crash the backfill system during recovery from placement data loss. The team says tests cannot realistically exercise that scenario.
 
-To keep the monitors cheap, they relied on **refinement**: spec B refines spec A if every behavior B allows, A also allows. They monitor a broad spec in production and model-check a bounded one that refines it. FETCh found that a change made a year earlier had let conflicting data placements persist, fewer than 0.01% of them. They were harmless day to day, but two were enough to crash the system that recovers from placement data loss. No test exercised that failure.
-
-A model that no longer describes the system will still pass.
+At design time a spec maps a territory that does not yet exist. Once the code exists, the territory moves, and the map stays as drawn unless someone holds it against the ground.

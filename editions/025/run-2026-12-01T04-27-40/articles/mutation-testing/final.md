@@ -7,30 +7,37 @@ content_mode: guide
 label: GUIDE
 ---
 
-Mutation testing checks your tests, not your code. A tool makes a small change to the program, such as flipping `>=` to `>` or deleting a line, and runs the test suite. If a test fails, the change was caught. If every test still passes, the suite has a blind spot exactly there. Repeat this many times and you learn whether your suite would notice a real bug. It is a more honest measure than code coverage, but it is slow, and some changes produce programs that behave identically to the original, which no test can catch. Now that agents write many of the tests, it is one of the few ways to check the checker.
+Mutation testing checks your tests, not your code. A tool makes many copies of your program, each with one small deliberate bug: a `>` turned into `>=`, a line deleted, a `+` turned into `-`. It runs your test suite against each copy. If the tests fail, the bug was caught. If they pass, your suite would have let that bug ship. The share of bugs caught is a more honest measure of test strength than line coverage. The costs are compute time and a steady supply of bugs that turn out to change nothing. Now that AI agents write tests as readily as code, it is one of the few cheap ways to check the checker.
 
 ## What it is
 
-A **mutant** is a copy of your program with one small, deliberate fault. Seeding the fault is called **mutation**. The rule that decides what kind of fault to seed is a **mutation operator**.
+A **mutant** is a copy of your program with one small change. A **mutation operator** is the rule that makes the change, such as "swap a relational operator" or "delete a statement." You run your tests against each mutant:
 
-PIT, a mutation testing system for Java, puts the whole idea in a few lines: faults are seeded into your code, then your tests run. If the tests fail, the mutant is **killed**. If they pass, the mutant **lived**. The percentage of mutants killed is the **mutation score**, and it gauges the quality of the suite.
+- If a test fails, the mutant is **killed**. Your suite noticed.
+- If every test passes, the mutant **survived** (PIT says it **lived**). Your suite did not notice.
 
-Nothing here touches production. The mutants live in temporary copies and are thrown away.
+The **mutation score** is the fraction of mutants killed. PIT, the standard tool for Java, puts the whole idea in one line: if your tests fail, the mutation is killed; if they pass, it lived; the percentage killed gauges the quality of your tests.
+
+The question it answers is narrow and useful: *would my suite notice a real bug here?*
 
 ## A tiny example
 
 ```python
-def is_adult(age):
+def can_vote(age):
     return age >= 18
 
-def test_is_adult():
-    assert is_adult(30)
-    assert not is_adult(5)
+def test_can_vote():
+    assert can_vote(30)
+    assert not can_vote(5)
 ```
 
-Every line runs, so coverage is 100%. Now mutate `>=` to `>`. Both assertions still pass: 30 is still an adult, 5 is still not. The mutant lives. It tells you precisely what the suite never checks: the boundary. Add `assert is_adult(18)` and the mutant dies.
+Every line is covered. Now mutate `>=` to `>`. The mutant still says yes to 30 and no to 5, so it survives. The survivor tells you exactly what to write: a test for `can_vote(18)`. Your tests were never asking about the boundary, which is where this kind of bug lives.
 
-Google's engineers give a starker case:
+## Why coverage is not enough
+
+**Line coverage** measures which lines your tests *executed*. It does not measure whether the tests *checked* anything those lines did. PIT puts it bluntly: coverage can only identify code that is definitely not tested.
+
+Google's mutation-testing paper (Petrović, Ivanković, Fraser and Just, 2021) gives a fully covered function that is still weakly tested:
 
 ```java
 public Buffer view() {
@@ -40,77 +47,69 @@ public Buffer view() {
 }
 ```
 
-The tests call `view()` but never look at what is in the buffer. Coverage reports the line as tested. Deleting it changes nothing the tests can see. The mutant survives and points to the gap.
+The tests call `view()` but never look at what is in the returned buffer. Coverage reports the `Append` line as tested. Deleting it changes nothing the tests see, so the mutant survives and the gap becomes visible.
 
-## How it works
+Coverage tells you where your tests went; mutation tells you whether they were looking.
 
-Google's system uses five classic operators, inherited from an older research tool:
+## How it works in practice
 
-- **AOR** (arithmetic operator replacement): `a + b` becomes `a - b`, `a * b`, and so on.
-- **LCR** (logical connector replacement): `a && b` becomes `a || b`, `true`, `false`.
-- **ROR** (relational operator replacement): `a > b` becomes `a >= b`, `a < b`, and so on.
-- **UOI** (unary operator insertion): `a` becomes `a++`, or `b` becomes `!b`.
-- **SBR** (statement block removal): delete a statement.
+The common operators are small and mechanical. Google uses five:
 
-The loop is mechanical: generate a mutant, run the tests that cover the changed line, record killed or lived, repeat. Code that no test executes is skipped, because every mutant there survives by default and teaches nothing coverage did not already say.
+| Operator | Example change |
+|---|---|
+| Arithmetic (AOR) | `a + b` → `a - b` |
+| Logical connector (LCR) | `a && b` → `a \|\| b` |
+| Relational (ROR) | `a > b` → `a >= b` |
+| Unary insertion (UOI) | `a` → `a++`, `b` → `!b` |
+| Statement block removal (SBR) | delete the statement |
 
-## Why coverage is not enough
+The tool generates mutants, compiles them, runs the relevant tests against each, and reports survivors line by line. PIT's report shades each line twice: once for line coverage, once for mutation coverage.
 
-Line, branch and statement coverage measure which code the tests **execute**. They say nothing about whether the tests would **notice** if that code were wrong. As PIT's authors put it, coverage can only identify code that is definitely not tested. The extreme case is a test with no assertions, which covers everything and checks nothing. The common case is code that is only partially tested, where every branch runs but only some outcomes are checked.
+## What goes wrong
 
-Mutation testing closes that gap by asking a sharper question. Not "did this line run?" but "if this line were wrong, would anyone complain?" PIT calls it the gold standard against which other kinds of coverage are measured. Google's paper says it is widely considered the best approach for evaluating test suite efficacy.
+**It is expensive.** Each mutant means another test run, and a program has a vast number of possible mutants. The Google authors write that mutation testing "has long been considered intractable" for this reason. On 5,000 sampled changes, generating every mutant produced a median of 820 per change. PIT says it can analyse in minutes what earlier systems took days to do, but the cost scales with your code and your tests.
 
-## What it is bad at
+**Equivalent mutants.** An **equivalent mutant** changes the code without changing its behaviour, so no test can kill it. Removing a cache lookup only makes the program slower. In Java, `size() == 0` → `size() <= 0` is the same check, since size is never negative. The Google paper calls equivalent mutants "a plague" that "cannot generally be detected automatically." Each one costs a person minutes to recognise.
 
-**Cost.** Every mutant needs a build and a test run. A modest change can yield hundreds of mutants. Google's codebase holds about two billion lines and runs more than 500 million tests a day; mutating all of it was, in their words, infeasible. Human cost matters too: evaluating a single surviving mutant takes a developer several minutes.
+**Unproductive mutants.** Worse in practice are mutants that *can* be killed but should not be. Changing `new ArrayList(64)` to `new ArrayList(16)` is detectable if you assert on capacity, but such a test checks the implementation rather than the behaviour and breaks for no good reason. Google counts a mutant **unproductive** if it is equivalent or if a test for it would not improve the suite. When Google first showed mutants to its developers, they classified 85% as unproductive.
 
-**Equivalent mutants.** Some mutations change the text but not the behaviour. Google's example: in Java, a collection's size is never negative, so `size() == 0` and `size() <= 0` always agree. No test can kill that mutant, because there is nothing to kill. Removing a cache lookup is another: the program gets slower but returns the same answers. Equivalent mutants cannot, in general, be detected automatically, and each one wastes someone's attention.
-
-**Unproductive mutants.** Worse than equivalent ones, because they are more common. These can be killed, but writing the test would not improve the suite. Changing `new ArrayList(64)` to `new ArrayList(16)` alters only the initial capacity. You could test for it, but the test would pin the current implementation rather than the specification, and break the next time someone tunes the number. Mutants in log messages, timeouts and configuration flags fall in the same bin. When Google first showed mutants to developers, 85% were judged unproductive.
-
-There is something of the infinite library about the method. For any program there exists a vast shelf of near-copies, each one character wrong, and most of them are uninteresting. The craft lies in choosing which volumes to open.
+There is a quiet strangeness here. Around every program stands a large set of near-twins, each one character away. Most differ in ways that matter, some in ways that nobody would care about, and some not at all. The tool cannot tell these apart. Only a reader can.
 
 ## How Google made it usable
 
-Google's team, writing in 2021 about six years of work, credits three decisions:
+Google's codebase is about two billion lines, with more than 500 million test runs a day. Mutating everything was out of the question. Three ideas made it work:
 
-1. **Mutate only what changed.** Mutants are generated for the lines touched in a code review, not the whole codebase, and shown to the author and reviewers as review comments.
-2. **Suppress arid code.** An **arid node** is a piece of code where mutants are almost always unproductive: logging, time and deadline settings, memory reservation, monitoring counters, debug assertions. More than a hundred hand-written rules, grown from developer feedback, mark these regions off-limits. When the team sampled 100 nodes flagged by the logging rule, 99 were correctly flagged.
-3. **Pick one mutant per line, by history.** Instead of every possible mutant, the system generates one per covered line, choosing the operator that has historically survived and been useful in similar code.
+1. **Mutate only what changed.** Mutants are generated only for covered lines in a **changelist** (Google's word for a change under code review) and shown as review comments.
+2. **Skip arid code.** An **arid node** is code where mutants are nearly always unproductive: logging, timeouts and deadlines, flags, memory reservation, monitoring counters. Google has more than a hundred such rules, grown from developer feedback. When the authors sampled 100 nodes suppressed by the logging rule, 99 were correctly suppressed.
+3. **One mutant per line, chosen by history.** The operator is picked based on how similar code fared before, both in survival and in whether reviewers clicked "Please fix" or "Not useful."
 
-The numbers: for a sample of 5,000 changes, the median count was 820 mutants with no filtering, 77 with one per line, and 7 with one per line after suppressing arid code. Reports are capped at seven mutants per file in the change. Over the six years the share of productive mutants rose from 15% to 89%. Choosing operators by context raised the chance a mutant survives by more than 40% and the chance a reviewer asks for it to be fixed by almost 50%, compared with random choice.
+The median fell from 820 mutants per change to 7. Reported mutants are capped at seven per file in the change. The productive share rose from 15% to 89%. Choosing operators by context raised the chance a mutant survived by more than 40% and the chance a reviewer wanted it fixed by almost 50%, compared with random choice.
 
-The lesson is that the hard problem was never generating mutants. It was showing developers few enough, and good enough, that they did not switch the tool off.
+The lesson is not about scale. Mutation testing becomes useful when it shows a person a few mutants worth acting on, at the moment they are already looking at the code.
 
-## LLMs: describing the bug you fear
+## Mutants from a language model
 
-Classic tools generate mutants by fixed rules. Meta's engineers, writing in 2025, note that rule-based mutants often were not realistic about what actually goes wrong. Their tool, ACH (Automated Compliance Hardening), works differently:
+Rule-based operators produce mutants that are often unrealistic, and a person still has to write the test that kills each survivor. Meta's Automated Compliance Hardening tool (ACH), described by Foster, Harman and colleagues in February 2025, uses LLMs for both halves:
 
-1. An engineer describes in plain text the kind of bug they worry about, for example a privacy leak.
-2. An LLM generates many mutants of that kind.
-3. The system checks candidates against possible equivalents, then generates tests that kill the mutants.
+1. An engineer describes, in plain text, the kind of bug they fear, for example a privacy leak.
+2. ACH generates mutants that fit that description and filters out likely equivalents.
+3. ACH generates tests and keeps only those shown to kill the mutants.
 
-Meta says the description can be incomplete and even self-contradictory, yet ACH still produces tests it proves will catch faults of the kind described. They have applied it to Facebook Feed, Instagram, Messenger and WhatsApp, and describe it as the first time LLM-based mutant generation and test generation have been combined and deployed in large-scale industrial systems.
+Meta says the description "can be incomplete, and even self-contradictory," and ACH still produces tests it proves will catch bugs of that kind. Meta has applied it to Facebook Feed, Instagram, Messenger and WhatsApp, and claims this is the first time LLM-based mutant and test generation have been combined and deployed in large industrial systems. The shift is from targeting uncovered code to targeting a named class of fault.
 
-This flips the usual direction. Mutation testing normally grades a suite that already exists. ACH uses mutants as targets for writing new tests, aimed at a specific concern rather than at uncovered lines.
+## Why it matters more with AI agents
 
-## A green result is green about what?
-
-A high mutation score says: for the mutants generated, in the code that was covered, the suite failed when it should have. It does not say:
-
-- that the code is correct. A suite can kill every mutant and still encode a wrong specification;
-- that the suite catches faults unlike the operators used. Five small syntactic changes are a sample of possible bugs, not the population;
-- anything about uncovered code, arid regions, or mutant kinds that were filtered out;
-- that a surviving mutant is a real gap. It may be equivalent, or not worth a test.
-
-Even Google warns that its 87.5% kill rate is not a traditional mutation score, because mutation there is selective and probabilistic. Read the score as a statement about a sample, and read individual survivors as leads to investigate.
+When an agent writes both the code and the tests, a green test run tells you the agent agrees with itself. It does not tell you the tests would notice a mistake. A test with weak assertions passes as happily as a good one. Mutation score is a direct, mechanical check on that: plant bugs, see whether the agent's tests catch them. Ask the agent to run mutation testing on the code it just changed, then read the survivors. Each one is either a missing test, an equivalent mutant, or a line nobody should test. Deciding which is the human part of the job.
 
 ## When to reach for it
 
-- **When coverage is already high and you still do not trust the suite.** This is where mutation testing earns its cost.
-- **On changed code, during review.** Both PIT's authors and Google recommend running it frequently against only what changed.
-- **On logic with boundaries and conditions:** pricing, permissions, parsing, state machines. Skip glue code, logging and configuration.
-- **When an agent wrote the tests.** An agent asked to "add tests" can produce many tests that run the code and assert little. Coverage will look fine. Ask for a mutation run on the changed files and read the survivors. If the agent then writes tests to kill them, check that the new tests assert behaviour you care about, not the current implementation, or you will have bought brittleness.
-- **When you can name the bug you fear.** That is the ACH setting: turn a concern, a past incident, or a regulation into mutants, and keep the tests that kill them.
+- **You trust your coverage number and should not.** Run it once on a well-covered module and read the survivors.
+- **On changed code, often.** PIT and Google agree: mutate the diff, not the codebase.
+- **On code where a wrong boundary or a dropped line is costly:** money, permissions, privacy, parsing.
+- **After an agent writes tests.** It is the cheapest independent check you have.
 
-Mutation testing will not tell you your program is right. It tells you whether your tests are watching, which is the question coverage only pretends to answer.
+Skip it on glue code, logging, configuration and anything time-dependent, or configure the tool to ignore them.
+
+## Green about what
+
+A high mutation score means your tests notice the kinds of change your operators make, on the lines you mutated. It does not mean the code is correct; the tests may faithfully enforce the wrong behaviour. It does not mean the tests check the specification rather than the implementation. It says nothing about bugs no operator would produce, such as a missing feature or a wrong requirement. A surviving mutant is a question, not a verdict: it may be a gap, or it may be a twin that differs from the original in nothing that matters.

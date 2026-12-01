@@ -7,122 +7,93 @@ content_mode: guide
 label: GUIDE
 ---
 
-Most tests ask whether one input works. Symbolic execution asks whether *any* input can break an assertion. It runs the program with its inputs left as unknowns, records the condition behind each branch, and hands those conditions to a solver, a program that either finds values satisfying a set of constraints or shows that none exist. When the solver finds a breaking value, you get a concrete input you can rerun in an ordinary debugger. Bounded model checking applies the same idea up to a size limit: loops run at most N times, buffers hold at most N items. Inside the limit, a pass means no input fails. Outside it, the check says nothing. The price is that paths multiply fast, and loops, pointers and the outside world make them multiply faster.
+A normal test runs code on one input and checks one answer. Symbolic execution runs it on an unknown. Each input becomes a variable, each branch splits the run in two, and at each risky operation a solver is asked whether any value could make it fail. If one can, you get that value as a ready-made test. Bounded model checking asks the same question about every execution up to a fixed size, such as ten loop iterations. Both find inputs that random testing would almost never guess. Neither proves anything beyond the paths, bounds and assertions it was given. KLEE did this for C and found bugs in some of the most heavily tested programs in Unix. Kani does it for Rust today.
 
-## From one value to all of them
+## Inputs as unknowns
 
-A unit test fixes `x = 5` and checks the answer. Symbolic execution leaves `x` as a *symbolic value*, a name that stands for every value `x` could take. Operations build expressions instead of numbers: `y = x + 1` stores `x + 1`, not 6.
+Take a function that receives an integer `x`. A test picks `x = 7` and runs. Symbolic execution leaves `x` as a symbol, a name meaning "any value this type allows", and carries it through the code as a formula. After `y = x + 1`, `y` is not a number. It is the expression `x + 1`.
 
-When the code branches on a symbolic value, the tool asks the solver which sides are possible. If both are, it follows both, and each copy of the run remembers the condition that sent it there. That record is the *path condition*. After `if (x > 10)`, one copy carries `x > 10` and the other `x ≤ 10`. Each later branch splits the copies again, until the single run has become a tree holding every road the program could take.
+At `if (y > 10)` the tool cannot know which way to go, so it goes both ways. It copies the run: one copy records `y > 10`, the other `y ≤ 10`. The facts a run has gathered so far form its **path condition**, the constraints an input must meet to drive the program down exactly that road. A program read this way is a branching map of every road it could take. Most of those roads have never been walked by any user.
 
-At each dangerous operation, such as a pointer dereference, a division or an assertion, the tool asks a second question: does any value allowed by this path condition make the operation fail? If so, the solver names one. That value is a test case.
+At every dangerous operation (a division, a pointer dereference, an array index, an assertion), the tool asks a **constraint solver** whether some input satisfies the path condition and also triggers the failure. A constraint solver is a program that decides whether a set of logical conditions has a solution. A division by `x` becomes a hidden branch with the question "can `x` be zero here?" If the solver finds a solution, that solution is a **counterexample**: concrete input values that cause the bug. You can replay it on the ordinary compiled program, under an ordinary debugger.
 
-KLEE, a symbolic execution tool for C described by Cadar, Dunbar and Engler in 2008, works this way. In a two-minute run on the 169-line `tr` utility from MINIX, it generated 37 tests covering every executable statement and found a buffer overflow. On one branch the code advances a pointer twice without checking whether the string has ended. The input `tr [ "" ""` walks it past the terminating zero into invalid memory.
+The KLEE paper by Cadar, Dunbar and Engler (OSDI 2008) walks through MINIX's `tr`, a 169-line tool. KLEE started from symbolic command-line arguments and forked at a handful of branches. It reached a line where the code advanced a string pointer twice without checking for the terminating zero. It reported the input `tr [ "" ""`, which reads past the end of the string. In two minutes it generated 37 tests that covered every executable statement.
 
-## Why the counterexample matters
+## Bounded model checking
 
-The output is an input, not a warning. KLEE's test cases run against the unmodified program compiled with gcc, so a developer can watch the bug happen in gdb. The COREUTILS bugs KLEE reported were confirmed and fixed within two days, and versions of its tests entered the official regression suite.
+A **model checker** explores every reachable state of a system and checks a property in each one. Real programs have too many states for that, so **bounded model checking** caps the search. Loops are unrolled a fixed number of times, inputs get a fixed size, and the bounded program becomes one large formula handed to a solver. The answer is either a counterexample or "no violation within this bound."
 
-Random testing rarely gets there. As the KLEE authors put it, satisfying even a single 32-bit equality means guessing one value out of four billion, and getting a sequence of such conditions right is hopeless.
-
-One bug in `pr`, the GNU pagination tool, shows the kind of thing a solver finds and a reader misses. The code assumed that `x mod y` always lies between 0 and `y`. That holds only for positive numbers. Backspaces in the input could drive a position counter negative, so a computed width could reach almost twice the size of the buffer it was written into. The bug had been there since at least 1992.
-
-## Proving, not only finding
-
-KLEE's constraints are exact down to the bit. If the solver says the failing side of an assertion cannot run on a given path, then no input on that path can violate it, modulo bugs in KLEE or non-determinism in the code. That turns the tool into a checker of equivalence:
-
-```c
-unsigned mod_opt(unsigned x, unsigned y) {
-  if ((y & -y) == y)          // power of two?
-    return x & (y - 1);
-  else
-    return x % y;
-}
-unsigned mod(unsigned x, unsigned y) { return x % y; }
-
-int main() {
-  unsigned x, y;
-  make_symbolic(&x, sizeof(x));
-  make_symbolic(&y, sizeof(y));
-  assert(mod(x, y) == mod_opt(x, y));
-}
-```
-
-Two paths reach the assertion, one per side of the power-of-two test. The solver shows that neither can fail. Along the way KLEE also reports the division by zero when `y = 0`. The result: the two functions agree for every non-zero `y`, established with a few lines of C.
-
-The guarantee covers only the paths KLEE explored. If it exhausts all of them, the equivalence is total. If time runs out first, the unexplored paths remain unknown, exactly as with ordinary tests. The same trick works for an optimized function against a reference version, a patch against the original, or an inverse pair such as `uncompress(compress(x)) == x`. KLEE's authors crosschecked 67 COREUTILS tools against their BUSYBOX equivalents this way and found, among other mismatches, a BUSYBOX `comm` that treated two different files as identical.
-
-## Bounded model checking, in Rust
-
-*Model checking* means examining every state a program can reach and checking a property in each. Real programs have too many states for that, so a *bounded* model checker caps the search: it unrolls each loop a fixed number of times and limits input sizes. Within the cap the search is exhaustive.
-
-Kani, an open-source tool from AWS, does this for Rust. Its documentation says Kani will either prove a property, disprove it with a counterexample, or run out of resources. Without being asked, it checks for many kinds of *undefined behavior* (operations the language gives no meaning to, such as reading freed memory), which matters most inside `unsafe` blocks where the compiler stops checking. It also checks for panics such as `unwrap()` on `None`, for arithmetic overflow, and for any assertion or function contract you write.
-
-You write a *proof harness*, which looks like a test except that inputs come from `kani::any()`, meaning "any value of this type":
+Kani, the open-source Rust verifier from AWS, uses **proof harnesses**. A harness looks like a unit test, except that its inputs come from `kani::any()`, which means "any value of this type." Below is a Rust version of an example from the KLEE paper, an optimised modulo checked against the plain one:
 
 ```rust
-fn midpoint(a: u32, b: u32) -> u32 {
-    (a + b) / 2
+fn mod_opt(x: u32, y: u32) -> u32 {
+    if y & y.wrapping_neg() == y {   // power of two?
+        x & (y - 1)
+    } else {
+        x % y
+    }
 }
 
-#[cfg(kani)]
 #[kani::proof]
-fn check_midpoint() {
-    let a: u32 = kani::any();
-    let b: u32 = kani::any();
-    let m = midpoint(a, b);
-    assert!(m >= a.min(b) && m <= a.max(b));
+fn mod_opt_matches_mod() {
+    let x: u32 = kani::any();
+    let y: u32 = kani::any();
+    kani::assume(y != 0);
+    assert_eq!(mod_opt(x, y), x % y);
 }
 ```
 
-Kani reports an overflow in `a + b` and gives values that trigger it. Rewrite the body as `a.min(b) + (a.max(b) - a.min(b)) / 2` and the harness passes. There is no loop here, so the pass covers all four billion squared pairs.
+This one harness covers every pair of 32-bit values at once. Delete the `assume` line and Kani reports `y = 0`. Zero passes the power-of-two test, so `y - 1` overflows. Kani's documentation says it checks panics, arithmetic overflow, many kinds of undefined behaviour, and your own assertions. Each run ends in one of three ways: the property is proved, it is disproved with a counterexample, or the tool runs out of resources. For code with loops, Kani lets you set the bound yourself with `#[kani::unwind(n)]`.
 
-Add a loop over a slice and the bound appears. The harness has to cap the slice length, say at four elements, and Kani lets you set the unrolling depth with `#[kani::unwind(N)]`. A pass then means that no slice of up to four elements breaks the assertions. A slice of five was never examined.
+Comparing two implementations this way is called **equivalence checking**. KLEE used it at scale. It cross-checked 67 GNU Coreutils tools against their BusyBox counterparts and found, among other mismatches, that BusyBox's `comm` treated two different files as identical.
 
-## What it has found
+## What it finds
 
-KLEE was run on more than 452 programs, over 430,000 lines of code in total, and found 56 serious bugs, ten of them in GNU COREUTILS. On the 89 COREUTILS tools, its generated tests covered over 90% of lines per tool on average. An 89-hour run beat the developers' own test suite, built over fifteen years, by 16.8% of line coverage. In the HiStar kernel, it found that `safe_addptr` checked overflow with `r < a` alone. On the 32-bit build, with 64-bit inputs, that check missed overflows for very large values of `b`, letting a malicious process reach memory outside its control.
+KLEE was run on all 89 stand-alone Coreutils programs, which its authors call "arguably the single most well-tested suite of open-source applications available." Its generated tests covered 90.9% of lines per tool on average (median 94.7%). The developers' own suite reached 68.4%. Overall, about one hour per tool exceeded the line coverage of a test suite built over fifteen years by 16.8%. Across 452 programs, KLEE found 56 serious bugs, ten of them in Coreutils. Three of those had existed since at least 1992.
 
-AWS reports that Firecracker engineers used Kani on code that ordinary testing could not cover reliably. The rate limiter's dependence on the system clock made tests unreliable, and the VirtIO stack's interaction with guest memory produced a state space impossible to cover by other means. Kani found five bugs in the rate limiter, the most significant a rounding error that let guests exceed their I/O bandwidth by up to 0.01% in some cases. It found one in VirtIO: an untrusted guest could set up a queue that partially overlapped the MMIO memory region and crash Firecracker on boot. In the hifitime library, Kani helped fix at least eight categories of bugs in one pull request, mostly near zero and the maximum and minimum durations, in equality, negation, addition and subtraction. The library already had over 74 integration tests.
+One of them shows why random testing misses such bugs. In `pr`, a macro computes a tab width as `T - (pos % T)`. The code assumes `0 ≤ pos % T < T`, which holds only for non-negative `pos`. Backspaces can drive `pos` negative, so the width can reach `2T − 1` while the buffer holds `T` characters. KLEE produced the trigger: `pr -e` on a file of seven backspaces and a tab.
 
-## Where it breaks
+Random inputs rarely land on such a case. As the KLEE authors put it, "satisfying even a single 32-bit equality requires correctly guessing one value out of four billion," and a chain of such conditions is hopeless. In their comparison, giving random testing 44% more tests raised average coverage by only 1%.
 
-**Path explosion.** Every symbolic branch can double the number of paths. With a 1 GB memory cap, KLEE held up to 95,982 states at once on `hostid` alone. Solving dominates the cost: before optimization, the solver took 92% of KLEE's run time on average.
+The Rust results have the same character. In an AWS blog post, Rahul Kumar reports that Kani found five bugs in Firecracker's I/O rate limiter. The most significant was a rounding error that let guests exceed their bandwidth "by up to 0.01% in some cases." Kani also found a VirtIO bug where an untrusted guest could set up a queue overlapping a memory-mapped device region and crash Firecracker on boot. In hifitime, a time library with over 74 integration tests, Kani helped fix at least eight categories of bugs. Most sat near the zero, maximum and minimum durations.
 
-**Loops.** A loop whose exit condition depends on a symbolic value can fork without end. KLEE spreads its time across paths so that one such loop cannot starve the rest. A bounded checker simply cuts the loop at N.
+## A green result is green about what?
 
-**The heap.** When a pointer could refer to several objects, KLEE copies the whole state once per object. Memory objects must have concrete sizes. Even so, one COREUTILS tool, `sort`, needed an edit to shrink a large buffer that the solver could not handle.
+A clean run covers less than it seems to. Read it against five limits:
 
-**The environment.** Files, networks and system calls are not code the tool can see. KLEE replaces about 40 system calls with roughly 2,500 lines of C models. A result about a model is only as good as the model, and the KLEE authors report false positives in practice from non-determinism and from bugs in KLEE or its models.
+- **Only the checks you wrote.** KLEE's authors note that their tool "only checks for low-level errors and violations of user-level asserts," while developer tests check that the output is right. If you never assert that the output is correct, a clean run says only that nothing crashed.
+- **Only the paths explored.** Equivalence results "only hold on the finite set of paths that KLEE explores." Only if every path is exhausted does the result cover the whole function.
+- **Only up to the bound.** "No violation with 10 loop iterations" says nothing about 11.
+- **Only under your assumptions.** An `assume` that is too strict quietly removes the inputs that would have failed.
+- **Only against the environment model.** KLEE replaces file and system calls with about 2,500 lines of hand-written models for roughly 40 system calls. The tool was designed to report no false positives, but its authors say that non-determinism and bugs in KLEE or its models "have produced false positives in practice."
 
-**Unsupported features.** KLEE did not support symbolic floating point, `longjmp`, threads or assembly. Kani supports a fair amount of Rust but not all of it. Concurrency is the example its documentation gives.
+## Where it struggles
 
-**Bounds.** A bounded pass is a statement about sizes up to N, not a proof for all sizes.
+**Path explosion.** Every branch can double the number of runs, and a loop whose exit depends on a symbolic value can fork without end. On Coreutils, KLEE peaked at 95,982 live runs at once, for `hostid`.
 
-## Green about what
+**Solver cost.** Before the authors' query optimisations, constraint solving took 92% of KLEE's running time.
 
-A pass covers the paths explored, the inputs within the stated bounds, the checks the tool performs by itself, and the assertions someone wrote. It leaves out paths not reached before time ran out, sizes past the bound, behavior inside environment models, and anything nobody asserted. The KLEE authors are plain about the last point: KLEE checks low-level errors and user assertions, while developer tests check that output is correct.
+**The heap and pointers.** When a pointer could refer to N different objects, KLEE copies the run N times. Memory objects must have concrete sizes. Of the 89 Coreutils tools, only `sort` needed a source edit: one large buffer had to shrink because it caused problems for the solver.
 
-Assumptions narrow things further. Kani's `kani::assume(cond)` tells the checker to ignore inputs where `cond` is false. An assumption that is too tight can exclude every interesting input, and the harness will pass with nothing left to check. A proof answers exactly the question it was asked.
+**Unsupported features.** KLEE does not handle symbolic floating point, threads or assembly. Kani's documentation lists concurrency among its unsupported features.
+
+**Bounds are not proofs.** A bounded check is an exhaustive test of a small world. It gives no guarantee beyond that world.
 
 ## When to reach for it
 
-Reach for it on small, dense code with many edge cases: arithmetic, parsers, encoders, rate limiters, time calculations. Reach for it on `unsafe` Rust and on C, where memory errors are the main risk. Reach for it when two implementations should agree, and on code that takes input from parties you do not trust, such as guest VMs, user processes or network peers.
+Use it on small, critical units whose bugs live at the edges:
 
-Avoid it for whole systems end to end, heavily concurrent code, and behavior that lives mostly in the file system or network.
+- parsers and input validation
+- integer arithmetic near its limits
+- bounds and overflow checks guarding a security boundary
+- `unsafe` Rust
+- an optimised function with a simple reference version to compare against
+- encode/decode pairs, where `decode(encode(x)) == x` makes a ready-made assertion
 
-AWS places Kani on a ladder of tools for Rust: built-in tests, then Miri and sanitizers, then fuzzing and property-based testing, then lightweight automated reasoning tools such as MIRAI and Kani, and finally tools such as Creusot and Prusti for more involved proofs. The Bolero framework lets one harness run under both fuzzers and Kani, so moving one rung up costs little.
+Leave it out of whole-system tests, concurrent code, heavy floating point, and long loops over large data. If you already fuzz, Kani's integration with the Bolero framework lets the same harness run under both fuzzing and proof.
 
-## When an agent writes the harness
+## When an agent writes the code
 
-The Kani team asked ChatGPT to write code, checked the code with Kani, and fed the failures back until it passed. Their conclusion was that generated code does not always do what it is supposed to, and that a verifier catches bugs, corner cases and unexpected behavior the generator missed.
+The Kani team tested ChatGPT by having it generate code, checking that code with Kani, and iterating between the two. They found that the generated code "does not always do what it is supposed to do," and that Kani caught bugs and corner cases it missed. Harnesses are cheap for an agent to write, so the agent can write them too.
 
-An agent can now write the code and the harness together, which makes the harness the thing to read. Ask five questions:
-
-- **Inputs.** Which inputs are symbolic, and which are fixed?
-- **Bounds.** What lengths and loop depths were allowed?
-- **Assumptions.** What does `assume` exclude, and is anything left?
-- **Assertions.** Do they state what the code should compute, or only that it does not crash?
-- **Outcome.** Did the tool prove the property, find a counterexample, or run out of resources?
-
-Two habits help. Have the agent plant a deliberate bug and confirm the harness catches it. And turn every counterexample into an ordinary unit test, so the bug stays found after the checker is gone.
+Writing the harness is easy to delegate. Reading it is not. A harness is a claim about the code, and every part of it limits that claim. Before trusting a green result, ask four questions. Which inputs are `any()`? What is assumed? What is asserted? What is the bound? A proof covers what its harness covers and no more.

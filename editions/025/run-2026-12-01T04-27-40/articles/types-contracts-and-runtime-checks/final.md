@@ -7,74 +7,40 @@ content_mode: guide
 label: GUIDE
 ---
 
-Types, contracts and runtime checks are the cheapest forms of proof a programmer can buy.
+Three cheap kinds of check stand between code and its failures. A **type system** checks before the program runs that every value has the shape each function expects. Used well, it makes bad states impossible to write down. A **contract** states what a function requires on entry and guarantees on exit, and stops the program the moment either side is broken. **Runtime verification** watches a real run and reports whether it obeyed a stated rule. Types cover every possible input but can express only so much. Contracts and monitors can express almost anything but see only the runs that actually happen. All three are fast, always on and precise, which is what an agent editing code needs after every change.
 
-- **Type:** a statement of which values a piece of data may hold. A compiler checks it for every possible input before the program runs.
-- **Contract:** a statement of what a function requires from its caller and what it promises in return. It is checked each time the function runs.
-- **Runtime verification:** watching a real execution and reporting whether it broke a stated rule.
+## Types: one check for every input
 
-Types cover every input but can express only a little. Contracts and monitors can express a great deal but see only the runs that actually happen. Together they turn a vague failure far downstream into a precise complaint at the exact place things went wrong.
+A **type** is a label for a set of values: integers, lists of strings, non-empty lists. A **static type system** checks those labels at **compile time**, before the program runs. Its verdict therefore holds for every input, including the ones nobody thought to try. The space of possible inputs is a library no test suite could read to the end. The compiler checks every volume in it, but only for what is written on the spine.
 
-## Types: closing off the impossible
+Alexis King shows what this buys with a single function. In Haskell, `head :: [a] -> a` promises the first element of any list. The compiler warns that the function is **partial**, meaning it is not defined for every input: an empty list has no first element. There are two ways to make it **total**, defined for every input:
 
-Picture every value a function might ever receive as an endless catalogue: most entries sensible, some absurd, a few disastrous. A type closes off whole wings of that catalogue before anyone walks in. The check is static, meaning it happens when the code is compiled, not when it runs. So it holds for all inputs at once, at no cost while the program runs.
-
-Alexis King uses a small Haskell example. Haskell is a language with a strict type system. Here is a function that returns the first element of a list:
-
-```haskell
-head :: [a] -> a
-head (x:_) = x
-```
-
-The compiler warns that the function is *partial*: it has no answer for some inputs, here the empty list `[]`. A *total* function has an answer for every input. There are two ways to make `head` total.
-
-**Weaken the promise.** Return `Maybe a`, which means "an element, or nothing." The function now compiles, but every caller must handle "nothing," even where it already knows the list is full. King lists three costs:
-
-- The extra check is clutter.
-- It may cost performance.
-- It hides a bug waiting to happen. If someone later removes the earlier emptiness check, the "impossible" branch becomes real, and nothing warns you.
-
-**Strengthen the input.** Accept only a list that cannot be empty:
-
-```haskell
-data NonEmpty a = a :| [a]   -- a first element, then a possibly empty rest
-
-head :: NonEmpty a -> a
-head (x:|_) = x
-```
-
-The emptiness check now happens once, where the data enters the program. After that, the type itself carries the fact that the list is non-empty. If someone removes that check, the code stops compiling. King judges this second approach "superior on all axes."
+- **Weaken the result.** Return `Maybe a`, which is either a value or nothing. This works, but every caller must now handle "nothing", even a caller that has already checked the list is non-empty. King calls that redundant check "a bug waiting to happen". If the earlier check is ever removed, nothing warns the caller.
+- **Strengthen the argument.** Accept only `NonEmpty a`, a list that by construction always has a first element. Now `head` cannot fail, and the check happens once, where the list enters the program.
 
 ## Parse, don't validate
 
-King's slogan rests on one distinction:
-
-- A *validator* checks input and then discards what it learned. It returns nothing useful.
-- A *parser* checks input and returns a more precise value that keeps what it learned.
+King's slogan rests on two functions that check the same thing:
 
 ```haskell
-validateNonEmpty :: [a] -> IO ()          -- learns, then forgets
-parseNonEmpty    :: [a] -> IO (NonEmpty a) -- learns, and keeps it
+validateNonEmpty :: [a] -> IO ()
+parseNonEmpty    :: [a] -> IO (NonEmpty a)
 ```
 
-In King's definition, a parser is "a function that consumes less-structured input and produces more-structured output." It need not read text. Converting a list into a non-empty list counts.
+Both reject an empty list. The first returns `()`, a type that carries no information, so whatever it learned is thrown away. The second returns a `NonEmpty a`, so the knowledge survives in the type and every later function can rely on it. King defines a **parser** as "a function that consumes less-structured input and produces more-structured output". By that definition the second function is a parser.
 
-The danger of validation has a name, *shotgun parsing*. It means checks scattered through the processing code in the hope that one of them catches each bad case. King quotes the 2016 paper *The Seven Turrets of Babel*: such a program may act on part of its input before discovering that another part is invalid. By then it may be impossible to undo what it already did. Parsing splits the program into two phases. Bad input can only cause failure in the first phase, before any data is acted on.
+This matters because scattered validation produces what the 2016 paper *The Seven Turrets of Babel* calls **shotgun parsing**: checks "mixed with and spread across processing code", hoping one of them catches each bad case. A program built that way may act on part of its input before finding that another part is invalid, and then have to undo work it cannot always undo. Parsing everything at the boundary splits the program into two phases. Bad input can only cause failure in the first.
 
-King's practical advice:
+King's practical rules:
 
-- **Make illegal states unrepresentable.** Use the most precise data structure you reasonably can. To forbid duplicate keys, take a `Map` instead of a list of pairs.
-- **Push the burden of proof upward as far as possible, but no further.** Parse at the boundary of the system, before the data is used.
-- **Treat a function that returns nothing but can raise an error "with deep suspicion."** It is probably a validator that should be a parser.
-- **Use a smart constructor when the type system cannot express a rule.** "This integer lies between 1 and 31" is an example. Hide the raw constructor and expose only a function that checks the value first. A validator then behaves like a parser.
+1. **Make illegal states unrepresentable.** If duplicate keys are a problem, accept a `Map`, which cannot hold duplicates, instead of a list of pairs.
+2. **Push the burden of proof upward as far as possible, but no further.** Convert data into its most precise form as early as you can, ideally at the edge of the system.
 
-King is frank about the limits. Some invariants are genuinely hard to capture in types. Where all else fails, she advises at least leaving a comment that documents the invariant.
+**What a green build covers:** every code path handles the shapes the types describe. **What it leaves out:** anything the types do not encode. King admits some properties, such as "this integer lies in a range", are impractical to express directly. For those she suggests a **smart constructor**: a wrapper type whose only way in runs the check, so a validator at least behaves like a parser.
 
-## Contracts: promises at the edge of a function
+## Contracts: the terms of a function
 
-Hillel Wayne builds contracts up from a toy guessing game in Python. A bot guesses random numbers and repeats guesses it already made. Whose job is it to prevent that? Wayne argues the guesser should never make an illegal move. But the game should still refuse to continue if one arrives, because that move signals a bug.
-
-The tool is `assert`. Wayne defines it as "a conditional which, if false, indicates a bug in your program." The program stops when the condition fails.
+Hillel Wayne builds contracts from a guessing game in which an AI keeps guessing numbers it has already tried. Whose job is it to prevent that? Wayne argues it is the caller's, and enforces the rule with `assert`. His favourite definition of `assert` is "a conditional which, if false, *indicates a bug in your program*."
 
 ```python
 def make_guess(self, guess):
@@ -86,80 +52,45 @@ def make_guess(self, guess):
     assert guess in self.guessed          # postcondition
 ```
 
-- A **precondition** is what the caller must guarantee before the call.
-- A **postcondition** is what the function guarantees when it returns.
+- A **precondition** is something the caller must guarantee before the call.
+- A **postcondition** is something the function guarantees when it returns.
 
-Together they form the function's **contract**. In Wayne's run, the postcondition failed at once. It exposed that a correct guess was never recorded.
+Together they form the function's **contract**. In Wayne's run, the postcondition failed at once. The code never recorded a guess that was correct, so a bug surfaced that no one had been looking for.
 
-Wayne's case for contracts:
+Wayne draws a firm line between contracts and types: "contracts make pretty bad type systems", and types make poor contracts. A contract can relate values to each other at runtime, for example "these three points are not colinear". A type system finds that hard. Contracts also separate two kinds of trouble. Expected bad input gets handled with guard code. Impossible input gets a contract and a crash, which keeps the bug next to its cause rather than twenty calls away.
 
-- They tell other developers what a function requires and what it guarantees.
-- They separate *anticipated* bad behaviour from *impossible* behaviour. Ordinary guard code handles the first; contracts catch the second.
-- They pin bugs in place. A broken precondition stops the program at the call, not twenty calls later. A broken postcondition after passing preconditions points into that one function body.
-- They strengthen property-based testing, which means firing many random inputs at code. "All contracts hold" becomes a property you can test that way.
+**What a green run covers:** no clause failed on the executions you ran. **What it leaves out:** every execution you did not run.
 
-Contracts and types overlap but do different jobs. Wayne puts it bluntly: "contracts make pretty bad type systems," and "types make for poor contracts." A contract can relate values to each other at runtime, which most type systems cannot:
+## Runtime verification: a watcher on real runs
 
-```python
-def get_plane(p1, p2, p3):
-    assert not colinear(p1, p2, p3)   # three points in a line define no plane
-```
+Martin Leucker and Christian Schallhart define **runtime verification** as checking "whether a run of a system under scrutiny satisfies or violates a given correctness property". Their key terms:
 
-Some languages build contracts in:
+- A **trace** is a run of the system written down as a sequence of states or events.
+- A **monitor** is "a device that reads a finite trace and yields a certain verdict".
+- **Online** monitoring runs alongside the live system. **Offline** monitoring reads recorded traces afterwards.
 
-- **D** has `in` and `out` blocks, plus *class invariants*: conditions checked before and after every method call on an object.
-- **Ada 2012** lets a postcondition refer to a variable's value before the call, written `X'Old`.
-- **Eiffel**, designed around contracts, adds named clauses and loop invariants. It also adds loop variants, which ensure that loops eventually terminate, and contract-driven test generation.
+Contracts check one function at a time. Monitors check rules about order and time, such as "no document is served before the user logs in".
 
-Elsewhere, Wayne says, plain asserts get you "pretty far."
+The authors argue that a monitor needs at least three verdicts: **true**, **false** and **inconclusive**. Consider the rule "p never happens". Once p appears, the verdict is false. Until then, calling it true would mislead, because the next event could break it. Some rules can never be settled from a finite run. "Every request is eventually acknowledged" is one: any pending request might be answered next, and any later request might never be. The authors' refinement adds "presumably true" and "presumably false".
 
-## Runtime verification: watching the run
+Their comparison with neighbouring techniques:
 
-Martin Leucker and Christian Schallhart define runtime verification as checking "whether a run of a system under scrutiny satisfies or violates a given correctness property." The vocabulary:
-
-- A **trace** is the sequence of states or events a program produces.
-- A **monitor** is "a device that reads a finite trace and yields a certain verdict."
-- **Online monitoring** checks the trace as the program runs. **Offline monitoring** checks recorded traces afterwards.
-
-Properties are often written in linear temporal logic (LTL), a notation for statements about sequences over time. "Every file that is opened is eventually closed" is one. "Nothing bad happens before `init` is called" is another.
-
-The authors argue that a monitor needs at least three verdicts: true, false and inconclusive. Take the rule "p never happens." While p has not yet occurred, calling the rule true would mislead, because the next event could break it. A good monitor reports false or true only when every possible continuation agrees. It also reports as soon as that is the case.
-
-Some properties can never be settled from a finite run. "Every request is eventually acknowledged" is the authors' example. A pending request might be answered next, and a new request might never be. For such cases they propose refining "inconclusive" into "presumably true" and "presumably false."
-
-Compared with neighbouring techniques:
-
-- **Model checking**, covered later in this issue, examines all runs of a model of the system. Runtime verification examines one real run.
-- That makes it usable on black-box code with no model at hand, such as library code shipped without source.
-- It avoids the state explosion that comes from enumerating every possible state.
-- Left switched on in production, the authors note, it becomes "testing forever."
-- Its cost: a monitor running on the same platform can change the behaviour it observes, especially in real-time systems.
-
-Runtime verification by itself only detects. Reacting to a violation belongs to approaches built on top of it:
-
-- **Monitor-oriented programming:** the programmer attaches code to run when a property is violated.
-- **Runtime reflection:** layers for logging, monitoring, diagnosis and mitigation.
-
-## What a green result covers
-
-| Check | A pass means | It says nothing about |
-|---|---|---|
-| Type | Every possible input has the declared shape | Facts the type cannot express, such as ranges, relations between arguments and timing |
-| Contract | No stated condition failed in the runs that happened | Inputs never exercised, and conditions nobody wrote |
-| Monitor | This trace did not violate the property so far | Other runs, or the future of this one, unless the verdict is final |
-
-Each is only as good as what it states. A type with a loose shape passes loose data, and a missing assert catches nothing.
+- **Versus model checking**, which examines every run of a model: a monitor checks one real run. It needs no model and works on black boxes, but proves nothing about runs not yet seen.
+- **Versus testing**: a monitor left in production amounts to "testing forever".
+- **A caution:** a monitor running on the same machine can change the system it watches, especially where timing matters. The authors note that the simple way out is dedicated monitoring hardware.
 
 ## When to reach for each
 
-- **Types:** first, wherever the language allows, and above all at system boundaries where raw input becomes domain data.
-- **Contracts:** when a rule depends on runtime values or on relations between them. They also mark where "this cannot happen" really means "this is a bug."
-- **Runtime verification:** when the rule concerns order or time across many events. It also fits when you have no model or source, or want a second check on properties already tested or proved.
+- **Types**, whenever data crosses into your program from outside: JSON, environment variables, user input. Parse it once, at the edge.
+- **Contracts**, for rules that relate several values, or that types cannot hold without great effort.
+- **Monitors**, when behaviour depends on an environment you cannot fully model, when you rely on code you cannot read, or as a second check on properties already proved, in systems where failure is costly.
 
 ## Why this matters more with agents
 
-An agent editing code needs feedback that is fast, precise and impossible to ignore. A type error arrives in seconds and names the line. A failed contract names the broken promise and the function that broke it. These checks give an agent a definite answer about the shape of every input and the obligations of every call. Without them, it has only a test suite that happened to pass.
+The points below go beyond what these authors wrote. They follow from what the techniques do.
 
-A type is a proof the compiler writes for you.
+- **Types give an agent a verdict on every edit.** King shows that if a function stops checking for an empty list, its return type must change and every caller fails to compile. An agent that weakens a guarantee is told immediately, and told where.
+- **Contracts localize failure.** When an assertion fires, the agent learns which function broke which promise, which is far more useful than a failing end-to-end test.
+- **Monitors catch what both missed**, in runs no one wrote a test for.
 
-The practical request to an agent follows from that. Ask it to parse at the boundary into precise types and to state preconditions and postconditions as asserts. Then, when it reports green, ask which of the three kinds of check produced that result.
+The weakness is symmetrical. An agent can widen a type, delete an assert or loosen a monitor, and the result will still be green. It will simply be green about less. When reviewing agent-written code, read the checks as closely as the code they guard.

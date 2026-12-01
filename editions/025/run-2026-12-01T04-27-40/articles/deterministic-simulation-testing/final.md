@@ -9,118 +9,85 @@ content_mode: guide
 label: GUIDE
 ---
 
-Deterministic simulation testing (DST) runs a whole distributed system inside one process, on one thread, with a fake clock, a fake network, a fake disk and a single seeded random number generator. A test harness drives it with random traffic, breaks things on purpose, and checks that the system never enters a bad state. Because every random choice flows from one number, the seed, any failure can be replayed exactly by running the same seed again. The method finds rare concurrency and failure bugs before users do. It costs a great deal: the code must be built for it, or run on a special deterministic machine, and someone still has to write the traffic and the checks.
+Deterministic simulation testing (DST) runs a whole distributed system inside one thread of one process. The clock, network and disk are fakes the test controls, and every random choice flows from a single number, the seed. The test drives a workload through the system, injects faults such as dropped packets, slow disks and crashed nodes, and checks invariants as it goes. When a check fails, you rerun the same seed and get the same failure, step for step. This turns rare concurrency and failure bugs from ghosts into ordinary bugs. The price is that the code must be built for it, or run on a deterministic hypervisor, and someone still has to write a good workload and good checks. FoundationDB pioneered the practice; TigerBeetle, Antithesis and S2 carry it on.
 
-## The problem
+## The problem it solves
 
-A distributed system is a program spread over several machines that talk over a network. Its bugs often depend on timing: a message arrives late, a disk write fails, a node restarts at the wrong moment. Such bugs may appear once in a million runs and never again. A failure you cannot reproduce is very hard to fix.
+A distributed system is several programs talking over a network, each with its own clock, disk and scheduler. Bugs in such systems depend on timing: which message arrived first, which write was half finished when the power went. You see the failure once in CI and never again. Each run is one path through a maze of possible orderings, and conventional tests walk the same short corridor every time.
 
-The ideal test target, as one DST practitioner puts it, is a pure function: same input, same output, every time. DST tries to make a whole cluster behave like one.
+The ideal test is a property test of a pure function. A pure function always gives the same output for the same input. A property test feeds it many random inputs and checks a rule that must always hold. DST tries to make a distributed system behave like that pure function, so that the same seed produces the same run.
 
-## What must be tamed
+## What makes a run non-deterministic
 
-A program is *deterministic* if the same inputs always produce the same execution. S2, a company that built DST for its Rust codebase, lists four things that break determinism:
+S2's engineers list four things that must be tamed:
 
-- **Execution.** Several threads interleave unpredictably. DST runs everything on one thread.
-- **Entropy.** Random numbers come from many places. DST draws them all from one generator with a known seed.
-- **Time.** Real clocks differ between runs. DST uses a simulated clock that moves only when the simulator says so.
-- **I/O.** Real networks and disks behave differently each time. DST replaces them with fakes that the simulator controls.
+- **Execution.** Threads interleave differently on every run. DST runs everything on a single thread.
+- **Entropy.** Random number generators (RNGs) must all start from a known seed.
+- **Time.** No reading the real clock. Time is a number the simulator advances.
+- **I/O.** No talking to anything outside the simulation. The network and disk are simulated.
 
-None of this forbids randomness or time. It means the code must *receive* its clock and its random source from outside, instead of reaching for global ones. In practice this is dependency injection, or passing them as plain parameters:
+"Controlling" a clock or a seed is dependency injection: the code receives its clock and seed from a caller instead of reaching for global ones. The program gets two entry points. In production, `main()` passes the real clock. In the simulator, it passes a fake one and a seed taken from an environment variable, or from the current time if none is given, and prints that seed whenever a run fails.
 
 ```
-def start(clock, seed):
-  # business logic
-
-def main():                  # production
-  start(real_clock(), time.now())
-
-def sim_main():              # simulation
-  seed = env.DST_SEED or time.now()
-  start(sim_clock(), seed)   # on failure, print the seed
+def main_sim():
+    seed = env.DST_SEED or time.now()
+    try:
+        app.start(sim_clock(), seed)
+    except Exception:
+        print("Bad execution at seed:", seed)
+        raise
 ```
 
-The single thread forces a second rule. If code uses blocking I/O, where a call waits until the disk or network answers, then one thread can run only one thing at a time, and a whole class of concurrency bugs disappears from view. So DST code uses *asynchronous* I/O: calls that return at once and resume later, which lets many simulated tasks interleave on one thread under the simulator's control.
+## A tiny example
 
-## A small example
-
-Here is a file reader with a bug, adapted from an example by Phil Eaton:
+Here is a file reader with a bug:
 
 ```
 def read_file(io, name, out):
-  f = await io.open(name)
-  buf = [4096]u8{}
-  while true:
-    err, n = await f.read(&buf)
-    if err == EOF:
-      out.append(buf[0:len(buf)])   # bug
-      return
-    if err: throw err
-    out.append(buf[0:len(buf)])     # bug
+    f = await io.open(name)
+    buf = bytearray(4096)
+    while True:
+        err, n = await f.read(buf)
+        if err == EOF:
+            out.extend(buf[0:len(buf)])
+            return
+        if err:
+            raise err
+        out.extend(buf[0:len(buf)])   # bug: should be buf[0:n]
 ```
 
-A real disk usually fills the buffer, so ordinary tests pass. The simulator's fake disk returns a random number of bytes on each read, between zero and the buffer size, drawn from the seeded generator. The check is simple: what came out must equal what was on the fake disk. Sooner or later a seed produces a short read, the reader copies stale bytes, and the check fails. The fix is `buf[0:n]`. The seed that exposed it reproduces the failure on demand.
+On a real disk, reads usually fill the buffer, so the bug hides. The simulator supplies a fake disk of random bytes whose `read` returns a random number of bytes between zero and the buffer size, as real systems may. It then asserts that what came out equals what went in. Soon some seed produces a short read, the assertion fails, and the seed is printed. Rerun it and the same short read happens at the same moment. The fix is `buf[0:n]`.
 
-This is *property testing*: instead of one hand-picked input, generate many random inputs and check a rule that must always hold. DST applies it to whole executions.
+## How the practitioners did it
 
-## Scaling up to a cluster
+**FoundationDB** built its simulator into Flow, its own asynchronous C++ runtime, which runs either in production mode or in deterministic simulated mode. It simulates a whole cluster in one process: machines, drives (including full drives), network, and failures at the machine, network and datacenter levels. Its team reports running tens of thousands of simulations every night and estimates the equivalent of roughly one trillion CPU-hours of simulation. Their favourite fault is "swizzle-clogging": pick a random subset of nodes, stop their network connections one by one over a few seconds, then restore them one by one in random order. They say it is particularly good at finding deep issues that only happen in the rarest real-world cases, and that it seems unlikely they could have built FoundationDB without simulation.
 
-The same idea extends to a system of several nodes, provided the system is self-contained, for instance one that embeds its own consensus library. Run three nodes in one process. Route their network and disk calls through the simulator. Then the harness can:
+**Antithesis** takes the other road. Instead of rewriting software to be pluggable, it runs ordinary software inside a deterministic hypervisor, a virtual machine whose every behaviour, thread scheduling included, is reproducible. External dependencies must still be mocked.
 
-- **inject faults**, meaning unhappy-path events such as failed writes, dropped messages, added latency, or a node crashing and restarting;
-- **run a workload**, the stream of client operations the test sends, such as random inserts at random nodes;
-- **check invariants**, rules that must always hold, such as "every acknowledged write is still readable."
+**S2**, a Rust service built on the Tokio async runtime, shows how hard the pluggable road can be with a large library ecosystem. Tokio can run single-threaded, with a paused clock and a seedable internal RNG. The Turmoil library supplied a simulated network. Yet runs still diverged between CI and their Macs. Trace logs showed timestamps inside HTTP packets. Rust's `HashMap` randomises its hashing to resist denial-of-service attacks, inside dependencies they did not control. They finally overrode the C library's randomness and clock functions (`getrandom`, `clock_gettime` and others) so that even unknown dependencies drew from the simulator. To keep it that way, CI runs a meta-test: run the same seed twice and compare the logs. They run DST on every PR and commit and in thousands of nightly trials, and count 17 notable bugs found, deadlocks among them.
 
-Eaton notes the limit plainly: this is close to impossible if your system is your application plus Kafka plus Postgres plus Redis.
+## What it is bad at
 
-FoundationDB, where the practice was developed, simulates whole clusters this way: machines, drives (including drives filling up), the network, and failures at network, machine and datacenter level. Its engineers held an informal contest for the nastiest fault pattern. The winner, "swizzle-clogging," picks a random set of nodes, stops their network connections one by one over a few seconds, then restores them one by one in random order. FoundationDB says this pattern seems particularly good at finding deep issues that only happen in the rarest real-world cases.
+**It tests the code you kept, not the code you swapped out.** The fake disk and fake network are not the real ones. The real network layer, the real storage layer and the bindings to other languages go untested. TigerBeetle built a separate, deliberately non-deterministic harness, Vortex, to run real binaries through a fault-injecting TCP proxy. In its first four months it found two bugs, one in client code that DST did not cover.
 
-Simulated time also runs faster than real time. A timeout of thirty seconds costs nothing if the clock simply jumps ahead. FoundationDB reports that its simulation runs tens of thousands of simulations every night, and estimates it has run the equivalent of roughly one trillion CPU-hours of simulation.
+**Your fakes are only as good as your knowledge of reality.** If you never imagined misdirected writes or corrupted reads, the simulator never produces them. The upside is that you can turn up rare faults on purpose, and run whole batches with unusually high latency or corruption.
 
-## Two routes to determinism
+**The workload is yours to write.** Even on Antithesis, someone must decide what the system does during the test. Will Wilson, who worked on FoundationDB's simulator, warns that it is "terrifyingly easy to build a DST system that appears to be doing a ton of testing, but actually never explores very much of the state space," and that branch coverage, the share of code branches executed, is usually a poor signal. FoundationDB and Antithesis use "sometimes assertions": checks that an interesting situation was reached at least once, so silence can be told apart from safety. Most of FoundationDB's simulator work, he says, was hunting for what tests were not covering, which "often resembles science more than it does engineering."
 
-**Build for it.** Design the system so every nondeterministic part is pluggable, as FoundationDB did with its own async runtime, Flow, and as TigerBeetle did. Antithesis, a DST company, calls this generally impractical for systems already in production, because the system and its dependencies must all be built with DST in mind.
+**Seeds rot.** A seed reproduces a bug only while the code stays the same. Change the code and the seed may wander elsewhere. A failing seed can be converted into an integration test that describes the precise scenario.
 
-Retrofitting shows why. S2 used Tokio's single-threaded mode and paused clock, plus Turmoil, a simulated network for Tokio. Runs were still not deterministic: failures in CI would not reproduce on their Macs. The culprits included timestamps inside HTTP packets and Rust's `HashMap`, which randomizes its hashing to resist attacks. Each dependency was a possible source of threads, randomness or real time. S2 finally overrode low-level system functions (`getrandom`, `clock_gettime` and others) to route them through the simulator, and added a "meta test" in CI that runs the same seed twice and compares the detailed logs byte for byte.
+**It costs compute and design.** You must keep running new seeds, because every change opens new paths. And the code must be designed for injection from the start, which Antithesis calls generally impractical for systems already in production.
 
-**Run on a deterministic machine.** A *hypervisor* runs whole virtual machines. Antithesis runs ordinary, unmodified software inside a deterministic one, so threads and system calls become reproducible without redesign. External dependencies must still be mocked.
+## Green about what
 
-Eaton adds that tools such as Hermit and rr do something similar for multi-threaded code but have limited fault injection, and do not run on macOS or ARM. He also notes that, apart from Antithesis, most practitioners ignore small leftover sources of nondeterminism, such as certain CPU instructions. Determinism, he concludes, remains a spectrum.
-
-## A green run is green about what
-
-A passing DST run says this: for the seeds tried, under the faults injected, with the workload sent, the checks written never failed, in the code inside the simulation.
-
-Each clause is a boundary.
-
-- **The edges.** Whatever you swapped for a fake was not tested. The real network code, the real disk code, the real client bindings sit outside. Even Antithesis cannot test integration with external systems you mocked.
-- **Your fault model.** The fake disk fails only in ways you imagined. If you never modelled corrupt or misdirected writes, the simulation never produced them.
-- **Your workload and checks.** DST explores only what the workload drives it toward, and catches only what the invariants catch.
-- **Coverage.** Will Wilson, who worked on FoundationDB's simulator and co-founded Antithesis, warns that "it's terrifyingly easy to build a DST system that appears to be doing a ton of testing, but actually never explores very much of the state space." Branch coverage, he says, is usually a poor signal for these systems. Antithesis uses "Sometimes assertions," which check that interesting conditions do occur at least sometimes. He describes the work of tuning a simulator as resembling "science more than it does engineering."
-
-The seed in the log is a key to one history among countless possible ones. The simulator opens only the doors your workload walks toward.
-
-## Costs and limits
-
-- **Design cost.** Code must be single-threaded, async and injectable, or run on a hypervisor.
-- **Seeds decay.** A seed replays a bug only while the code stays the same. After a change, the same seed may follow a different path. Eaton suggests turning a failing run into a fixed integration test that describes the scenario.
-- **Compute.** Because seeds decay, the simulator must keep running on every change. S2 runs its DSTs on every PR and commit, plus thousands of nightly trials.
-- **Not the whole picture.** TigerBeetle, a heavy DST user, built Vortex, a deliberately *non-deterministic* test that runs real release binaries through a faulty TCP proxy and kills or pauses replicas. It covers the network, storage and client-binding code that the simulation stubs out. In its first four months it found two bugs.
-
-The payoff is real. S2 reports 17 notable bugs found by DST, from API nuances to deadlocks. Wilson says of FoundationDB that they "found all of the bugs in the database. I know, I know, that's an insane thing to say. It's kind of true though," with one or two customer-reported bugs in the company's history.
+A passing DST run says: under this seed, with these fakes and this workload, these invariants held. It says nothing about faults your fakes cannot produce, code you stubbed out, integration with Postgres or Kafka, or states your workload never reached. Many green seeds mean the explored region is clean. They do not tell you how large that region is.
 
 ## When to reach for it
 
-Reach for DST when correctness depends on concurrency, coordination and recovery from failure: distributed databases, consensus protocols, financial transaction engines, workflow systems. It pays most when built in early, when the system is self-contained, and when a rare bug would be expensive.
+Reach for DST when correctness depends on ordering, timing and failure: databases, consensus protocols, replication, financial ledgers, workflow engines. Reach for it early, while you can still design every clock, RNG and I/O call to be injectable, or when a deterministic hypervisor is available. It fits poorly when your system is mostly glue between external services you cannot run in-process, or when the language runtime fights you.
 
-It is a poor fit for thin glue between external services, since nearly everything would be mocked, and for code with no concurrency or failure handling worth testing. Pair it with tests from the outside in, as TigerBeetle does, to cover the edges it cannot reach.
+## Why it matters with agents writing code
 
-## Agents and the seed
+An agent can write the parts of DST that humans find tedious: fake disks with long fault menus, workloads, invariant checks, sometimes assertions. More importantly, a failing seed is a perfect bug report for an agent. It can replay the run, add logging, bisect and verify a fix against the identical history, instead of guessing at a flake it saw once. A seed is a history you can hand to someone.
 
-This part is the editors' argument, not a claim made by the practitioners quoted above. As agents write more code, DST becomes more useful in two ways.
-
-First, the hard human labour in DST is writing workloads, fault schedules and invariants. These are well specified tasks an agent can draft: "generate random transfers between accounts, crash a replica one time in four, assert that total balances never change." A human still has to judge whether the invariants say what matters and whether the workload reaches the interesting states.
-
-Second, a seed turns a flaky failure into a fixed reproduction. An agent can rerun it, add logging, bisect and try fixes against the same execution each time, instead of guessing at a bug it saw once.
-
-When an agent reports a green simulation, ask the questions above. Which seeds, how many? Which faults? Which invariants? What was mocked? A passing run covers those things and nothing beyond them.
+The judgement stays with you. Ask the agent what its fakes cannot do, which invariants it checks, and which interesting states were actually reached. A green suite from an agent is green only about what it simulated.

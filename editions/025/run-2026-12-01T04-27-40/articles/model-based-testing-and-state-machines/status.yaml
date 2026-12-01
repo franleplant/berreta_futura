@@ -1,9 +1,9 @@
 piece: model-based-testing-and-state-machines
 mode: guide
-words: 1615
-draft_words: 1615
-trim_passes: 0
+words: 1452
+draft_words: 1807
+trim_passes: 1
 em_dash_fixes: 0
-code_blocks: 2
-invented_code_blocks: 2
+code_blocks: 3
+invented_code_blocks: 3
 state: written

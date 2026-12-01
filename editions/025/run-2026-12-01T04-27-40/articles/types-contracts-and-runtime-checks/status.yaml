@@ -1,9 +1,9 @@
 piece: types-contracts-and-runtime-checks
 mode: guide
-words: 1845
-draft_words: 1845
-trim_passes: 0
+words: 1411
+draft_words: 1666
+trim_passes: 1
 em_dash_fixes: 0
-code_blocks: 5
-invented_code_blocks: 4
+code_blocks: 2
+invented_code_blocks: 2
 state: written

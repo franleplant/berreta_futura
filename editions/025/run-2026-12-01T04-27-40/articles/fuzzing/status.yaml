@@ -1,9 +1,9 @@
 piece: fuzzing
 mode: guide
-words: 1883
-draft_words: 1883
-trim_passes: 0
+words: 1479
+draft_words: 1962
+trim_passes: 1
 em_dash_fixes: 0
-code_blocks: 3
-invented_code_blocks: 3
+code_blocks: 1
+invented_code_blocks: 1
 state: written

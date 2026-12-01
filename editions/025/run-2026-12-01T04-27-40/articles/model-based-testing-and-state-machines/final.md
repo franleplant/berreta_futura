@@ -7,99 +7,129 @@ content_mode: guide
 label: GUIDE
 ---
 
-Model-based testing means you write down how a feature should behave, as a small state machine, and let a tool turn that description into tests. The tool walks the machine's paths, drives the real app through the same events, and checks after each step that the app is where the model says it should be. You stop writing scenarios one at a time. You maintain one model, and the scenarios follow from it. It is strongest where the order of events matters, and it costs you the work of building the model and keeping it true.
+Model-based testing means you describe how a feature should behave as a state machine and let a tool write the tests. A state machine is a list of the situations the feature can be in and the actions that move it from one to another. The tool walks every route through that list, performs each route's actions on your real app, and checks after each step that the app is where the model says it should be. One model serves as the specification, the documentation and the test generator. It catches bugs that depend on the order of events, such as retrying after a declined card, which tests written one feature at a time tend to miss. The cost is the model itself. Someone has to write it, and someone has to keep it faithful to what the product is meant to do.
 
-## The state machine
+## The gap it fills
 
-A **state machine** is a list of the situations a feature can be in (**states**), the things that can happen (**events**), and the rule for which event moves you from which state to which (**transitions**). One state is the **initial** state. Some may be **final**, meaning nothing happens after them.
+Every integration or end-to-end test has the same shape. Check the app looks right, do something, check again. David Khourshid notes this is the familiar given-when-then pattern: a starting condition, an action, an expected result.
 
-Drawn out, it is a **directed graph**: states are the dots, transitions are the arrows. David Khourshid, writing in 2019, used a feedback widget. It asks "How was your experience?" Clicking "Good" leads to a thanks screen; clicking "Bad" leads to a form; submitting the form leads to thanks; closing from any screen ends it. In XState, a JavaScript library for state machines, that is:
+Hand-written tests cover the sequences their authors thought of. Stately's documentation gives a checkout flow as the example. One test covers a successful payment and another covers a declined card. Both pass, yet retrying after a decline leaves the checkout stuck. Nobody wrote that test because nobody pictured that order of events.
 
-```javascript
-question: { on: { CLICK_GOOD: 'thanks', CLICK_BAD: 'form', CLOSE: 'closed' } },
-form:     { on: { SUBMIT: 'thanks', CLOSE: 'closed' } },
-thanks:   { on: { CLOSE: 'closed' } },
-closed:   { type: 'final' }
-```
+## State machines in plain words
 
-Khourshid stresses that this machine exists only for testing. The app need not be built with state machines. The model describes what the user expects, not how the code works.
+A **state** is a situation the feature can be in, such as "ready" or "declined." An **event** is something that happens, such as a click or a payment response. A **transition** is a rule saying that event X, in state A, moves the feature to state B. A **final state** is one the flow never leaves. Drawn out, the states are dots and the transitions are arrows between them, which mathematicians call a **directed graph**.
 
-## From model to tests
+Here is Stately's checkout model, written with XState, a JavaScript library for state machines:
 
-Every end-to-end test already has the same shape: check the app looks right, do something, check it looks right again. The model supplies all three parts.
+```js
+import { createMachine } from 'xstate';
 
-A **path** is a route through the graph from the initial state to some target, such as `question → CLICK_BAD → form → SUBMIT → thanks`. A **simple path** never visits the same state twice. A **shortest path** is the shortest of those. The tool enumerates them the way a map service lists routes between two places.
-
-To make a path runnable, you attach two kinds of code. For each state, a check that the app is really in it ("the question screen is visible"). For each event, an action that makes it happen ("click the Good button"). Running a path then means: check the state, fire the event, repeat, and finally check the target state.
-
-From four states and six transitions, Khourshid's setup generated nine tests. Change one arrow in the model and every affected test changes with it. He reports that this approach improved efficiency on customer projects at Microsoft, where the generated tests showed at once which flows a new feature had touched.
-
-The same model can drive different harnesses. Swap the checks and actions from a component-testing library to a real browser, and the paths stay the same.
-
-## A worked checkout
-
-Stately's documentation uses a checkout. A payment can succeed or be declined. After a decline, the customer can retry or cancel.
-
-```javascript
-const checkoutModel = createMachine({
+export const checkoutModel = createMachine({
+  id: 'checkout',
   initial: 'ready',
   states: {
-    ready:     { on: { PAY: { target: 'paying' }, CANCEL: { target: 'cancelled' } } },
-    paying:    { on: { PAYMENT_SUCCEEDED: { target: 'paid' },
-                       PAYMENT_DECLINED:  { target: 'declined' } } },
-    declined:  { on: { RETRY: { target: 'paying' }, CANCEL: { target: 'cancelled' } } },
+    ready:    { on: { PAY: { target: 'paying' }, CANCEL: { target: 'cancelled' } } },
+    paying:   { on: { PAYMENT_SUCCEEDED: { target: 'paid' },
+                      PAYMENT_DECLINED:  { target: 'declined' } } },
+    declined: { on: { RETRY: { target: 'paying' }, CANCEL: { target: 'cancelled' } } },
     paid:      { type: 'final' },
     cancelled: { type: 'final' },
   },
 });
 ```
 
-The **system under test** (SUT), the real thing being checked, is connected through two functions: `send`, which maps each event to a call on the app, and `read`, which reports the app's current status. After every step, the runner compares what `read` returns with the model's state.
+The model also records what is not allowed. From `paying`, there is no `CANCEL` arrow, so cancelling while a payment is pending is forbidden.
 
-The example points at a familiar trap. You might write one test for a successful payment and one for a declined card. Both pass, and retrying after a decline still leaves the checkout stuck. Nobody wrote the test for "decline, then retry, then succeed", because nobody thought of it. The model makes that sequence a path, and a path becomes a test.
+Khourshid insists that this machine exists only for testing. It describes what the user expects, not how the code works. The app need not be built with state machines at all.
 
-Two further checks in Stately's beta tooling are worth knowing. You can demand coverage of specific sequences, such as "payment succeeds after a retry", because a shortest path to `paid` would otherwise skip `RETRY`. And you can test what the model forbids: a `checkUnhandled` run fires events the model does not accept in a given state and confirms the app's status does not change. If `cancel()` wrongly cancels a pending payment, that run fails at `PAY → CANCEL`.
+## From model to tests
 
-## Green about what
+The tool generates **paths**: routes of arrows from the start to some state, like a route on a map. A **simple path** never visits the same state twice. A **shortest path** is the shortest of those. Each step of a path is mapped onto a real action and a real check against the app. Khourshid's small feedback app, with four states, produced nine tests from its model.
 
-A passing suite says the app agreed with the model on every path the tool chose. That is all it says.
+To run the paths you need a **system under test**, which is the real app or a piece of it. Stately's example connects the checkout to the model like this:
 
-Stately's documentation is precise here. Transition coverage tells you which modeled transitions the tests took. It cannot tell you whether a rule is missing, or whether every event order or input value works. A model with no arrow for "cancel while paying" will never test cancelling while paying. A checker that reads only the status string will not notice a double charge unless you add the count of charges to what it reads.
+```js
+const sut = {
+  create() {
+    const checkout = createCheckout();
+    const actions = {
+      PAY: () => checkout.pay(),
+      PAYMENT_SUCCEEDED: () => checkout.resolvePayment(),
+      PAYMENT_DECLINED: () => checkout.declinePayment(),
+      RETRY: () => checkout.retry(),
+      CANCEL: () => checkout.cancel(),
+    };
+    return {
+      send: (event) => actions[event.type](),
+      read: () => checkout.status(),
+    };
+  },
+  projectModel: (snapshot) => snapshot.value,
+};
+```
 
-So the guarantee has the shape of the model. Where the model is silent, the tests are silent.
+`create` builds a fresh checkout for each path. `send` turns a model event into a real call. `read` asks the app what state it is in, and `projectModel` picks the value from the model to compare against it. If `retry()` leaves the checkout in `declined`, the test fails at `RETRY` and reports the sequence that led there.
 
-## The same idea, without the screens
+You can also demand particular sequences and full coverage:
 
-John Hughes reaches the same place from property-based testing of pure functions, functions whose output depends only on their input. His example is a binary search tree used as a key–value map.
+```js
+const { coverage } = await testPaths(checkoutModel, {
+  cover: {
+    requirements: {
+      'payment succeeds after a retry': [
+        ({ event }) => event.type === 'PAYMENT_DECLINED',
+        ({ event }) => event.type === 'RETRY',
+        ({ event }) => event.type === 'PAYMENT_SUCCEEDED',
+      ],
+    },
+  },
+  sut,
+});
+assertTestCoverage(coverage, { transitions: 1 });
+```
 
-He borrows an idea from Hoare's 1972 work on proving data representations correct. Choose an **abstraction function** that maps the real structure to a simpler one; here, `toList` turns a tree into a sorted list of key–value pairs. Then, for each operation, require that two routes agree: do the real operation and abstract the result, or abstract first and do the simple operation on the list. Hughes calls the simple representation the **model**, a reference implementation with a much simpler representation.
+That requirement matters. A shortest path to `paid` skips `RETRY`, because the first payment can simply succeed.
 
-His first attempt failed, and the failure was instructive. He used the standard list insert as the model of tree insert. The tree replaces an existing key; the list insert adds a duplicate. The test caught the model being wrong, not the code. Once corrected, one property per operation made a complete specification of the API.
+A second check covers events the model rejects. With `checkUnhandled: { PAY: true, CANCEL: true }`, the runner fires those events in states where the model has no arrow for them and checks that the status does not change. If `cancel()` wrongly cancels a pending payment, the test fails at `PAY → CANCEL`.
 
-His warning about cost applies to state machines too. A model may be expensive to build, or may resemble the implementation more than is healthy. A model that copies the code will share its bugs.
+## What a green run is green about
 
-## What it costs
+A passing run says that on every generated path, after every step, the value `read` returned matched the model. Coverage says which modeled transitions were taken.
 
-**The model is up-front work.** You must understand state machines and sometimes statecharts (state machines with nesting and parallel regions). You must reset the app between paths, decide what to read, and pin down anything that makes runs unpredictable, such as clocks or third-party services.
+Stately is explicit about the limits. Transition coverage "cannot tell you whether a rule is missing or whether every event order or input value works." Several things fall outside the check:
 
-**Paths multiply.** Khourshid notes that simple paths can grow exponentially. Each is a real way a user can move through the app, but many will be near-duplicates. You can limit them with shortest paths or by refactoring the model; he adds that too many tests can signal an overly complex model, or app. Stately suggests generating most paths against a fast API or component and sending a smaller set through the browser.
+- **Missing rules.** If the model omits a behaviour, no path tests it.
+- **Untried orders.** Simple paths assume no state is visited twice. Khourshid notes that revisits "might be a valid thing to test for in the future."
+- **Untried inputs.** Payloads are tested only where you list them, for example through `cases`.
+- **Unobserved effects.** The in-memory example reads only status. If a retry must never charge twice, you must also read the number of recorded charges.
+- **Anything the model leaves out,** such as the real payment provider's callback reaching your server.
 
-**The model must stay honest.** It is the spec. If it drifts from what the product should do, the tests confirm the drift.
+If the model is wrong, a green run only proves the app shares the mistake. A test can only be as true as the map it walks.
 
-## Proofs and tests
+## Strengths and weaknesses
 
-**Formal verification** proves that a model or program satisfies a property: for instance, that no reachable state holds two successful charges. Stately's documentation points out that such a proof holds only under its assumptions about the browser, the payment provider, the network, and every other unspecified part. Model-based testing runs the real app against the same model and checks whether those assumptions hold. Prove the property on the model; test that the running app follows the model. The two do different jobs and combine well.
+Strengths:
+
+- It covers sequences of events, which is where per-feature tests are thinnest.
+- Adding one transition adds every path that uses it, reusing the event handlers and checks already written. Khourshid shows a one-line change to the model updating every affected test.
+- The diagram works as documentation that someone who knows the requirements can review.
+
+Weaknesses:
+
+- The model is an up-front cost, and learning state machines is part of it.
+- Simple paths can grow exponentially in number. Khourshid suggests switching to shortest paths or simplifying the model, and notes that too many tests can signal an overly complex model or app.
+- You must reset the app between paths, wait for the interface to update, and control dependencies that would make results unpredictable.
+
+## Models and proofs
+
+Stately's documentation separates two activities. Formal verification proves that a model or program satisfies a property, for example that no reachable state has two successful charges. A proof holds only under its assumptions about the browser, the network and the payment provider, none of which has a formal specification. Model-based testing runs the real app against the same model and checks whether those assumptions hold. The suggestion is to use both: prove the property on the model, then generate tests showing the running app follows it.
 
 ## When to reach for it
 
-Use it when the order of events changes the outcome: wizards, checkouts, retries, sessions, anything with "after X, the user may Y". Keep unit tests for rules you can check alone, such as computing a discount. Keep a few targeted end-to-end tests for what the model leaves out, such as a real payment callback reaching your server.
+Use it when the order of events matters: checkouts, sign-up flows, wizards, anything with retries, cancels or back buttons. Unit tests remain the better tool for isolated rules, such as how a discount is calculated. A good starting point is a workflow that already has several end-to-end tests. To keep CI time down, Stately suggests generating most paths against a fast API or component and running a smaller set through the browser.
 
-To convert an existing suite, Stately's advice is to start with one workflow that already has several tests. Read their steps for states that change what the user can do next. Reuse the helpers as event handlers, turn repeated assertions into state checks, and retire old tests only after the generated suite makes their assertions.
+## Why it matters with coding agents
 
-## Agents
+Code written by an agent still has states and transitions. They are implicit, scattered across handlers and flags, and nobody has written them down. An agent working on that code can produce any behaviour the code allows, which is far more than anyone intended. An explicit model draws the boundary. It lists what may happen in each state, and `checkUnhandled` checks that nothing else does.
 
-Code written by an agent has states and transitions that nobody wrote down, and an agent acting on a system can produce sequences nobody listed. An explicit model draws a boundary around that behaviour. It names the states that exist, the moves allowed between them, and the moves that must do nothing, and the generated tests check the boundary on every path.
-
-The model is the spec and the test generator in one; that is the whole trick.
-
-Stately's documentation adds a caution for anyone asking an agent to write the model. An agent can draft one from your tests and requirements, and should list the evidence for each transition and flag the rules the tests leave open. If it reads only the implementation, it can copy a bug into the model, and the two will agree. Someone who knows the intended behaviour has to review the diagram.
+Stately suggests letting an agent draft the first model from your tests and requirements, with two conditions. Ask it to list the evidence for each transition and to flag rules the tests leave open. Then review the diagram with someone who knows the intended behaviour. If the agent reads only the implementation, "it can copy a bug into the model and make the two agree." The model is useful only if it comes from what the product should do, not from what the code already does.

@@ -23,7 +23,7 @@ cover:
   headline: Lost and Found
   deck: Skills, tasks and Code Mode over MCP, a search endpoint for every domain, LSM trees on Durable Objects, a live Oracle-to-MySQL move, retry storms stopped at the source, evals, simulation, formal monitors and agent-written tests that found decades-old bugs, and what predicts vibe coding skill
   back_text: 'Your horoscope: a mistake you made long ago is about to be found by someone extremely patient. Lucky color: red. Lucky test: the one you skipped.'
-  art_path: TODO
+  art_path: editions/026/art/picks/cover-acorn-oak-v1.jpg
 articles:
 - id: why-i-like-working-on-hard-problems
   title: Why I Like Working on Hard Problems
@@ -37,10 +37,10 @@ articles:
   - why-i-like-working-on-hard-problems-fb345909
   manuscript: editions/026/articles/why-i-like-working-on-hard-problems.md
   opener_art:
-    path: TODO
-    alt_text: TODO
+    path: editions/026/art/picks/opener-hard-problems-v1.jpg
+    alt_text: 'Flopaz points to an easy path around a hill while Pedro and Maro happily scramble up its steep rocky face.'
     credit: Illustration generated for this edition.
-  tail_art_path: TODO
+  tail_art_path: editions/026/art/picks/tail-hard-problems-v1.jpg
 - id: introducing-search-for-agents
   title: Introducing Search for Agents
   short_title: Search for Agents
@@ -106,10 +106,10 @@ articles:
   #   anchor: Start using Search for Agents
   #   layout: evidence_band
   opener_art:
-    path: TODO
-    alt_text: TODO
+    path: editions/026/art/picks/opener-search-for-agents-v1.jpg
+    alt_text: 'Maro stands on tiptoe at a small hatch in a house front, which hands him a card, while Pedro and Flopaz lean in delighted.'
     credit: Illustration generated for this edition.
-  tail_art_path: TODO
+  tail_art_path: editions/026/art/picks/tail-search-for-agents-v1.jpg
 - id: how-shaledb-works
   title: How shaledb works
   short_title: shaledb
@@ -122,10 +122,10 @@ articles:
   - how-shaledb-works-0d17fe4a
   manuscript: editions/026/articles/how-shaledb-works.md
   opener_art:
-    path: TODO
-    alt_text: TODO
+    path: editions/026/art/picks/opener-shaledb-v1.jpg
+    alt_text: 'Maro slides a thin slate onto a layered stack inside a glass jar while Flopaz holds the next slate and Pedro peers through the glass.'
     credit: Illustration generated for this edition.
-  tail_art_path: TODO
+  tail_art_path: editions/026/art/picks/tail-shaledb-v1.jpg
 - id: how-lsm-trees-work
   title: How LSM trees work
   short_title: LSM trees
@@ -138,10 +138,10 @@ articles:
   - how-lsm-trees-work-e67193ca
   manuscript: editions/026/articles/how-lsm-trees-work.md
   opener_art:
-    path: TODO
-    alt_text: TODO
+    path: editions/026/art/picks/opener-lsm-trees-v1.jpg
+    alt_text: 'Pedro drops coloured cards into a small tray, Maro carries a full tray down, and Flopaz merges two short sorted stacks into one tall one.'
     credit: Illustration generated for this edition.
-  tail_art_path: TODO
+  tail_art_path: editions/026/art/picks/tail-lsm-trees-v1.jpg
 - id: the-database-pin-zero-downtime-database-migratio
   title: 'The Database Pin: Zero-Downtime Database Migrations with Strong Read-After-Write Consistency'
   short_title: The Database Pin
@@ -221,10 +221,10 @@ articles:
   #   anchor: Migration Rollback
   #   layout: evidence_band
   opener_art:
-    path: TODO
-    alt_text: TODO
+    path: editions/026/art/picks/opener-database-pin-v1.jpg
+    alt_text: 'Pedro and Maro move crates from an old handcart to a new one while Flopaz pins one crate to the old cart with a big pushpin.'
     credit: Illustration generated for this edition.
-  tail_art_path: TODO
+  tail_art_path: editions/026/art/picks/tail-database-pin-v1.jpg
 - id: principles-of-outcome-engineering
   title: Principles of Outcome Engineering
   short_title: Principles of Outcome Engineering
@@ -237,10 +237,10 @@ articles:
   - principles-of-outcome-engineering-ffb6f17f
   manuscript: editions/026/articles/principles-of-outcome-engineering.md
   opener_art:
-    path: TODO
-    alt_text: TODO
+    path: editions/026/art/picks/opener-outcome-engineering-v1.jpg
+    alt_text: 'Maro stands proudly by three empty holes while Pedro and Flopaz point delightedly at the one sapling that has sprouted.'
     credit: Illustration generated for this edition.
-  tail_art_path: TODO
+  tail_art_path: editions/026/art/picks/tail-outcome-engineering-v1.jpg
 - id: building-best-in-class-agent-native-products-mcp
   title: Building Best-in-class Agent-Native Products (MCP/CLI/API)
   short_title: Best-in-class Agent-Native Products
@@ -285,10 +285,10 @@ articles:
   #   anchor: Assortment of new MCP spec, best practices, people
   #   layout: evidence_band
   opener_art:
-    path: TODO
-    alt_text: 'A dark checklist of questions such as whether an agent can discover, integrate with and authenticate to a product, each with a score out of 100.'
+    path: editions/026/art/picks/opener-agent-native-products-v1.jpg
+    alt_text: 'Pedro and Flopaz fit a small Maro-sized door beside a big garden gate, and Maro steps through it on his own carrying a basket.'
     credit: Illustration generated for this edition.
-  tail_art_path: TODO
+  tail_art_path: editions/026/art/picks/tail-agent-native-products-v1.jpg
 - id: how-uber-protects-against-retry-storms
   title: How Uber Protects Against Retry Storms
   short_title: Uber Protects Against Retry Storms
@@ -410,10 +410,10 @@ articles:
   #   anchor: Use Cases at Uber
   #   layout: evidence_band
   opener_art:
-    path: TODO
-    alt_text: TODO
+    path: editions/026/art/picks/opener-retry-storms-v1.jpg
+    alt_text: 'A parcel slips from Flopaz''s hands and Maro catches it with one raised mitten, while Pedro stays calmly in place.'
     credit: Illustration generated for this edition.
-  tail_art_path: TODO
+  tail_art_path: editions/026/art/picks/tail-retry-storms-v1.jpg
 - id: why-i-m-bullish-on-mcp-for-2027
   title: Why I'm Bullish on MCP for 2027
   short_title: Why I'm Bullish on MCP for 2027
@@ -465,10 +465,10 @@ articles:
   #   anchor: Beyond remote tool calls
   #   layout: evidence_band
   opener_art:
-    path: TODO
-    alt_text: TODO
+    path: editions/026/art/picks/opener-bullish-on-mcp-v1.jpg
+    alt_text: 'Flopaz rings a bell at the garden gate and Maro, dozing on a porch bench, sits bolt upright while Pedro laughs.'
     credit: Illustration generated for this edition.
-  tail_art_path: TODO
+  tail_art_path: editions/026/art/picks/tail-bullish-on-mcp-v1.jpg
 - id: eval-driven-development-how-to-choose-model-retr
   title: 'Eval-driven development: how to choose model, retrieval, and design by testing instead of guessing'
   short_title: Eval-driven development
@@ -481,10 +481,10 @@ articles:
   - eval-driven-development-how-to-choose-model-retr-dca2b9d1
   manuscript: editions/026/articles/eval-driven-development-how-to-choose-model-retr.md
   opener_art:
-    path: TODO
-    alt_text: TODO
+    path: editions/026/art/picks/opener-eval-driven-development-v1.jpg
+    alt_text: 'Pedro tastes lemonade from three jugs while Maro hands him cups and Flopaz drops a pebble into a bowl to keep score.'
     credit: Illustration generated for this edition.
-  tail_art_path: TODO
+  tail_art_path: editions/026/art/picks/tail-eval-driven-development-v1.jpg
 - id: deterministic-simulation-testing-for-async-rust
   title: Deterministic simulation testing for async Rust
   short_title: Deterministic simulation testing
@@ -497,10 +497,10 @@ articles:
   - deterministic-simulation-testing-for-async-rust-8caa0dec
   manuscript: editions/026/articles/deterministic-simulation-testing-for-async-rust.md
   opener_art:
-    path: TODO
-    alt_text: TODO
+    path: editions/026/art/picks/opener-deterministic-simulation-v1.jpg
+    alt_text: 'Pedro and Maro release marbles on two identical marble runs at once and Flopaz watches them roll in perfect step.'
     credit: Illustration generated for this edition.
-  tail_art_path: TODO
+  tail_art_path: editions/026/art/picks/tail-deterministic-simulation-v2.jpg
 - id: mcp-servers-can-now-ship-skills-run-tasks-and-mo
   title: MCP servers can now ship skills, run tasks, and more with Claude
   short_title: MCP servers can now ship skills
@@ -531,10 +531,10 @@ articles:
     anchor: Long-running, interactive work
     layout: evidence_band
   opener_art:
-    path: TODO
-    alt_text: TODO
+    path: editions/026/art/picks/opener-mcp-skills-tasks-v1.jpg
+    alt_text: 'Maro lifts a whisk from a newly opened crate and starts whisking expertly while Pedro and Flopaz watch amazed.'
     credit: Illustration generated for this edition.
-  tail_art_path: TODO
+  tail_art_path: editions/026/art/picks/tail-mcp-skills-tasks-v1.jpg
 - id: code-mode-give-agents-an-entire-api-in-1-000-tok
   title: 'Code Mode: give agents an entire API in 1,000 tokens'
   short_title: Code Mode
@@ -579,10 +579,10 @@ articles:
   #   anchor: Comparing approaches to context reduction
   #   layout: evidence_band
   opener_art:
-    path: TODO
-    alt_text: 'Diagram of an LLM, an agent acting as MCP client, an MCP server and a dynamic isolate sandbox, with numbered steps between them.'
+    path: editions/026/art/picks/opener-code-mode-v1.jpg
+    alt_text: 'Pedro staggers under a tall stack of thick books while Flopaz hands Maro just a magnifying glass and a small key.'
     credit: Illustration generated for this edition.
-  tail_art_path: TODO
+  tail_art_path: editions/026/art/picks/tail-code-mode-v1.jpg
 - id: code-execution-with-mcp-for-efficient-agents
   title: Code execution with MCP for efficient agents
   short_title: Code execution with MCP
@@ -606,10 +606,10 @@ articles:
     anchor: Where the tokens go
     layout: evidence_band
   opener_art:
-    path: TODO
-    alt_text: TODO
+    path: editions/026/art/picks/opener-code-execution-mcp-v1.jpg
+    alt_text: 'Pedro carries water to a plant in a tiny teacup while Flopaz and Maro connect a garden hose straight from the tap to the pot.'
     credit: Illustration generated for this edition.
-  tail_art_path: TODO
+  tail_art_path: editions/026/art/picks/tail-code-execution-mcp-v1.jpg
 - id: how-we-continuously-validate-formal-specificatio
   title: How we continuously validate formal specifications in production
   short_title: formal specifications in production
@@ -633,10 +633,10 @@ articles:
     anchor: What we found
     layout: evidence_band
   opener_art:
-    path: TODO
-    alt_text: TODO
+    path: editions/026/art/picks/opener-formal-specs-production-v1.jpg
+    alt_text: 'Pedro pedals a tricycle around a chalk circle while Maro, in the sidecar, checks the wheel with a plumb line and Flopaz holds the plan.'
     credit: Illustration generated for this edition.
-  tail_art_path: TODO
+  tail_art_path: editions/026/art/picks/tail-formal-specs-production-v1.jpg
 - id: ephyra-a-new-agentic-property-based-testing-libr
   title: 'Ephyra: A new agentic property-based testing library to find the bugs you missed'
   short_title: Ephyra
@@ -681,10 +681,10 @@ articles:
   #   anchor: DuckDB
   #   layout: evidence_band
   opener_art:
-    path: TODO
-    alt_text: TODO
+    path: editions/026/art/picks/opener-ephyra-v1.jpg
+    alt_text: 'Maro, having turned over a row of stones, holds up a small dusty wind-up beetle toy while Pedro and Flopaz gasp.'
     credit: Illustration generated for this edition.
-  tail_art_path: TODO
+  tail_art_path: editions/026/art/picks/tail-ephyra-v1.jpg
 - id: computer-science-achievement-and-writing-skills
   title: Computer Science Achievement and Writing Skills Predict Vibe Coding Proficiency
   short_title: Vibe Coding Proficiency
@@ -761,9 +761,25 @@ articles:
   #   anchor: Online Intelligence
   #   layout: evidence_band
   opener_art:
-    path: TODO
-    alt_text: TODO
+    path: editions/026/art/picks/opener-compression-intelligence-v1.jpg
+    alt_text: 'Pedro unrolls a long patterned bead string, Flopaz holds up a three-bead loop that repeats it, and Maro threads the next bead correctly.'
     credit: Illustration generated for this edition.
-  tail_art_path: TODO
+  tail_art_path: editions/026/art/picks/tail-compression-intelligence-v1.jpg
 tail_art_fit: contain
-closing_plates: []
+closing_plates:
+- title: 'Called It'
+  art_path: editions/026/art/picks/closing-called-it-v1.jpg
+- title: 'Squash the Stack'
+  art_path: editions/026/art/picks/closing-squash-the-stack-v1.jpg
+- title: 'Pocket Piano'
+  art_path: editions/026/art/picks/closing-pocket-piano-v1.jpg
+- title: 'Twin Lanes'
+  art_path: editions/026/art/picks/closing-twin-lanes-v1.jpg
+- title: 'Beach Detector'
+  art_path: editions/026/art/picks/closing-beach-detector-v1.jpg
+- title: 'Moving Day, Pinned'
+  art_path: editions/026/art/picks/closing-moving-day-pinned-v1.jpg
+- title: 'The Big Squeeze'
+  art_path: editions/026/art/picks/closing-the-big-squeeze-v1.jpg
+- title: 'Sidecar Check'
+  art_path: editions/026/art/picks/closing-sidecar-check-v1.jpg
