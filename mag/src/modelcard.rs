@@ -7,6 +7,9 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::LazyLock;
 
+static MEDIA_REF: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\]\((media/[^)\s]+\.(?:png|jpe?g|webp|gif))\)").unwrap());
+
 pub const SEED_PROMPTS: usize = 4;
 const ART_SEEDS_DIR: &str = "model-card-art";
 const ART_STYLE: &str = "Collectible-card art in the style of a 1970s science-fiction paperback cover: smooth airbrushed gradients, crisp highlights, a little film grain. Subject: ";
@@ -92,6 +95,34 @@ pub struct Benchmark {
 pub struct Flavor {
     pub quote: String,
     pub who: String,
+}
+
+fn media_refs(article: &str) -> Vec<String> {
+    MEDIA_REF
+        .captures_iter(article)
+        .map(|c| c[1].to_string())
+        .collect()
+}
+
+pub fn chart_text(source_ids: &[String]) -> String {
+    let mut out = Vec::new();
+    for id in source_ids {
+        let dir = std::path::Path::new("library/sources").join(id);
+        for media in media_refs(&read(&dir.join("article.md")).unwrap_or_default()) {
+            let text = std::process::Command::new("tesseract")
+                .arg(dir.join(&media))
+                .args(["-", "--psm", "11"])
+                .output()
+                .ok()
+                .filter(|o| o.status.success())
+                .map(|o| squash(&String::from_utf8_lossy(&o.stdout)))
+                .unwrap_or_default();
+            if text.split_whitespace().count() >= 3 {
+                out.push(format!("Text printed in the image {id}/{media}: {text}"));
+            }
+        }
+    }
+    out.join("\n\n")
 }
 
 pub(crate) fn squash(text: &str) -> String {
@@ -779,6 +810,14 @@ mod tests {
                 "a giant of glass, seen from behind.".into(),
             ],
         }
+    }
+
+    #[test]
+    fn chart_text_reads_the_images_an_article_shows() {
+        let article =
+            "Intro.\n\n![Win rate](media/001.jpg)\n\n[link](https://x.y/a.png) ![](media/002.png)";
+        assert_eq!(media_refs(article), ["media/001.jpg", "media/002.png"]);
+        assert!(chart_text(&["no-such-source".to_string()]).is_empty());
     }
 
     #[test]

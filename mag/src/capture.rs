@@ -163,10 +163,28 @@ pub(crate) fn curl_text(url: &str) -> Result<String> {
     let (body, content_type) = out.stdout.split_at(split);
     let content_type = String::from_utf8_lossy(content_type);
     let page = decode_page(body, &content_type)?;
-    Ok(match content_type.trim().starts_with("text/plain") {
-        true => plain_as_html(&page),
-        false => page,
+    let kind = content_type.trim();
+    Ok(match () {
+        () if kind.starts_with("text/plain") => plain_as_html(&page),
+        () if kind.starts_with("text/markdown") => markdown_as_html(&page),
+        () => page,
     })
+}
+
+fn markdown_as_html(text: &str) -> String {
+    let title = text
+        .lines()
+        .find_map(|l| l.strip_prefix("# "))
+        .unwrap_or("")
+        .trim()
+        .replace('&', "&amp;")
+        .replace('<', "&lt;");
+    let mut body = String::new();
+    pulldown_cmark::html::push_html(
+        &mut body,
+        pulldown_cmark::Parser::new_ext(text, pulldown_cmark::Options::ENABLE_TABLES),
+    );
+    format!("<html><head><title>{title}</title></head><body><main>\n{body}</main></body></html>")
 }
 
 fn plain_as_html(text: &str) -> String {
@@ -2322,6 +2340,14 @@ mod tests {
         let pres = pre_runs(&html);
         let exact = "# T\nB\n\n```\nCONSTANT Locks\n\nVARIABLE locks\n```";
         assert!(fidelity_gate(exact, &page_text(&html), &pres, &[]).is_ok());
+    }
+
+    #[test]
+    fn a_markdown_page_reads_as_html_titled_by_its_heading() {
+        let html = markdown_as_html("> note\n\n# GLM-5.4\n\nSee [docs](https://x.y) & more.\n");
+        assert!(html.contains("<title>GLM-5.4</title>"));
+        assert!(html.contains("<a href=\"https://x.y\">docs</a>"));
+        assert!(page_text(&html).contains("See docs & more."));
     }
 
     #[test]

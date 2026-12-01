@@ -312,6 +312,10 @@ fn source_text(ids: &[String]) -> Result<String> {
         .iter()
         .map(|id| read(&Path::new("library/sources").join(id).join("article.md")))
         .collect::<Result<Vec<_>>>()?
+        .into_iter()
+        .chain([modelcard::chart_text(ids)])
+        .filter(|t| !t.is_empty())
+        .collect::<Vec<_>>()
         .join("\n\n"))
 }
 

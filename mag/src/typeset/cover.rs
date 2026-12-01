@@ -316,6 +316,7 @@ fn front_text(edition: &Edition) -> Value {
         "date_line": cover_date(&edition.publication_date),
         "contributors": cover_contributors(edition),
         "issue": cover_issue(edition),
+        "label": edition.cover.edition_label.as_deref().map(str::trim).filter(|l| !l.is_empty()),
     })
 }
 

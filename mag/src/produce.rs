@@ -730,9 +730,12 @@ fn model_card(
     sources: &[(String, String)],
     model: &ModelSpec,
 ) -> Result<()> {
+    let ids: Vec<String> = sources.iter().map(|(id, _)| id.clone()).collect();
     let text = sources
         .iter()
         .map(|(_, t)| t.trim())
+        .chain([crate::modelcard::chart_text(&ids).as_str()])
+        .filter(|t| !t.is_empty())
         .collect::<Vec<_>>()
         .join("\n\n");
     let family = out.join("models.json");
