@@ -32,6 +32,12 @@ pub struct ProduceArgs {
         help = "Reject the current title and back cover (kept in edition.yaml as comments the drafter must avoid) and draft new front matter"
     )]
     pub redraft_front_matter: bool,
+    #[arg(
+        long = "redraft-bios",
+        requires = "resume",
+        help = "Redraft every author_note in edition.yaml from the sources and stop; no article is written"
+    )]
+    pub redraft_bios: bool,
 }
 
 static IMAGE_LINE: LazyLock<regex::Regex> =
@@ -1083,23 +1089,6 @@ fn figure_rows(sids: &[String], range: Option<&serde_norway::Value>, cap: usize)
     }
 }
 
-fn source_site(sids: &[String]) -> (String, String) {
-    sids.first()
-        .and_then(|sid| {
-            parse_yaml::<SourceRecord>(
-                &read(&Path::new("library/sources").join(sid).join("record.yaml")).ok()?,
-            )
-            .ok()
-        })
-        .map(|r| {
-            let site = r
-                .site
-                .unwrap_or_else(|| crate::capture::page_site("", &r.url));
-            (site, r.url)
-        })
-        .unwrap_or_default()
-}
-
 fn article_scaffold(a: &serde_norway::Value, edition_id: &str) -> Result<String> {
     let mode = content_mode(a).ok();
     let carded = mode == Some(ContentMode::ModelCard);
@@ -1301,6 +1290,15 @@ fn scaffold_edition_yaml(edition_dir: &Path, edition_id: &str, plan: &Plan) -> R
     Ok(format!("scaffolded {}", path.display()))
 }
 
+fn redraft_bios(run_dir: &Path, model: &ModelSpec, edition_yaml: &Path) -> Result<i32> {
+    let (drafted, failed) = author_bios(&Caller::new(run_dir), model, edition_yaml, true)?;
+    println!(
+        "redrafted {drafted} author bios in {} (review them)",
+        edition_yaml.display()
+    );
+    Ok(i32::from(failed > 0))
+}
+
 pub fn run(args: &ProduceArgs) -> Result<i32> {
     let plan_path = args.plan.as_path();
     let resume = args.resume.clone();
@@ -1331,6 +1329,9 @@ pub fn run(args: &ProduceArgs) -> Result<i32> {
             &edition_dir.join(format!("run-{}", crate::caller::now_stamp())),
         )?,
     };
+    if args.redraft_bios {
+        return redraft_bios(&run_dir, writer_model, &edition_dir.join("edition.yaml"));
+    }
     write_atomic(run_dir.join("plan.yaml"), serde_norway::to_string(&plan)?)?;
     let caller = Arc::new(Caller::new(&run_dir));
     let started = Instant::now();
@@ -1869,6 +1870,48 @@ fn article_labels(caller: &Caller, model: &ModelSpec, edition_yaml: &Path) -> Re
     Ok(true)
 }
 
+const GENERIC_CAPS: [&str; 18] = [
+    "AI", "ML", "API", "APIs", "CEO", "CTO", "CFO", "COO", "CPO", "CISO", "VP", "PhD", "SRE",
+    "LLM", "LLMs", "US", "UK", "I",
+];
+
+static DESCRIBED_ORG: LazyLock<regex::Regex> = LazyLock::new(|| {
+    regex::Regex::new(
+        r"(?i)\b(?:at|of|for|with|on|from|in|by)\s+((?:a|an|the)\s+(?:[\w'’-]+\s+){0,5}?(?:company|startup|firm|lab|organi[sz]ation|platform|provider|network|blog|website|site|newsletter|publication|consultancy|agency))\b",
+    )
+    .unwrap()
+});
+
+static GENERIC_BIO: LazyLock<regex::Regex> = LazyLock::new(|| {
+    regex::Regex::new(
+        r"(?i)\b(?:personal (?:blog|website|site|page|newsletter)|social media|professional network)",
+    )
+    .unwrap()
+});
+
+fn is_proper(token: &str, first: bool) -> bool {
+    let t = token.trim_matches(|c: char| !c.is_alphanumeric());
+    let marked = t.chars().skip(1).any(|c| c.is_uppercase() || c == '.')
+        || (t.chars().any(char::is_alphabetic) && t.chars().any(|c| c.is_ascii_digit()));
+    !GENERIC_CAPS.contains(&t.trim_end_matches("'s").trim_end_matches("’s"))
+        && (marked || (!first && t.starts_with(char::is_uppercase)))
+}
+
+fn names_something(text: &str, at_start: bool) -> bool {
+    text.split_whitespace()
+        .enumerate()
+        .any(|(i, w)| is_proper(w, at_start && i == 0))
+}
+
+fn several_authors(byline: &str) -> bool {
+    byline
+        .split([',', '&'])
+        .flat_map(|p| p.split(" and "))
+        .filter(|p| !p.trim().is_empty())
+        .count()
+        > 1
+}
+
 fn bio_misses(bio: &str, author: &str, title: &str) -> Vec<String> {
     let words = |text: &str, min: usize| -> Vec<String> {
         text.split(|c: char| !c.is_alphanumeric())
@@ -1876,48 +1919,95 @@ fn bio_misses(bio: &str, author: &str, title: &str) -> Vec<String> {
             .map(str::to_lowercase)
             .collect()
     };
-    let used = words(bio, 1);
+    let lower: Vec<String> = bio
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.starts_with(char::is_uppercase))
+        .map(str::to_lowercase)
+        .collect();
+    let named = words(bio, 1);
     let mut misses: Vec<String> = words(author, 3)
         .into_iter()
-        .chain(words(title, 5))
-        .filter(|w| used.contains(w))
-        .map(|w| format!("drop {w:?}: the bio never repeats the byline or the title"))
+        .filter(|w| named.contains(w))
+        .chain(words(title, 5).into_iter().filter(|w| lower.contains(w)))
+        .map(|w| format!("drop {w:?}: the bio never repeats the byline or describes the article"))
         .collect();
-    if bio.is_empty() || bio.chars().count() > 80 || !bio.ends_with('.') || bio.contains('\u{2014}')
+    if bio.is_empty()
+        || bio.chars().count() > 100
+        || !bio.ends_with('.')
+        || bio.contains('\u{2014}')
     {
         misses.push(format!(
-            "{bio:?} must be one sentence of at most 80 characters ending with a period"
+            "{bio:?} must be one sentence of at most 100 characters ending with a period"
         ));
     }
+    let unnamed = |text: &str| {
+        format!("{text:?} names no organization, project, or publication: name the author's employer, company, project, or blog by its own name, as in \"Engineers at Uber.\"")
+    };
+    if !names_something(bio, true) {
+        misses.push(unnamed(bio));
+    } else if several_authors(author) {
+        misses.extend(
+            bio.split([',', ';'])
+                .enumerate()
+                .filter(|(i, part)| !names_something(part, *i == 0))
+                .map(|(_, part)| unnamed(part.trim())),
+        );
+    }
+    misses.extend(
+        DESCRIBED_ORG
+            .captures_iter(bio)
+            .map(|c| c[1].to_string())
+            .filter(|phrase| !names_something(phrase, false))
+            .chain(GENERIC_BIO.find_iter(bio).map(|m| m.as_str().to_string()))
+            .map(|phrase| {
+                format!("{phrase:?} describes instead of naming: say which one, by its own name")
+            }),
+    );
     misses
 }
 
-fn parse_bios(reply: &str, todo: &[[String; 5]]) -> Result<HashMap<String, String>> {
-    let rows: HashMap<&str, &str> = reply
+fn parse_bio(reply: &str, author: &str, title: &str) -> Result<String> {
+    let bio = reply
         .lines()
-        .filter_map(|line| line.split_once('|'))
-        .map(|(id, bio)| (id.trim(), bio.trim()))
-        .collect();
-    let mut misses = Vec::new();
-    let bios = todo
-        .iter()
-        .filter_map(|[id, author, title, ..]| {
-            let Some(bio) = rows.get(id.as_str()) else {
-                misses.push(format!("no line for {id}"));
-                return None;
-            };
-            misses.extend(
-                bio_misses(bio, author, title)
-                    .into_iter()
-                    .map(|m| format!("{id}: {m}")),
-            );
-            Some((id.clone(), (*bio).to_string()))
-        })
-        .collect();
+        .map(str::trim)
+        .rfind(|l| !l.is_empty())
+        .unwrap_or("");
+    let misses = bio_misses(bio, author, title);
     match misses.is_empty() {
-        true => Ok(bios),
-        false => Err(anyhow!("bios: {}", misses.join("; "))),
+        true => Ok(bio.to_string()),
+        false => Err(anyhow!("bio: {}", misses.join("; "))),
     }
+}
+
+fn bio_sources(sids: &[String]) -> String {
+    let excerpt = |text: &str| {
+        let words: Vec<&str> = text.split_whitespace().collect();
+        match words.len() > 400 {
+            true => format!(
+                "{} [...] {}",
+                words[..200].join(" "),
+                words[words.len() - 200..].join(" ")
+            ),
+            false => words.join(" "),
+        }
+    };
+    sids.iter()
+        .map(|sid| {
+            let dir = Path::new("library/sources").join(sid);
+            let record =
+                parse_yaml::<SourceRecord>(&read(&dir.join("record.yaml")).unwrap_or_default())
+                    .unwrap_or_default();
+            format!(
+                "author: {}\nsite: {}\nurl: {}\ntitle: {}\n\n{}\n",
+                record.author.unwrap_or_default(),
+                record.site.unwrap_or_default(),
+                record.url,
+                record.title,
+                excerpt(&read(&dir.join("article.md")).unwrap_or_default())
+            )
+        })
+        .collect::<Vec<_>>()
+        .join("\n---\n\n")
 }
 
 fn patch_bios(text: &str, bios: &HashMap<String, String>) -> String {
@@ -1930,7 +2020,9 @@ fn patch_bios(text: &str, bios: &HashMap<String, String>) -> String {
                 current = bios.get(&id);
             }
             match current {
-                Some(bio) if line == "  author_note: TODO" => format!("  author_note: {}", yq(bio)),
+                Some(bio) if line.starts_with("  author_note: ") => {
+                    format!("  author_note: {}", yq(bio))
+                }
                 _ => line.to_string(),
             }
         })
@@ -1938,38 +2030,45 @@ fn patch_bios(text: &str, bios: &HashMap<String, String>) -> String {
     lines.join("\n") + "\n"
 }
 
-fn author_bios(caller: &Caller, model: &ModelSpec, edition_yaml: &Path) -> Result<bool> {
+fn author_bios(
+    caller: &Caller,
+    model: &ModelSpec,
+    edition_yaml: &Path,
+    redraft: bool,
+) -> Result<(usize, usize)> {
     let text = read(edition_yaml)?;
     let edition: EditionFile = parse_yaml(&text)?;
-    let todo: Vec<[String; 5]> = edition
+    let todo: Vec<_> = edition
         .articles
         .iter()
-        .filter(|a| a.author_note.as_deref() == Some("TODO"))
-        .map(|a| {
-            let (site, url) = source_site(&a.source_ids);
-            [a.id.clone(), a.author.clone(), a.title.clone(), site, url]
+        .filter(|a| match a.author_note.as_deref() {
+            Some("TODO") => true,
+            Some(note) => redraft && !note.is_empty(),
+            None => false,
         })
         .collect();
-    if todo.is_empty() {
-        return Ok(false);
+    let template = read(&prompts_path("author-bios.md"))?;
+    let mut spec = model.clone();
+    spec.web = true;
+    let results = parallel(&todo, |a| {
+        let prompt = template.replace("{byline}", &a.author)
+            + &section("sources", &bio_sources(&a.source_ids));
+        caller.call_with_parse(&format!("author-bio-{}", a.id), &spec, &prompt, |reply| {
+            parse_bio(reply, &a.author, &a.title)
+        })
+    });
+    let mut bios = HashMap::new();
+    for (a, result) in todo.iter().zip(results) {
+        match result {
+            Ok(bio) => drop(bios.insert(a.id.clone(), bio)),
+            Err(e) => println!("  author bio for {} failed, left as it was: {e:#}", a.id),
+        }
     }
-    let list: String = todo
-        .iter()
-        .map(|[id, author, _, site, url]| format!("{id} | {author} | {site} | {url}\n"))
-        .collect();
-    let prompt = format!(
-        "{INLINE_PREAMBLE}\n\n{}\n\n{}",
-        read(&prompts_path("author-bios.md"))?,
-        section("articles", &list)
-    );
-    let bios = caller.call_with_parse("author-bios", model, &prompt, |reply| {
-        parse_bios(reply, &todo)
-    })?;
     let patched = patch_bios(&text, &bios);
     parse_yaml::<EditionFile>(&patched)
         .with_context(|| format!("{} no longer parses after the bios", edition_yaml.display()))?;
     write_atomic(edition_yaml, patched)?;
-    Ok(true)
+    Ok((bios.len(), todo.len() - bios.len()))
 }
 
 fn fill_todos(text: &str, drafted: &HashMap<String, String>) -> String {
@@ -2011,7 +2110,7 @@ fn print_next_steps(
     if article_labels(caller, model, &edition_yaml)? {
         println!("drafted short titles and display emphasis (review them)");
     }
-    if author_bios(caller, model, &edition_yaml)? {
+    if author_bios(caller, model, &edition_yaml, false)?.0 > 0 {
         println!("drafted author bios (review them)");
     }
     let edition: EditionFile = parse_yaml(&read(&edition_yaml)?)?;
@@ -2125,25 +2224,114 @@ mod tests {
 
     #[test]
     fn a_bio_never_repeats_the_byline_or_the_title_and_is_patched_into_its_row() {
-        let todo = vec![[
-            "g".to_string(),
-            "Ada Lovelace".to_string(),
-            "Notes on the Analytical Engine".to_string(),
-            String::new(),
-            String::new(),
-        ]];
-        assert!(parse_bios("g | Mathematician, 1815-1852.", &todo).is_ok());
-        assert!(parse_bios("g | Lovelace wrote these.", &todo).is_err());
-        assert!(parse_bios("g | Explains the analytical engine.", &todo).is_err());
-        assert!(parse_bios("h | Mathematician.", &todo).is_err());
-        let bios = HashMap::from([("g".to_string(), "Mathematician.".to_string())]);
+        let title = "Notes on the Analytical Engine";
+        assert!(parse_bio(
+            "Mathematician at the Royal Society, 1815-1852.",
+            "Ada Lovelace",
+            title
+        )
+        .is_ok());
+        assert!(parse_bio("Lovelace wrote these at Cambridge.", "Ada Lovelace", title).is_err());
+        assert!(parse_bio(
+            "Explains the analytical engine at Cambridge.",
+            "Ada Lovelace",
+            title
+        )
+        .is_err());
+        assert!(parse_bio(
+            "Engineers at Uber.",
+            "A B",
+            "How Uber Protects Against Retry Storms"
+        )
+        .is_ok());
+        let bios = HashMap::from([("g".to_string(), "Engineer at Cloudflare.".to_string())]);
         assert_eq!(
             patch_bios(
-                "- id: g\n  author_note: TODO\n- id: h\n  author_note: TODO\n",
+                "- id: g\n  author_note: TODO\n- id: h\n  author_note: Old.\n",
                 &bios
             ),
-            "- id: g\n  author_note: Mathematician.\n- id: h\n  author_note: TODO\n"
+            "- id: g\n  author_note: Engineer at Cloudflare.\n- id: h\n  author_note: Old.\n"
         );
+        assert_eq!(
+            patch_bios("- id: g\n  author_note: Generic.\n", &bios),
+            "- id: g\n  author_note: Engineer at Cloudflare.\n"
+        );
+    }
+
+    #[test]
+    fn a_bio_names_the_organization_instead_of_describing_it() {
+        let rejected = [
+            (
+                "Engineers at a web infrastructure and security company.",
+                "Celso Martinho, Gabriel Massadas",
+            ),
+            (
+                "Engineers at the ride-hailing company.",
+                "Deepanshu Mehndiratta, Alok Srivastava",
+            ),
+            (
+                "Cofounder and CEO of a serverless streams startup.",
+                "Shikhar Bhushan",
+            ),
+            (
+                "Writes for a professional network's engineering blog.",
+                "Krithika R.",
+            ),
+            (
+                "Software engineer who writes on a personal blog.",
+                "Riccardo Busetti",
+            ),
+            ("Writes essays on a personal website.", "Ryan Greene"),
+            (
+                "Engineers who write about databases and distributed systems.",
+                "Phil Eaton, Shikhar Bhushan",
+            ),
+            ("Developer educator and author.", "Nader Dabit"),
+            ("AI safety and research company.", "Anthropic"),
+            (
+                "Formal methods writer, AWS engineer, and distributed systems researcher.",
+                "Hillel Wayne, Marc Brooker, Heidi Howard",
+            ),
+            ("Google engineer at a search company.", "Goran Petrovic"),
+        ];
+        for (bio, byline) in rejected {
+            assert!(!bio_misses(bio, byline, "A title").is_empty(), "{bio}");
+        }
+        let accepted = [
+            (
+                "Engineers at Uber.",
+                "Deepanshu Mehndiratta, Alok Srivastava",
+            ),
+            (
+                "Cofounder and CEO of S2, the serverless streams API.",
+                "Shikhar Bhushan",
+            ),
+            ("Writes for the LinkedIn engineering blog.", "Krithika R."),
+            (
+                "CTO at Imprint and writes the Irrational Exuberance blog.",
+                "Will Larson",
+            ),
+            (
+                "seL4 lead at UNSW, CompCert creator, and the creator of Dafny.",
+                "Gernot Heiser, Xavier Leroy, K. Rustan M. Leino",
+            ),
+            (
+                "Creators of KLEE, at Imperial College London and Stanford.",
+                "Cristian Cadar, Daniel Dunbar, Dawson Engler",
+            ),
+            ("Makers of Claude.", "Anthropic"),
+            (
+                "Writes at riccardobusetti.me about compilers.",
+                "Riccardo Busetti",
+            ),
+        ];
+        for (bio, byline) in accepted {
+            assert_eq!(
+                bio_misses(bio, byline, "A title"),
+                Vec::<String>::new(),
+                "{bio}"
+            );
+        }
     }
 
     #[test]
