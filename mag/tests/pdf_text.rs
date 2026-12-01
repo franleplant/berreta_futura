@@ -285,7 +285,7 @@ fn skewed_mirrored_and_invisible_text_fail_loud() {
     fails(
         helvetica(),
         "BT /F1 12 Tf 0.866 0.5 -0.5 0.866 72 700 Tm (Tilted) Tj ET",
-        "degrees",
+        "set at an angle",
     );
     fails(
         helvetica(),

@@ -58,6 +58,7 @@ const LANGUAGES: &[(&str, Signatures)] = &[
                 r"^(if|elif|while|for|with|try|except|else|finally)\b.*:$",
                 3,
             ),
+            (r"^>>>\s", 5),
             (r"\bself\.\w", 2),
             (r"\b(None|True|False)\b", 1),
             (r"^print\(", 2),
@@ -72,6 +73,7 @@ const LANGUAGES: &[(&str, Signatures)] = &[
                 5,
             ),
             (r"^(async\s+)?(fn|impl|trait|mod)\s", 4),
+            (r"^fn\s+\w+\(.*\)\s*=\s", -6),
             (r"^use\s+[\w:]+(::\{.*\})?;$", 5),
             (r"\blet\s+mut\b", 4),
             (r"::", 1),
@@ -102,7 +104,7 @@ const LANGUAGES: &[(&str, Signatures)] = &[
         "sh",
         &[
             (
-                r"^(sudo\s+)?(npm|npx|pnpm|yarn|bun|bunx|pip3?|uv|uvx|cargo|rustup|git|curl|wget|cd|ls|mkdir|rm|cp|mv|echo|brew|apt|apt-get|docker|kubectl|wrangler|make|python3?|node|deno|chmod|cat|grep|sed|tar|ssh|source|just|gh|helm|terraform|celld)(\s|$)",
+                r"^(sudo\s+)?(npm|npx|pnpm|yarn|bun|bunx|pip3?|uv|uvx|cargo|rustup|git|curl|wget|cd|ls|mkdir|rm|cp|mv|echo|brew|apt|apt-get|docker|kubectl|wrangler|make|python3?|node|deno|chmod|cat|grep|sed|tar|ssh|source|just|gh|helm|terraform|celld)(\s+[^=\s]|\s*$)",
                 4,
             ),
             (r"^go\s+(run|build|test|get|install|mod)\s", 4),
@@ -196,6 +198,41 @@ const LANGUAGES: &[(&str, Signatures)] = &[
             ),
             (r"^(static\s+)?(int|void|char|unsigned)\s+\**\w+\(", 3),
             (r"\bprintf\(|\bmalloc\(|\bsizeof\(", 2),
+        ],
+    ),
+    (
+        "dafny",
+        &[
+            (
+                r"^(ghost\s+)?(method|function|predicate|lemma)\s+\w+\s*\(",
+                5,
+            ),
+            (
+                r"^(requires|ensures|invariant|decreases|modifies|reads)\b",
+                5,
+            ),
+            (r"\breturns\s*\(", 4),
+            (r"\bvar\s+\w+.*:=", 3),
+            (r"\b(nat|int|bool)\b", 1),
+        ],
+    ),
+    (
+        "lean",
+        &[
+            (r"^(theorem|example|instance)\s", 5),
+            (r":=\s*by$|^by\s", 3),
+            (r"[\x{2200}\x{2192}\x{03b1}]", 1),
+        ],
+    ),
+    (
+        "ada",
+        &[
+            (
+                r"^(procedure|package|function)\s+\w+.*\bis$|^procedure\s+\w+\s*\(",
+                5,
+            ),
+            (r"\bwith\s+(Pre|Post)\s*=>", 5),
+            (r"\bin\s+out\b|'Old\b", 3),
         ],
     ),
     (

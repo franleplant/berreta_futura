@@ -100,12 +100,26 @@ fn guesses_label_library_blocks_with_at_least_95_percent_precision() {
         right * 100 >= labeled * 95,
         "precision under 95%: {wrong:#?}"
     );
-    assert!(right * 100 >= corpus.len() * 70, "recall collapsed");
+    let languages: usize = table.values().map(|row| row[0]).sum();
+    assert!(right * 100 >= languages * 70, "recall collapsed");
 }
 
 #[test]
 fn guesses_each_language_from_its_signatures() {
     let cases = [
+        (
+            "dafny",
+            "method Abs(x: int) returns (y: int)\n  ensures 0 <= y\n{\n  y := if x < 0 then -x else x;\n}",
+        ),
+        (
+            "lean",
+            "theorem add_comm' (a b : Nat) : a + b = b + a := by\n  omega",
+        ),
+        (
+            "ada",
+            "procedure Inc (X : in out Integer)\n  with Post => X = X'Old + 1;",
+        ),
+        ("python", ">>> fuzzer = RandomFuzzer()\n>>> fuzzer.fuzz()"),
         (
             "ts",
             "export async function load(env: Env): Promise<Response> {\n  return new Response(\"ok\");\n}",
