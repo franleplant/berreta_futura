@@ -389,7 +389,7 @@ fn past_plates(edition_dir: &Path) -> Vec<String> {
         .collect()
 }
 
-const ENDPAPER_STRUCTURES: [&str; 16] = [
+const ENDPAPER_STRUCTURES: [&str; 22] = [
     "toile",
     "damask",
     "plaid",
@@ -406,7 +406,25 @@ const ENDPAPER_STRUCTURES: [&str; 16] = [
     "garden",
     "medallions",
     "check",
+    "half-drop",
+    "landscape",
+    "vignettes",
+    "scattered",
+    "grid",
+    "sleeping",
 ];
+
+fn structures_in(text: &str) -> Vec<&'static str> {
+    let lower = format!(
+        " {} ",
+        text.to_lowercase()
+            .replace(|c: char| !c.is_alphanumeric() && c != '-', " ")
+    );
+    ENDPAPER_STRUCTURES
+        .into_iter()
+        .filter(|s| lower.contains(&format!(" {s} ")))
+        .collect()
+}
 
 fn slug_words(id: &str) -> Vec<String> {
     id.trim_start_matches("endpaper-")
@@ -442,7 +460,11 @@ fn past_endpapers(edition_dir: &Path) -> (Vec<(String, String)>, Vec<String>) {
         .iter()
         .rev()
         .take(3)
-        .flat_map(|(_, id, _)| slug_words(id))
+        .flat_map(|(_, id, prompt)| {
+            slug_words(id)
+                .into_iter()
+                .chain(structures_in(prompt).into_iter().map(str::to_string))
+        })
         .collect();
     (
         picked
@@ -456,9 +478,13 @@ fn past_endpapers(edition_dir: &Path) -> (Vec<(String, String)>, Vec<String>) {
 fn endpaper_repeats(briefs: &[Brief], banned: &[String]) -> Result<()> {
     let mut misses = Vec::new();
     for b in briefs {
-        for w in slug_words(&b.id).iter().filter(|w| banned.contains(w)) {
+        let mut used = slug_words(&b.id);
+        used.extend(structures_in(&b.prompt).into_iter().map(str::to_string));
+        used.sort();
+        used.dedup();
+        for w in used.iter().filter(|w| banned.contains(w)) {
             misses.push(format!(
-                "{}: '{w}' repeats a recent issue's endpaper; find a new idea",
+                "{}: '{w}' repeats a recent issue's endpaper; find a new motif and arrangement",
                 b.id
             ));
         }
@@ -3294,6 +3320,10 @@ mod tests {
             .unwrap_err()
             .to_string();
         assert!(err.contains("'sleeping' repeats"), "{err}");
+        assert_eq!(
+            structures_in("A half-drop toile of vignettes, checkmarks, gridiron."),
+            ["toile", "half-drop", "vignettes"]
+        );
         let err = endpaper_repeats(
             &briefs(&["endpaper-kite-toile", "endpaper-lamp-toile"]),
             &[],
