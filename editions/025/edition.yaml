@@ -26,7 +26,7 @@ cover:
   deck: Unit tests, property tests, fuzzers, planted mutants, state machines, simulated clusters, chaos and Jepsen, types and contracts, solvers, TLA+, proof assistants, and the proofs AI now writes for us
   back_text: 'WANTED: one guard dog that barks at burglars. Ours has never barked once, which we found very reassuring until Tuesday.'
   art_path: editions/025/art/picks/cover-checkmark-under-interrogation-v1.jpg
-  endpaper_path: editions/025/art/picks/endpaper-sleeping-guard-dogs-v1.jpg
+  endpaper_path: editions/025/art/picks/endpaper-lineup-film-strips-v1.jpg
 articles:
 - id: a-map-of-software-verification
   title: A map of software verification
