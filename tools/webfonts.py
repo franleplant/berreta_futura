@@ -31,6 +31,7 @@ FALLBACK = "inter/Inter-Regular.ttf"
 
 LATIN = [(0x20, 0x7E), (0xA0, 0x17F), (0x2000, 0x209F), (0x20A0, 0x20CF), (0x2122, 0x2122)]
 GREEK = [(0x370, 0x3FF)]
+LETTERLIKE_AND_BRACKETS = [(0x2100, 0x214F), (0x27C0, 0x27EF)]
 ARROWS_AND_SHAPES = [(0x2190, 0x21FF), (0x2200, 0x22FF), (0x25A0, 0x25FF)]
 BLOCKS = [(0x2580, 0x259F)]
 SUBSCRIPTS = [(0x0220, 0x0220), (0x1D62, 0x1D6A), (0x2010, 0x2011), (0x2070, 0x209F)]
@@ -78,7 +79,7 @@ def coverage() -> str:
     sans = [cmap(n) for n in TEXT[:2]]
     stacks = {"serif": sans, "display": sans, "sans": sans, "poster": sans, "mono": [cmap(TEXT[2])]}
     math = (
-        cmap(SYMBOLS[0], GREEK + ARROWS_AND_SHAPES)
+        cmap(SYMBOLS[0], GREEK + LETTERLIKE_AND_BRACKETS + ARROWS_AND_SHAPES)
         | cmap(TEXT[2], BLOCKS)
         | cmap(FALLBACK, SUBSCRIPTS)
     )
@@ -91,7 +92,9 @@ def main() -> None:
         raise SystemExit(__doc__)
     OUT.mkdir(exist_ok=True)
     targets = [build(ROOT / name, LATIN + ARROWS_AND_SHAPES + BLOCKS) for name in TEXT]
-    targets += [build(ROOT / name, GREEK + ARROWS_AND_SHAPES) for name in SYMBOLS]
+    targets += [
+        build(ROOT / name, GREEK + LETTERLIKE_AND_BRACKETS + ARROWS_AND_SHAPES) for name in SYMBOLS
+    ]
     targets.append(build(ROOT / EMOJI, EMOJI_RANGES))
     targets.append(build(ROOT / FALLBACK, SUBSCRIPTS))
     for target in targets:
