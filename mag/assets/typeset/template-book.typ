@@ -594,9 +594,13 @@
 
 #let cover-spine-wrap(d) = (cover-spine-mm(d) / 2 + d.spine.tolerance_mm) * 72 / 25.4
 
-#let cover-spine-ticks(d, x) = {
+#let cover-spine-ticks(d, x, out) = {
   let size = d.spine.dot_mm * 72 / 25.4
-  for y in (0, COVER-H - 2 * size) { cover-put(x - size / 2, y, ellipse(width: size * 1pt, height: 2 * size * 1pt, fill: rgb(d.color.paper), stroke: none)) }
+  let hinge = x + out * d.spine.hinge_mm * 72 / 25.4
+  for y in (0, COVER-H - 2 * size) {
+    cover-put(x - size / 2, y, ellipse(width: size * 1pt, height: 2 * size * 1pt, fill: rgb(d.color.paper), stroke: none))
+    cover-put(hinge - size / 2, y, ellipse(width: size * 1pt, height: 2 * size * 1pt, fill: rgb(d.color.paper), stroke: 0.2pt + rgb(d.color.ink)))
+  }
 }
 
 #let cover-spine-face(d, t, x) = {
@@ -702,11 +706,12 @@
   }
   cover-spine-layer({
     cover-put(-1.5, -1.5, cover-box(d.spine.wrap + 1.5, COVER-H + 3, fill: rgb(d.color.at(d.spine.color))))
-    cover-spine-ticks(d, cover-spine-mm(d) * 36 / 25.4)
+    cover-spine-ticks(d, cover-spine-mm(d) * 36 / 25.4, 1)
     cover-spine-face(d, spec.text, 0)
   })
   [#metadata(d.spine.wrap)<mag-cover-wrap>]
   [#metadata(cover-spine-mm(d))<mag-spine-mm>]
+  [#metadata(float(d.spine.hinge_mm))<mag-hinge-mm>]
 }
 
 #let cover-shout(source, size, palette) = {
@@ -735,7 +740,7 @@
   cover-put(b.shout_x, COVER-H - b.foot_bottom - b.mark_size, image(bytes(mark), format: "svg", width: b.mark_size * 1pt))
   cover-right("N\u{BA} " + t.issue, COVER-W - b.shout_x - wrap, COVER-H - b.foot_bottom, 7, palette.first())
   cover-spine-layer({
-    cover-spine-ticks(d, COVER-W - cover-spine-mm(d) * 36 / 25.4)
+    cover-spine-ticks(d, COVER-W - cover-spine-mm(d) * 36 / 25.4, -1)
     cover-spine-face(d, t, COVER-W)
   })
 }

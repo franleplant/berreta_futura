@@ -157,7 +157,8 @@ pub fn publish(p: &Publish) -> Result<(Vec<FileRow>, String)> {
         manifest: manifest(p)?,
         cover_art: cover_art.as_deref(),
         endpaper: endpaper.as_deref(),
-        spine_mm: super::cover::metadata_float(p.document, "mag-spine-mm"),
+        spine_mm: super::cover::metadata_float(p.document, "mag-spine-mm")
+            .zip(super::cover::metadata_float(p.document, "mag-hinge-mm")),
         cover_art_size_points: None,
         figure_placements: &figures,
         language: &p.edition.language,

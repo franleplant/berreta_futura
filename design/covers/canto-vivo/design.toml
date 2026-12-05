@@ -16,6 +16,7 @@ leaf_mm = 0.1
 extra_leaves = 4
 glue_mm = 1.7
 dot_mm = 0.2
+hinge_mm = 15.0
 tolerance_mm = 2.0
 text_ratio = 0.5
 mark_ratio = 0.62
