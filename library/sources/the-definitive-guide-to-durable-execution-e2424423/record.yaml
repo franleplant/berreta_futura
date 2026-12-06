@@ -1,0 +1,9 @@
+id: the-definitive-guide-to-durable-execution-e2424423
+title: 'The definitive guide to Durable Execution'
+author: 'Tom Wheeler'
+url: https://temporal.io/blog/what-is-durable-execution
+site: 'temporal.io'
+captured_at: '2026-12-06T00:17:56Z'
+published_at: '2025-05-06'
+tags: []
+synopsis: 'The article defines Durable Execution as crash-proof execution, explains its benefits, and describes four key characteristics: it virtualizes execution, is not limited by time, automatically preserves application state, and is hardware agnostic.'

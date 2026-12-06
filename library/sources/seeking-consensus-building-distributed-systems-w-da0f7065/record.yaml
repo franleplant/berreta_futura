@@ -1,0 +1,8 @@
+id: seeking-consensus-building-distributed-systems-w-da0f7065
+title: 'Seeking Consensus - Building Distributed Systems With Stateright'
+author: ''
+url: https://www.stateright.rs/seeking-consensus.html
+site: 'stateright.rs'
+captured_at: '2026-12-06T00:36:05Z'
+tags: []
+synopsis: 'The chapter introduces a simple replicate-to-all-peers protocol for a register, and shows that Stateright''s model checker finds a non-linearizable execution with three clients and two servers, which is then explained using Stateright Explorer.'

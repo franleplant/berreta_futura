@@ -1,0 +1,9 @@
+id: the-bitter-lesson-for-agent-memory-9d0b38f8
+title: 'The bitter lesson for agent memory'
+author: 'Arjun Kumar'
+url: https://hatchery.build/blog/the-bitter-lesson-for-agent-memory
+site: 'Hatchery'
+captured_at: '2026-12-06T00:16:11Z'
+published_at: '2026-12-02'
+tags: []
+synopsis: 'The article argues that letting an agent run SQL and full-text search over its own raw event log matches or beats specialised memory systems on major benchmarks, scales with model intelligence, and proposes a three-tier hierarchy of cache, index, and event log for memory design.'

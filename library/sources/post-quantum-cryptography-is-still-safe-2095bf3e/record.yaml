@@ -1,0 +1,9 @@
+id: post-quantum-cryptography-is-still-safe-2095bf3e
+title: 'Post-quantum cryptography is still safe'
+author: 'JP Aumasson, Mari Galicer, Christopher Patton, Bas Westerbaan'
+url: https://blog.cloudflare.com/pq-is-still-safe/
+site: 'Cloudflare Blog'
+captured_at: '2026-12-06T00:26:54Z'
+published_at: '2026-12-01'
+tags: []
+synopsis: 'Cloudflare says Anthropic''s newly published theoretical quantum algorithms for lattice problems do not threaten deployed ML-KEM or ML-DSA, because the required hardware does not exist and the runtime is impractical, and that AI-assisted research mainly speeds up understanding of cryptographic security levels.'

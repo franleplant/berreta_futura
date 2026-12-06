@@ -1,0 +1,37 @@
+{"attempt":0,"error":null,"label":"freehand-the-bitter-lesson-comes-to-agent-harnes write","model":"opus","outcome":"ok","seconds":15.3,"ts":"2026-12-06T00-38-23","usd":0.0525}
+{"attempt":0,"error":null,"label":"frontier-review write","model":"opus","outcome":"ok","seconds":21.4,"ts":"2026-12-06T00-38-29","usd":0.0671}
+{"attempt":0,"error":null,"label":"45-vms-and-1-500-pull-requests write","model":"opus","outcome":"ok","seconds":22.0,"ts":"2026-12-06T00-38-30","usd":0.0445}
+{"attempt":0,"error":null,"label":"how-to-define-software-factories-as-code write","model":"opus","outcome":"ok","seconds":22.4,"ts":"2026-12-06T00-38-30","usd":0.062}
+{"attempt":0,"error":null,"label":"getting-claude-to-learn-my-taste-using-projects write","model":"opus","outcome":"ok","seconds":24.1,"ts":"2026-12-06T00-38-32","usd":0.0704}
+{"attempt":0,"error":null,"label":"the-next-hard-problems-in-software-engineering write","model":"opus","outcome":"ok","seconds":24.4,"ts":"2026-12-06T00-38-32","usd":0.0879}
+{"attempt":0,"error":null,"label":"people-must-remain-in-control-of-the-future write","model":"opus","outcome":"ok","seconds":25.1,"ts":"2026-12-06T00-38-33","usd":0.066}
+{"attempt":0,"error":null,"label":"get-in-losers-we-re-building-ai write","model":"opus","outcome":"ok","seconds":25.6,"ts":"2026-12-06T00-38-33","usd":0.065}
+{"attempt":0,"error":null,"label":"ai-is-now-smarter-than-me write","model":"opus","outcome":"ok","seconds":27.7,"ts":"2026-12-06T00-38-36","usd":0.0729}
+{"attempt":0,"error":null,"label":"the-new-science-of-managing-agents write","model":"opus","outcome":"ok","seconds":31.0,"ts":"2026-12-06T00-38-39","usd":0.1074}
+{"attempt":0,"error":null,"label":"the-bitter-lesson-for-agent-memory write","model":"opus","outcome":"ok","seconds":32.4,"ts":"2026-12-06T00-38-40","usd":0.1589}
+{"attempt":0,"error":null,"label":"measuring-model-capabilities-for-pacing-the-fron write","model":"opus","outcome":"ok","seconds":42.1,"ts":"2026-12-06T00-38-50","usd":0.1716}
+{"attempt":0,"error":null,"label":"intellectual-debt-after-generative-ai write","model":"opus","outcome":"ok","seconds":58.3,"ts":"2026-12-06T00-39-06","usd":0.1731}
+{"attempt":0,"error":null,"label":"your-ambition-is-your-agent-s-bottleneck write","model":"opus","outcome":"ok","seconds":63.2,"ts":"2026-12-06T00-39-11","usd":0.2015}
+{"attempt":0,"error":null,"label":"your-ambition-is-your-agent-s-bottleneck trim1","model":"opus","outcome":"ok","seconds":25.1,"ts":"2026-12-06T00-39-36","usd":0.1601}
+{"attempt":0,"error":null,"label":"article-labels","model":"opus","outcome":"ok","seconds":14.5,"ts":"2026-12-06T00-39-51","usd":0.0447}
+{"attempt":0,"error":null,"label":"author-bio-the-next-hard-problems-in-software-engineering","model":"opus","outcome":"ok","seconds":8.1,"ts":"2026-12-06T00-39-59","usd":0.1573}
+{"attempt":0,"error":null,"label":"author-bio-how-to-define-software-factories-as-code","model":"opus","outcome":"ok","seconds":8.5,"ts":"2026-12-06T00-40-00","usd":0.1557}
+{"attempt":0,"error":null,"label":"author-bio-measuring-model-capabilities-for-pacing-the-fron","model":"opus","outcome":"ok","seconds":8.5,"ts":"2026-12-06T00-40-00","usd":0.1609}
+{"attempt":0,"error":null,"label":"author-bio-ai-is-now-smarter-than-me","model":"opus","outcome":"ok","seconds":9.0,"ts":"2026-12-06T00-40-00","usd":0.1581}
+{"attempt":0,"error":"bio: drop \"openai\": the bio never repeats the byline or describes the article","label":"author-bio-people-must-remain-in-control-of-the-future","model":"opus","outcome":"rejected","seconds":9.9,"ts":"2026-12-06T00-40-01","usd":0.1623}
+{"attempt":0,"error":null,"label":"author-bio-45-vms-and-1-500-pull-requests","model":"opus","outcome":"ok","seconds":14.4,"ts":"2026-12-06T00-40-05","usd":0.2142}
+{"attempt":0,"error":"bio: drop \"agent\": the bio never repeats the byline or describes the article; drop \"memory\": the bio never repeats the byline or describes the article","label":"author-bio-the-bitter-lesson-for-agent-memory","model":"opus","outcome":"rejected","seconds":14.8,"ts":"2026-12-06T00-40-06","usd":0.2088}
+{"attempt":0,"error":null,"label":"author-bio-intellectual-debt-after-generative-ai","model":"opus","outcome":"ok","seconds":15.2,"ts":"2026-12-06T00-40-06","usd":0.2143}
+{"attempt":0,"error":null,"label":"author-bio-your-ambition-is-your-agent-s-bottleneck","model":"opus","outcome":"ok","seconds":16.3,"ts":"2026-12-06T00-40-07","usd":0.2155}
+{"attempt":1,"error":"bio: \"CEO and president\" names no organization, project, or publication: name the author's employer, company, project, or blog by its own name, as in \"Engineers at Uber.\"; \"respectively\" names no orga","label":"author-bio-people-must-remain-in-control-of-the-future","model":"opus","outcome":"rejected","seconds":7.5,"ts":"2026-12-06T00-40-09","usd":0.1612}
+{"attempt":0,"error":"bio: \"Founder of tiny corp, maker of tinygrad and the tinybox; founded comma.ai; writes the singularity is nearer.\" must be one sentence of at most 100 characters ending with a period","label":"author-bio-get-in-losers-we-re-building-ai","model":"opus","outcome":"rejected","seconds":19.7,"ts":"2026-12-06T00-40-11","usd":0.2205}
+{"attempt":1,"error":"bio: \"Founder of tiny corp, maker of tinygrad and the tinybox.\" names no organization, project, or publication: name the author's employer, company, project, or blog by its own name, as in \"Engineers ","label":"author-bio-get-in-losers-we-re-building-ai","model":"opus","outcome":"rejected","seconds":6.1,"ts":"2026-12-06T00-40-17","usd":0.1614}
+{"attempt":2,"error":"bio: drop \"openai\": the bio never repeats the byline or describes the article","label":"author-bio-people-must-remain-in-control-of-the-future","model":"opus","outcome":"rejected","seconds":8.7,"ts":"2026-12-06T00-40-17","usd":0.1621}
+{"attempt":0,"error":null,"label":"author-bio-getting-claude-to-learn-my-taste-using-projects","model":"opus","outcome":"ok","seconds":26.6,"ts":"2026-12-06T00-40-18","usd":0.2848}
+{"attempt":1,"error":null,"label":"author-bio-the-bitter-lesson-for-agent-memory","model":"opus","outcome":"ok","seconds":15.5,"ts":"2026-12-06T00-40-21","usd":0.209}
+{"attempt":2,"error":null,"label":"author-bio-get-in-losers-we-re-building-ai","model":"opus","outcome":"ok","seconds":7.2,"ts":"2026-12-06T00-40-24","usd":0.1623}
+{"attempt":0,"error":null,"label":"getting-claude-to-learn-my-taste-using-projects figure anchors","model":"haiku","outcome":"ok","seconds":7.5,"ts":"2026-12-06T00-40-32","usd":0.0012}
+{"attempt":0,"error":null,"label":"your-ambition-is-your-agent-s-bottleneck figure anchors","model":"haiku","outcome":"ok","seconds":8.3,"ts":"2026-12-06T00-40-33","usd":0.0015}
+{"attempt":0,"error":null,"label":"the-bitter-lesson-for-agent-memory figure anchors","model":"haiku","outcome":"ok","seconds":9.0,"ts":"2026-12-06T00-40-33","usd":0.0015}
+{"attempt":0,"error":null,"label":"measuring-model-capabilities-for-pacing-the-fron figure anchors","model":"haiku","outcome":"ok","seconds":9.4,"ts":"2026-12-06T00-40-34","usd":0.0016}
+{"attempt":0,"error":null,"label":"front-matter","model":"opus","outcome":"ok","seconds":26.8,"ts":"2026-12-06T00-41-01","usd":0.2172}

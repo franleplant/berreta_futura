@@ -1,0 +1,8 @@
+id: freehand-the-bitter-lesson-comes-to-agent-harnes-5c632b08
+title: 'Freehand: The Bitter Lesson Comes to Agent Harnesses'
+author: 'Zezi Zeng, Yuke Zhao, Muzhao Tian, Yifan Yang, Qi Dai, Bei Liu, Kai Qiu, Bohan Zhuang, Jihua Zhu, Chong Luo'
+url: https://microsoft.github.io/FreeHand/
+site: 'Freehand'
+captured_at: '2026-12-05T23:27:19Z'
+tags: []
+synopsis: 'The paper argues that preset prompts, tools, timeouts and compaction in mainstream agent harnesses help weaker models but constrain frontier models, and presents Freehand, a minimal harness (short prompt, single bash tool, model-managed context) that outscores first-party harnesses at lower cost and time across five domains and three frontier model families.'

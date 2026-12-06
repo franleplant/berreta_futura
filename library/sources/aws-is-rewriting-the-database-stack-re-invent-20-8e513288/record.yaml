@@ -1,0 +1,9 @@
+id: aws-is-rewriting-the-database-stack-re-invent-20-8e513288
+title: 'AWS Is Rewriting the Database Stack: re:Invent 2026'
+author: 'alex shapalov'
+url: https://x.com/alxshp/article/2128960170638360746
+site: 'X'
+captured_at: '2026-12-06T00:26:03Z'
+published_at: '2026-12-04'
+tags: []
+synopsis: 'The author argues that AWS''s re:Invent 2026 database announcements (Aurora PostgreSQL branching, Aurora Data Groups, replication to Iceberg, DuckDB-powered Athena, Data Grants, AWS Context, and expanded System Tables) show databases being rebuilt for AI agents, and says the missing piece is a workflow of Inspect, Branch, Verify, Monitor.'

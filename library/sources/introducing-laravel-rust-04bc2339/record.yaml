@@ -1,0 +1,9 @@
+id: introducing-laravel-rust-04bc2339
+title: 'Introducing Laravel Rust'
+author: 'Taylor Otwell'
+url: https://laravel.com/blog/introducing-laravel-for-rust
+site: 'Laravel'
+captured_at: '2026-12-06T00:22:23Z'
+published_at: '2026-12-01'
+tags: []
+synopsis: 'Laravel announces the first beta of Laravel Rust, a full-stack Rust web framework built on Axum and Tokio that covers routing, typed validation, models, queues, durable workflows, mail, broadcasting, Inertia, and testing, and that the company says runs 18x faster than Laravel PHP in internal benchmarks.'

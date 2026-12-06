@@ -1,0 +1,611 @@
+# Edition 27 spec, scaffolded by `mag produce` from plan.yaml.
+# Title and cover copy are drafted by produce for the editor to revise; TODO marks figure and art picks.
+# Art paths are filled by picking in art/showcase.html after `mag art 027`.
+# Article order here is the reading order; reorder freely.
+id: '027'
+issue_number: 27
+# why this title: Pictures the old workshop where the helpers multiply and start working the spell themselves, which holds the harness that lets the model decide, the 45-VM factory, agent management, raw-log memory, blueprints, taste-learning, the labs arguing over limits, and the people who now owe the understanding the brooms skipped.
+# other title directions:
+#   - Training Wheels (a bike scaffold that helps weak riders and slows strong ones, holding the preset harness, the memory wiki, hint-only tutoring, and the debate over when to take limits off)
+#   - Let Go of the Bike (a parent's hand leaving the seat, holding Freehand, ambition at 30x, blueprints that bend, and the labs deciding how far to let go)
+#   - Ten Thousand Brooms (a closet of self-sweeping brooms, holding the software factories, agent swarms, bug-hunting reviewers, and the verification they all demand)
+#   - Who Holds the Pencil? (a question about whose hand made the work, holding intellectual debt, the Rubens-style taste loop, machine review, and the case for keeping humans in control)
+title: The Sorcerer's Apprentices
+subtitle: A harness with one tool, memory as a searchable log, two labs on pacing the frontier, a 45-VM factory, a bug-hunting benchmark, the case for 30x ambition, and the understanding nobody paid for
+publication_date: '2026-12-06'
+status: draft
+format:
+  article_opener: illustrated_paper_spots_v1
+  typesetting: book
+art_direction_path: art-directions/story-led-boy-and-robot.yaml
+cover:
+  layout: footer_caption
+  headline: The Sorcerer's Apprentices
+  deck: A harness with one tool, memory as a searchable log, two labs on pacing the frontier, a 45-VM factory, a bug-hunting benchmark, the case for 30x ambition, and the understanding nobody paid for
+  back_text: 'Rule one: hand it the broom. Rule two: count the buckets every hour.'
+  art_path: editions/027/art/picks/cover-striding-broom-v1.jpg # placeholder for proof renders; editor picks the cover in art/showcase.html
+articles:
+- id: freehand-the-bitter-lesson-comes-to-agent-harnes
+  title: 'Freehand: The Bitter Lesson Comes to Agent Harnesses'
+  short_title: Freehand
+  display_emphasis: Freehand
+  opener_variant: stepped_title
+  author: Zezi Zeng, Yuke Zhao, Muzhao Tian, Yifan Yang, Qi Dai, Bei Liu, Kai Qiu, Bohan Zhuang, Jihua Zhu, Chong Luo
+  author_note: ''
+  content_mode: brief
+  source_ids:
+  - freehand-the-bitter-lesson-comes-to-agent-harnes-5c632b08
+  manuscript: editions/027/articles/freehand-the-bitter-lesson-comes-to-agent-harnes.md
+- id: intellectual-debt-after-generative-ai
+  title: Intellectual Debt After Generative AI
+  short_title: Intellectual Debt After Generative AI
+  display_emphasis: Intellectual Debt
+  opener_variant: stepped_title
+  author: James O'Sullivan
+  author_note: Professor of Digital Culture and Cultural Analytics at University College Cork.
+  content_mode: article
+  source_ids:
+  - intellectual-debt-after-generative-ai-ba6e84b5
+  manuscript: editions/027/articles/intellectual-debt-after-generative-ai.md
+  opener_art:
+    path: editions/027/art/picks/opener-intellectual-debt-keystone-v1.jpg
+    alt_text: 'Pedro leaps across a stone bridge with a missing keystone while Flopaz points at the gap and Maro cheers.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/027/art/picks/tail-intellectual-debt-taking-apart-v1.jpg
+- id: measuring-model-capabilities-for-pacing-the-fron
+  title: Measuring model capabilities for pacing the frontier
+  short_title: Measuring model capabilities
+  display_emphasis: model capabilities
+  opener_variant: stepped_title
+  author: Jared Kaplan
+  author_note: Cofounder and Chief Science Officer of Anthropic; physics professor at Johns Hopkins University.
+  content_mode: article
+  source_ids:
+  - measuring-model-capabilities-for-pacing-the-fron-a01aee81
+  manuscript: editions/027/articles/measuring-model-capabilities-for-pacing-the-fron.md
+  figures:
+  - id: figure-1
+    source_id: measuring-model-capabilities-for-pacing-the-fron-a01aee81
+    path: media/001.png
+    caption: Anthropic's pretraining loss over time, measured on its own codebase. Internal models sit below the released ones.
+    alt_text: Line chart of Anthropic pretraining loss falling from Claude 1 in 2023 to internal models in late 2026.
+    anchor: The same loss, different models
+    layout: evidence_band
+  - id: figure-2
+    source_id: measuring-model-capabilities-for-pacing-the-fron-a01aee81
+    path: media/004.png
+    caption: Anthropic ECI against pretraining loss. Vertical runs of dots are models that gained capability without lower loss.
+    alt_text: Scatter of Anthropic capability index against pretraining loss, with vertical runs where post-training added capability.
+    anchor: The same loss, different models
+    layout: evidence_band
+  - id: figure-3
+    source_id: measuring-model-capabilities-for-pacing-the-fron-a01aee81
+    path: media/006.png
+    caption: Overall misaligned behavior in Anthropic's automated audit, from the system cards. Lower is better.
+    alt_text: Line chart of misalignment scores falling from Haiku 5.5 (3.19) through Sonnet 5.5 and Opus 5.5 to Fable 5.2 (2.67).
+    anchor: Pushing labs toward RL
+    layout: evidence_band
+  opener_art:
+    path: editions/027/art/picks/opener-measuring-growth-chart-v2.jpg
+    alt_text: 'Pedro and Flopaz mark Maro''s height against a door frame with a tape measure and a pencil.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/027/art/picks/tail-measuring-wheel-path-v1.jpg
+- id: 45-vms-and-1-500-pull-requests
+  title: 45 VMs and 1,500 Pull Requests
+  short_title: 45 VMs and 1,500 Pull Requests
+  display_emphasis: 1,500 Pull Requests
+  opener_variant: stepped_title
+  author: Zoë
+  author_note: Writes for the exe.dev blog and newsletter.
+  content_mode: article
+  source_ids:
+  - 45-vms-and-1-500-pull-requests-05b31836
+  manuscript: editions/027/articles/45-vms-and-1-500-pull-requests.md
+  opener_art:
+    path: editions/027/art/picks/opener-45-vms-slip-boxes-v1.jpg
+    alt_text: 'Pedro hands slips from a basket to Maro, who drops one into each of a long row of small boxes as Flopaz reads one.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/027/art/picks/tail-45-vms-lids-closing-v1.jpg
+- id: the-new-science-of-managing-agents
+  title: The New Science of Managing Agents
+  short_title: The New Science of Managing Agents
+  display_emphasis: Managing Agents
+  opener_variant: stepped_title
+  author: Barrett Lattimer, Derek Chong, Ananjan Nandi, Xu Li, Dilara Soylu, Simon Yu, Jiuding Sun, Christopher D. Manning, Arvind Karunakaran, Weiyan Shi
+  author_note: ''
+  content_mode: brief
+  source_ids:
+  - the-new-science-of-managing-agents-59f6acf7
+  manuscript: editions/027/articles/the-new-science-of-managing-agents.md
+- id: the-bitter-lesson-for-agent-memory
+  title: The bitter lesson for agent memory
+  short_title: The bitter lesson for agent memory
+  display_emphasis: bitter lesson
+  opener_variant: stepped_title
+  author: Arjun Kumar
+  author_note: Writes for the Hatchery blog; Hatchery runs custom benchmarks over your own AI tasks and traces.
+  content_mode: article
+  source_ids:
+  - the-bitter-lesson-for-agent-memory-9d0b38f8
+  manuscript: editions/027/articles/the-bitter-lesson-for-agent-memory.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: the-bitter-lesson-for-agent-memory-9d0b38f8
+    path: media/018.png
+    caption: 'DolphinBench, 600 tasks: tasks passed against total run cost on a log scale. Raw logs pass 85.7% for $4.73, ahead of Graphon V1, Supermemory, Mem0, Hindsight, Honcho and the built-in memory; Graphon V1 and Supermemory figures are self-reported.'
+    alt_text: Scatter plot of tasks passed versus run cost, with raw logs alone at top left at 85.7% and $4.73 and the other memory systems lower and further right, between 65.7% and 84.0% and $11.84 to $142.85.
+    anchor: Results
+    layout: evidence_band
+  - id: figure-2
+    source_id: the-bitter-lesson-for-agent-memory-9d0b38f8
+    path: media/021.png
+    caption: 'Continual Learning Bench, database exploration: mean reward for a stateless baseline, raw logs, and raw logs plus a wiki across six models. The wiki lifts the smaller models and changes little on Opus 5.5 and GPT-6.1 Terra; means over five runs, whiskers show min to max.'
+    alt_text: Grouped bar chart of mean reward for six models, each with stateless, raw-log and raw-log-plus-wiki bars, where raw logs reach .768 on Opus 5.5 and the wiki deltas run from minus 0.011 to plus 0.227.
+    anchor: Results
+    layout: evidence_band
+  - id: figure-3
+    source_id: the-bitter-lesson-for-agent-memory-9d0b38f8
+    path: media/024.png
+    caption: 'The proposed hierarchy over an immutable event log: an L0 hot cache of materialised values at zero hops, an L1 index of high-scent pointers at one hop, and the L2 event log as lossless source of truth.'
+    alt_text: 'Diagram of an agent reading down three tiers: L0 hot cache, L1 index that points into the log, and L2 event log with unlimited capacity.'
+    anchor: What memory is still for
+    layout: landscape_plate
+  # - id: spare-1
+  #   source_id: the-bitter-lesson-for-agent-memory-9d0b38f8
+  #   path: media/001.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: What a memory system does
+  #   layout: evidence_band
+  # - id: spare-2
+  #   source_id: the-bitter-lesson-for-agent-memory-9d0b38f8
+  #   path: media/002.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: What a memory system does
+  #   layout: evidence_band
+  # - id: spare-3
+  #   source_id: the-bitter-lesson-for-agent-memory-9d0b38f8
+  #   path: media/003.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: What a memory system does
+  #   layout: evidence_band
+  # - id: spare-4
+  #   source_id: the-bitter-lesson-for-agent-memory-9d0b38f8
+  #   path: media/004.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Encoding experience
+  #   layout: evidence_band
+  # - id: spare-5
+  #   source_id: the-bitter-lesson-for-agent-memory-9d0b38f8
+  #   path: media/005.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Encoding experience
+  #   layout: evidence_band
+  # - id: spare-6
+  #   source_id: the-bitter-lesson-for-agent-memory-9d0b38f8
+  #   path: media/006.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Encoding experience
+  #   layout: evidence_band
+  # - id: spare-7
+  #   source_id: the-bitter-lesson-for-agent-memory-9d0b38f8
+  #   path: media/007.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Consolidating experience
+  #   layout: evidence_band
+  # - id: spare-8
+  #   source_id: the-bitter-lesson-for-agent-memory-9d0b38f8
+  #   path: media/008.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Consolidating experience
+  #   layout: evidence_band
+  # - id: spare-9
+  #   source_id: the-bitter-lesson-for-agent-memory-9d0b38f8
+  #   path: media/009.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Consolidating experience
+  #   layout: evidence_band
+  # - id: spare-10
+  #   source_id: the-bitter-lesson-for-agent-memory-9d0b38f8
+  #   path: media/010.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Retrieving experience
+  #   layout: evidence_band
+  # - id: spare-11
+  #   source_id: the-bitter-lesson-for-agent-memory-9d0b38f8
+  #   path: media/011.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Retrieving experience
+  #   layout: evidence_band
+  # - id: spare-12
+  #   source_id: the-bitter-lesson-for-agent-memory-9d0b38f8
+  #   path: media/012.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Memory system
+  #   layout: evidence_band
+  # - id: spare-13
+  #   source_id: the-bitter-lesson-for-agent-memory-9d0b38f8
+  #   path: media/013.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Memory system
+  #   layout: evidence_band
+  # - id: spare-14
+  #   source_id: the-bitter-lesson-for-agent-memory-9d0b38f8
+  #   path: media/014.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Memory system
+  #   layout: evidence_band
+  # - id: spare-15
+  #   source_id: the-bitter-lesson-for-agent-memory-9d0b38f8
+  #   path: media/015.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Memory system
+  #   layout: evidence_band
+  # - id: spare-16
+  #   source_id: the-bitter-lesson-for-agent-memory-9d0b38f8
+  #   path: media/016.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Benchmarks
+  #   layout: evidence_band
+  # - id: spare-17
+  #   source_id: the-bitter-lesson-for-agent-memory-9d0b38f8
+  #   path: media/017.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Benchmarks
+  #   layout: evidence_band
+  # - id: spare-19
+  #   source_id: the-bitter-lesson-for-agent-memory-9d0b38f8
+  #   path: media/019.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Agentic search scales with intelligence
+  #   layout: evidence_band
+  # - id: spare-20
+  #   source_id: the-bitter-lesson-for-agent-memory-9d0b38f8
+  #   path: media/020.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Agentic search scales with intelligence
+  #   layout: evidence_band
+  # - id: spare-22
+  #   source_id: the-bitter-lesson-for-agent-memory-9d0b38f8
+  #   path: media/022.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Maximising the epistemic value of search
+  #   layout: evidence_band
+  # - id: spare-23
+  #   source_id: the-bitter-lesson-for-agent-memory-9d0b38f8
+  #   path: media/023.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Maximising the epistemic value of search
+  #   layout: evidence_band
+  opener_art:
+    path: editions/027/art/picks/opener-memory-raw-log-v1.jpg
+    alt_text: 'Maro studies a long unrolled paper log through a magnifying glass while Pedro brings a card box and Flopaz points to a line.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/027/art/picks/tail-memory-paper-blanket-v2.jpg
+- id: get-in-losers-we-re-building-ai
+  title: Get in losers, we’re building AI
+  short_title: Get in losers, we’re building AI
+  display_emphasis: Get in losers
+  opener_variant: stepped_title
+  author: George Hotz
+  author_note: Founder of tiny corp (tinygrad) and comma.ai; writes The Singularity Is Nearer blog.
+  content_mode: article
+  source_ids:
+  - get-in-losers-we-re-building-ai-60d13be1
+  manuscript: editions/027/articles/get-in-losers-we-re-building-ai.md
+  opener_art:
+    path: editions/027/art/picks/opener-get-in-homemade-computer-v2.jpg
+    alt_text: 'Flopaz, Pedro and Maro open up a glowing homemade computer case and work on it with a screwdriver.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/027/art/picks/tail-get-in-wagon-ride-v1.jpg
+- id: people-must-remain-in-control-of-the-future
+  title: People must remain in control of the future
+  short_title: People must remain in control
+  display_emphasis: control
+  opener_variant: stepped_title
+  author: Sam Altman, Greg Brockman, and OpenAI
+  author_note: Chief executive and president of the company behind ChatGPT and the GPT models.
+  content_mode: article
+  source_ids:
+  - people-must-remain-in-control-of-the-future-f0ce5b4c
+  manuscript: editions/027/articles/people-must-remain-in-control-of-the-future.md
+  opener_art:
+    path: editions/027/art/picks/opener-control-rowboat-v1.jpg
+    alt_text: 'Pedro rows a red boat with Maro aboard while Flopaz holds up a compass to steer.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/027/art/picks/tail-control-landing-v2.jpg
+- id: ai-is-now-smarter-than-me
+  title: AI is Now Smarter than Me
+  short_title: AI is Now Smarter than Me
+  display_emphasis: Smarter
+  opener_variant: stepped_title
+  author: geohot
+  author_note: Founder of tiny corp, which builds tinygrad, and of comma.ai; writes the singularity is nearer.
+  content_mode: article
+  source_ids:
+  - ai-is-now-smarter-than-me-b572f883
+  manuscript: editions/027/articles/ai-is-now-smarter-than-me.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  # figure dropped: source chart is 792 px wide, under 300 ppi even as compact_band
+  # figures:
+  # - id: figure-1
+  #   source_id: ai-is-now-smarter-than-me-b572f883
+  #   path: media/001.jpg
+  #   caption: A chart of base model log-perplexity by release date, from GPT-3.5 to GPT-6.2 Astra, extended into optimistic and pessimistic projections labelled with capabilities such as solving a Millennium Prize math problem.
+  #   alt_text: Line chart of falling log-perplexity from 2022 to 2027, then a green optimistic projection curving toward zero by the late 2030s and a pink pessimistic one flattening near 0.5, with capability labels down the left side.
+  #   anchor: Where I was wrong
+  #   layout: compact_band
+  opener_art:
+    path: editions/027/art/picks/opener-smarter-tangram-v2.jpg
+    alt_text: 'Pedro puzzles over a tangram piece while Maro has already finished the house shape and Flopaz looks on surprised.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/027/art/picks/tail-smarter-teaching-v1.jpg
+- id: frontier-review
+  title: Frontier Review
+  short_title: Frontier Review
+  display_emphasis: Frontier Review
+  opener_variant: stepped_title
+  author: Yap, Bing Yu and Sun, Justin
+  author_note: ''
+  content_mode: brief
+  source_ids:
+  - frontier-review-647810e3
+  manuscript: editions/027/articles/frontier-review.md
+- id: the-next-hard-problems-in-software-engineering
+  title: The next hard problems in software engineering
+  short_title: hard problems in software engineering
+  display_emphasis: hard problems
+  opener_variant: stepped_title
+  author: Zach Lloyd
+  author_note: Founder and CEO of Warp, which builds an agentic development environment and started as a terminal.
+  content_mode: article
+  source_ids:
+  - the-next-hard-problems-in-software-engineering-610e92a0
+  manuscript: editions/027/articles/the-next-hard-problems-in-software-engineering.md
+  opener_art:
+    path: editions/027/art/picks/opener-hard-problems-castle-check-v2.jpg
+    alt_text: 'Pedro shines a torch into a cardboard castle while Flopaz inspects its walls with a magnifying glass and Maro stands proud.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/027/art/picks/tail-hard-problems-corridor-v1.jpg
+- id: your-ambition-is-your-agent-s-bottleneck
+  title: Your Ambition is your Agent's Bottleneck.
+  short_title: Your Ambition is your Agent's Bottleneck
+  display_emphasis: Ambition
+  opener_variant: stepped_title
+  author: Addy Osmani
+  author_note: Works on Claude Code at Anthropic; previously led Chrome developer experience at Google.
+  content_mode: article
+  source_ids:
+  - your-ambition-is-your-agent-s-bottleneck-1016602f
+  manuscript: editions/027/articles/your-ambition-is-your-agent-s-bottleneck.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: your-ambition-is-your-agent-s-bottleneck-1016602f
+    path: media/001.jpg
+    caption: Around 1900 factories replaced the steam engine with an electric motor but kept the line shaft, belts and floors, so the machines ran as before.
+    alt_text: Line drawing of a two-storey factory whose machines hang from shared line shafts and belts, driven by a single electric motor where the steam engine used to be.
+    anchor: The motor in the old building
+    layout: evidence_band
+  - id: figure-2
+    source_id: your-ambition-is-your-agent-s-bottleneck-1016602f
+    path: media/006.png
+    caption: 'The multiplier ladder: at 2x your tools change, at 5x your process, at 10x your verification and at 100x your decisions, with the bottleneck moving from typing to reviewing, coordinating, checking, and finally judgment and taste.'
+    alt_text: Table with rows for 2x, 5x, 10x and 100x and columns for what you are really doing, what has to change, where the bottleneck moves, and the question to ask.
+    anchor: The ladder
+    layout: evidence_band
+  - id: figure-3
+    source_id: your-ambition-is-your-agent-s-bottleneck-1016602f
+    path: media/007.png
+    caption: 'Dividing an estimate by 30 sorts what stands in the way into three piles: real constraints to start today, inherited constraints to question, and verification constraints to invest in.'
+    alt_text: Three-row table of real, inherited and verification constraints, with example phrases for each and what to do with it.
+    anchor: Divide by 30
+    layout: compact_band
+  # - id: spare-2
+  #   source_id: your-ambition-is-your-agent-s-bottleneck-1016602f
+  #   path: media/002.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: What stops you
+  #   layout: evidence_band
+  # - id: spare-3
+  #   source_id: your-ambition-is-your-agent-s-bottleneck-1016602f
+  #   path: media/003.jpg
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Slop scales too
+  #   layout: evidence_band
+  # - id: spare-4
+  #   source_id: your-ambition-is-your-agent-s-bottleneck-1016602f
+  #   path: media/004.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Slop also scales
+  #   layout: evidence_band
+  # - id: spare-5
+  #   source_id: your-ambition-is-your-agent-s-bottleneck-1016602f
+  #   path: media/005.jpg
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: 'The ladder: 2x, 5x, 10x, 100x'
+  #   layout: evidence_band
+  # - id: spare-8
+  #   source_id: your-ambition-is-your-agent-s-bottleneck-1016602f
+  #   path: media/008.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Why not tomorrow?
+  #   layout: evidence_band
+  # - id: spare-9
+  #   source_id: your-ambition-is-your-agent-s-bottleneck-1016602f
+  #   path: media/009.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: 'Product ambition 1: Clear out your agreed-upon backlog'
+  #   layout: evidence_band
+  # - id: spare-10
+  #   source_id: your-ambition-is-your-agent-s-bottleneck-1016602f
+  #   path: media/010.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: 'Product ambition 1: Clear out your agreed-upon backlog'
+  #   layout: evidence_band
+  # - id: spare-11
+  #   source_id: your-ambition-is-your-agent-s-bottleneck-1016602f
+  #   path: media/011.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: 'Product ambition 2: Experiment 20 times, don''t argue once'
+  #   layout: evidence_band
+  # - id: spare-12
+  #   source_id: your-ambition-is-your-agent-s-bottleneck-1016602f
+  #   path: media/012.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: 'Product ambition 4: The next product, the next business'
+  #   layout: evidence_band
+  # - id: spare-13
+  #   source_id: your-ambition-is-your-agent-s-bottleneck-1016602f
+  #   path: media/013.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: What actually stops you at 10x and 100x
+  #   layout: evidence_band
+  # - id: spare-14
+  #   source_id: your-ambition-is-your-agent-s-bottleneck-1016602f
+  #   path: media/014.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: What actually stops you at 10x and 100x
+  #   layout: evidence_band
+  # - id: spare-15
+  #   source_id: your-ambition-is-your-agent-s-bottleneck-1016602f
+  #   path: media/015.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Earning each zero
+  #   layout: evidence_band
+  # - id: spare-16
+  #   source_id: your-ambition-is-your-agent-s-bottleneck-1016602f
+  #   path: media/016.jpg
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Earning each zero
+  #   layout: evidence_band
+  # - id: spare-17
+  #   source_id: your-ambition-is-your-agent-s-bottleneck-1016602f
+  #   path: media/017.png
+  #   caption: TODO
+  #   alt_text: TODO
+  #   anchor: Keep an impossible list
+  #   layout: evidence_band
+  opener_art:
+    path: editions/027/art/picks/opener-ambition-pebble-boulder-v2.jpg
+    alt_text: 'Pedro offers a tiny pebble while Maro pushes a huge boulder and Flopaz points up the hill.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/027/art/picks/tail-ambition-boulder-skyline-v1.jpg
+- id: how-to-define-software-factories-as-code
+  title: How to define software factories as code
+  short_title: define software factories as code
+  display_emphasis: software factories
+  opener_variant: stepped_title
+  author: Zach Lloyd
+  author_note: Founder and CEO of Warp, the agentic development environment.
+  content_mode: article
+  source_ids:
+  - how-to-define-software-factories-as-code-b62ad64d
+  manuscript: editions/027/articles/how-to-define-software-factories-as-code.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: how-to-define-software-factories-as-code-b62ad64d
+    path: media/001.jpg
+    caption: A simple 4 stage software factory with transitions between triage, spec, and implementation.
+    alt_text: A simple 4 stage software factory with transitions between triage, spec, and implementation.
+    anchor: How blueprints work
+    layout: evidence_band
+  - id: figure-2
+    source_id: how-to-define-software-factories-as-code-b62ad64d
+    path: media/002.jpg
+    caption: Live blueprint of work flowing through the factory, with a queue of work items at the “triage” stage.
+    alt_text: Live blueprint of work flowing through the factory, with a queue of work items at the “triage” stage.
+    anchor: Why blueprints
+    layout: evidence_band
+  opener_art:
+    path: editions/027/art/picks/opener-factories-blueprint-line-v2.jpg
+    alt_text: 'Pedro and Maro build a toy production line from wooden stations while Flopaz unrolls its blueprint on the floor.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/027/art/picks/tail-factories-conveyor-relay-v1.jpg
+- id: getting-claude-to-learn-my-taste-using-projects
+  title: Getting Claude to learn my taste using Projects
+  short_title: Getting Claude to learn my taste
+  display_emphasis: my taste
+  opener_variant: stepped_title
+  author: Dan Fein
+  author_note: Works on Claude at Anthropic.
+  content_mode: article
+  source_ids:
+  - getting-claude-to-learn-my-taste-using-projects-3feb3a34
+  manuscript: editions/027/articles/getting-claude-to-learn-my-taste-using-projects.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures: []
+  # figure-1 dropped: under 300 ppi at every layout
+  # - id: figure-1
+  #   source_id: getting-claude-to-learn-my-taste-using-projects-3feb3a34
+  #   path: media/001.jpg
+  #   caption: 'A narrow note fixes one punchy sentence; a wider note smooths it and its neighbours. The principle behind both: use commas and periods the way I''d speak.'
+  #   alt_text: Two-panel card contrasting a narrow note that fixes one sentence with a wider note that rewrites the surrounding short sentences into one flowing passage, above the principle drawn from both.
+  #   anchor: Let the notes pile up
+  #   layout: adaptive_band
+  opener_art:
+    path: editions/027/art/picks/opener-taste-swatch-stack-v1.jpg
+    alt_text: 'Pedro holds up two colour swatches, Maro keeps a stack of notes, and Flopaz paints the chosen coral on an easel.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/027/art/picks/tail-taste-garden-mural-v1.jpg
+tail_art_fit: contain
+closing_plates:
+- title: 'One-Spoon Band'
+  art_path: editions/027/art/picks/closing-one-spoon-band-v1.jpg
+- title: 'The Endless Receipt'
+  art_path: editions/027/art/picks/closing-endless-receipt-v1.jpg
+- title: 'Merge Train'
+  art_path: editions/027/art/picks/closing-merge-train-v1.jpg
+- title: 'Room for Two'
+  art_path: editions/027/art/picks/closing-room-for-two-v1.jpg
+- title: 'Triple Tandem'
+  art_path: editions/027/art/picks/closing-triple-tandem-v1.jpg
+- title: 'Out of the Bottle'
+  art_path: editions/027/art/picks/closing-out-of-the-bottle-v1.jpg
+- title: 'The Grand Sitting'
+  art_path: editions/027/art/picks/closing-the-grand-sitting-v1.jpg

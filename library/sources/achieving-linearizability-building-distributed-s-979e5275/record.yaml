@@ -1,0 +1,8 @@
+id: achieving-linearizability-building-distributed-s-979e5275
+title: 'Achieving Linearizability - Building Distributed Systems With Stateright'
+author: ''
+url: https://www.stateright.rs/achieving-linearizability.html
+site: 'stateright.rs'
+captured_at: '2026-12-06T00:36:52Z'
+tags: []
+synopsis: 'The chapter presents an ABD-style two-phase (query and replication) quorum protocol for a replicated register, implements it as a Stateright actor, and uses model checking to confirm linearizability when the network does not redeliver messages.'

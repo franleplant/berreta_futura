@@ -1,0 +1,9 @@
+id: project-c2-new-aws-technique-spots-the-rare-bugs-d4df248d
+title: 'Project C2: new AWS technique spots the rare bugs the most advanced models miss'
+author: 'Marc Brooker, Soonho Kong'
+url: https://www.aboutamazon.com/news/aws/aws-project-c2-finds-bugs-ai-models-miss
+site: 'Amazon News'
+captured_at: '2026-12-06T00:18:26Z'
+published_at: '2026-11-30'
+tags: []
+synopsis: 'AWS announces Project C2, a technique combining agentic AI with automated reasoning to find rare concurrency and distributed-systems bugs that frontier models miss, having found over 800 bugs across 22 open source projects, and is opening access to select customers.'

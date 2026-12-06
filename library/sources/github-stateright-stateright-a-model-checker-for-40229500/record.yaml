@@ -1,0 +1,8 @@
+id: github-stateright-stateright-a-model-checker-for-40229500
+title: 'GitHub - stateright/stateright: A model checker for implementing distributed systems.'
+author: 'GitHub'
+url: https://github.com/stateright/stateright
+site: 'GitHub'
+captured_at: '2026-12-06T00:34:01Z'
+tags: []
+synopsis: 'Stateright is a Rust actor library with an embedded model checker, an Explorer web UI, a lightweight actor runtime, and a linearizability tester for verifying distributed systems such as Paxos implementations.'

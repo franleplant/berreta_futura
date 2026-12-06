@@ -1,0 +1,8 @@
+id: comparison-with-tla-building-distributed-systems-96edf882
+title: 'Comparison with TLA+ - Building Distributed Systems With Stateright'
+author: ''
+url: https://www.stateright.rs/comparison-with-tlaplus.html
+site: 'stateright.rs'
+captured_at: '2026-12-06T00:33:33Z'
+tags: []
+synopsis: 'The chapter compares a TLA+ specification and a Rust Stateright model of two-phase commit side by side, outlines the unique benefits of each tool, and shows Stateright checking faster than TLC as state counts grow.'

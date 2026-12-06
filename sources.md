@@ -18,6 +18,12 @@ _Collecting: `011` (12 queued)._
 
 _Collecting: `012` (12 queued)._
 
+_Collecting: `028` (22 queued)._
+
+_Collecting: `027` (14 queued)._
+
+_Collecting: `024` (29 queued)._
+
 _Collecting: `023` (25 queued)._
 
 _Collecting: `022` (17 queued)._
@@ -37,6 +43,358 @@ _Collecting: `015` (9 queued)._
 _Collecting: `014` (8 queued)._
 
 _Collecting: `013` (7 queued)._
+
+## Model Checking: Use Stateright to Formally Verify Raft Lite — Liangrun Da
+
+- ID: `model-checking-use-stateright-to-formally-verify-d1d636e4`
+- Source: https://liangrunda.com/posts/raft-lite-model-check/
+- Published: 2024-02-24
+- Captured: 2026-12-06T00:37:30Z
+- Release: queued for `028`
+
+The article explains how the author used the Rust model checking library Stateright to verify the Raft Lite implementation against Election Safety and State Machine Safety, finding no counterexamples within a bounded search depth.
+
+## Achieving Linearizability - Building Distributed Systems With Stateright
+
+- ID: `achieving-linearizability-building-distributed-s-979e5275`
+- Source: https://www.stateright.rs/achieving-linearizability.html
+- Captured: 2026-12-06T00:36:52Z
+- Release: queued for `028`
+
+The chapter presents an ABD-style two-phase (query and replication) quorum protocol for a replicated register, implements it as a Stateright actor, and uses model checking to confirm linearizability when the network does not redeliver messages.
+
+## Seeking Consensus - Building Distributed Systems With Stateright
+
+- ID: `seeking-consensus-building-distributed-systems-w-da0f7065`
+- Source: https://www.stateright.rs/seeking-consensus.html
+- Captured: 2026-12-06T00:36:05Z
+- Release: queued for `028`
+
+The chapter introduces a simple replicate-to-all-peers protocol for a register, and shows that Stateright's model checker finds a non-linearizable execution with three clients and two servers, which is then explained using Stateright Explorer.
+
+## Taming the Network - Building Distributed Systems With Stateright
+
+- ID: `taming-the-network-building-distributed-systems-e05c21cc`
+- Source: https://www.stateright.rs/taming-the-network.html
+- Captured: 2026-12-06T00:35:17Z
+- Release: queued for `028`
+
+The chapter fixes the previous chapter's Stateright register server by recording delivered request IDs so that redelivered messages are discarded, which keeps each server linearizable, while noting that multiple unreplicated servers together are still not linearizable.
+
+## Getting Started - Building Distributed Systems With Stateright
+
+- ID: `getting-started-building-distributed-systems-wit-c48805e0`
+- Source: https://www.stateright.rs/getting-started.html
+- Captured: 2026-12-06T00:34:48Z
+- Release: queued for `028`
+
+The chapter introduces Stateright, a Rust library for implementing and model checking distributed systems, and walks through a single-server register example in which the model checker finds a linearizability violation caused by network message redelivery.
+
+## GitHub - stateright/stateright: A model checker for implementing distributed systems. — GitHub
+
+- ID: `github-stateright-stateright-a-model-checker-for-40229500`
+- Source: https://github.com/stateright/stateright
+- Captured: 2026-12-06T00:34:01Z
+- Release: queued for `028`
+
+Stateright is a Rust actor library with an embedded model checker, an Explorer web UI, a lightweight actor runtime, and a linearizability tester for verifying distributed systems such as Paxos implementations.
+
+## Comparison with TLA+ - Building Distributed Systems With Stateright
+
+- ID: `comparison-with-tla-building-distributed-systems-96edf882`
+- Source: https://www.stateright.rs/comparison-with-tlaplus.html
+- Captured: 2026-12-06T00:33:33Z
+- Release: queued for `028`
+
+The chapter compares a TLA+ specification and a Rust Stateright model of two-phase commit side by side, outlines the unique benefits of each tool, and shows Stateright checking faster than TLC as state counts grow.
+
+## Building Distributed Systems With Stateright (talk) — Jonathan Nadal
+
+- ID: `building-distributed-systems-with-stateright-tal-b89bd55b`
+- Source: https://www.youtube.com/watch?v=IXCS4r19Q5A
+- Published: 2021-03-31
+- Captured: 2026-12-06T00:32:40Z
+- Release: queued for `028`
+
+In a 2021 DistSys Reading Group talk, Jonathan Nadal explains why distributed systems are hard to verify, compares Jepsen, proofs and TLA+ model checking, and presents Stateright, a Rust model checker that checks real implementations and includes a time travel debugger, with Q&A and a demo.
+
+## Building Distributed Systems With Stateright — Murat Demirbas
+
+- ID: `building-distributed-systems-with-stateright-e046c07e`
+- Source: https://muratbuffalo.blogspot.com/2021/04/building-distributed-systems-with.html
+- Published: 2021-04-01
+- Captured: 2026-12-06T00:30:34Z
+- Release: queued for `028`
+
+The article introduces Stateright, an open-source Rust model checker for distributed systems with an actor-based model, visualization, a time travel debugger, and an embedded linearizability tester, and summarizes a presentation by its developer Jon Nadal.
+
+## Getting Claude to learn my taste using Projects — Dan Fein
+
+- ID: `getting-claude-to-learn-my-taste-using-projects-3feb3a34`
+- Source: https://x.com/dfeinition/article/2127793511445533031
+- Published: 2026-12-01
+- Captured: 2026-12-06T00:30:00Z
+- Release: queued for `027`
+
+The author describes using Claude Projects to have Claude learn their personal taste from accumulated feedback notes, using a pasteable "Van Dyck loop" prompt that finds repeated preferences, turns them into principles, blind-tests them, and saves them as skills.
+
+## A letter to the Laravel community — Taylor Otwell
+
+- ID: `a-letter-to-the-laravel-community-4d1360d2`
+- Source: https://x.com/taylorotwell/article/2127833915755000011
+- Published: 2026-12-01
+- Captured: 2026-12-06T00:29:28Z
+- Release: queued for `028`
+
+Taylor Otwell announces Laravel Rust, a hand-curated reimagining of Laravel built in two months with cloud agents, and states that Laravel PHP will continue to be developed in parallel and is not entering maintenance mode.
+
+## How to define software factories as code — Zach Lloyd
+
+- ID: `how-to-define-software-factories-as-code-b62ad64d`
+- Source: https://x.com/zachlloydtweets/article/2127823010287563127
+- Published: 2026-12-01
+- Captured: 2026-12-06T00:29:03Z
+- Release: queued for `027`
+
+The article explains that Warp Factory Blueprints define a software factory's flow in YAML through stages, semantic transition rules, and human gates, sitting between rigid work graphs and fully dynamic orchestration, with a foreman agent free to deviate from the blueprint when needed.
+
+## Your Ambition is your Agent's Bottleneck. — Addy Osmani
+
+- ID: `your-ambition-is-your-agent-s-bottleneck-1016602f`
+- Source: https://x.com/addyosmani/article/2128026328871952420
+- Published: 2026-12-02
+- Captured: 2026-12-06T00:28:23Z
+- Release: queued for `027`
+
+Addy Osmani argues that teams under-use AI agents by keeping old plans and small tasks, and that 10x to 100x more ambitious goals are achievable if teams build the verification, decision-making and kill discipline needed to avoid scaled-up slop.
+
+## The next hard problems in software engineering — Zach Lloyd
+
+- ID: `the-next-hard-problems-in-software-engineering-610e92a0`
+- Source: https://x.com/zachlloydtweets/article/2128190678521860411
+- Published: 2026-12-02
+- Captured: 2026-12-06T00:27:09Z
+- Release: queued for `027`
+
+Warp founder Zach Lloyd argues that in 2027 developers must solve code review and verification, long horizon tasks, value metrics, self-improvement, security, team-centric agent systems, the balance of determinism and orchestration, and agent expansion into the product and business cycle to let AI coding agents do more work without sacrificing quality.
+
+## Post-quantum cryptography is still safe — JP Aumasson, Mari Galicer, Christopher Patton, Bas Westerbaan
+
+- ID: `post-quantum-cryptography-is-still-safe-2095bf3e`
+- Source: https://blog.cloudflare.com/pq-is-still-safe/
+- Published: 2026-12-01
+- Captured: 2026-12-06T00:26:54Z
+- Release: queued for `028`
+
+Cloudflare says Anthropic's newly published theoretical quantum algorithms for lattice problems do not threaten deployed ML-KEM or ML-DSA, because the required hardware does not exist and the runtime is impractical, and that AI-assisted research mainly speeds up understanding of cryptographic security levels.
+
+## AWS Is Rewriting the Database Stack: re:Invent 2026 — alex shapalov
+
+- ID: `aws-is-rewriting-the-database-stack-re-invent-20-8e513288`
+- Source: https://x.com/alxshp/article/2128960170638360746
+- Published: 2026-12-04
+- Captured: 2026-12-06T00:26:03Z
+- Release: queued for `028`
+
+The author argues that AWS's re:Invent 2026 database announcements (Aurora PostgreSQL branching, Aurora Data Groups, replication to Iceberg, DuckDB-powered Athena, Data Grants, AWS Context, and expanded System Tables) show databases being rebuilt for AI agents, and says the missing piece is a workflow of Inspect, Branch, Verify, Monitor.
+
+## NAEST — Localhost Research
+
+- ID: `naest-0bd814fa`
+- Source: https://lclhost.org/blog/naest/
+- Published: 2026-11-30
+- Captured: 2026-12-06T00:25:13Z
+- Release: queued for `028`
+
+The article introduces NAEST, a variant of the FAEST signature scheme, and argues that FAEST's AES-based zero-knowledge proof design could give post-quantum Bitcoin features such as watch-only wallets and stealth addresses that hash-based schemes like SHRINCS lack, with faster signing and somewhat slower verification.
+
+## The Strands Harness and Harness SDK now support Rust — Arron Bailiss
+
+- ID: `the-strands-harness-and-harness-sdk-now-support-9d5dc2dc`
+- Source: https://strandsagents.com/blog/strands-agents-rust-harness-sdk/
+- Published: 2026-11-30
+- Captured: 2026-12-06T00:23:45Z
+- Release: queued for `028`
+
+The Strands team announces a v0.1.0 developer preview of the Strands Harness and Harness SDK in Rust, covering the reasons for Rust, usage examples, included features, and how the crates were built with Strands Factory.
+
+## AWS Bets Formal Logic Can Keep AI Agents in Line — Edd Gent
+
+- ID: `aws-bets-formal-logic-can-keep-ai-agents-in-line-1d06c773`
+- Source: https://spectrum.ieee.org/aws-greenlight-formal-logic-agents
+- Published: 2026-12-01
+- Captured: 2026-12-06T00:22:58Z
+- Release: queued for `028`
+
+AWS's new Greenlight tool uses LLMs to turn plain-English rules into formally verified Dogwood policies enforced in the Strands Box sandbox to constrain AI agents, though experts note translation errors and specification correctness remain open problems.
+
+## Introducing Laravel Rust — Taylor Otwell
+
+- ID: `introducing-laravel-rust-04bc2339`
+- Source: https://laravel.com/blog/introducing-laravel-for-rust
+- Published: 2026-12-01
+- Captured: 2026-12-06T00:22:23Z
+- Release: queued for `028`
+
+Laravel announces the first beta of Laravel Rust, a full-stack Rust web framework built on Axum and Tokio that covers routing, typed validation, models, queues, durable workflows, mail, broadcasting, Inertia, and testing, and that the company says runs 18x faster than Laravel PHP in internal benchmarks.
+
+## Frontier Review — Yap, Bing Yu and Sun, Justin
+
+- ID: `frontier-review-647810e3`
+- Source: https://capy.ai/research/frontier-review
+- Published: 2026-12-01
+- Captured: 2026-12-06T00:22:08Z
+- Release: queued for `027`
+
+Capy Research's Frontier Review benchmarks frontier AI models on finding bugs in 60 large merged open-source pull requests, using an automated verifier to confirm both author-fixed and new bugs, and reports results on cost, language, reasoning effort, model pairing, lookup cheating and false positives.
+
+## MCP Gateway: How Snap Checks Both the Person and the Agent
+
+- ID: `mcp-gateway-how-snap-checks-both-the-person-and-5ffb2e25`
+- Source: https://eng.snap.com/mcp-gateway
+- Captured: 2026-12-06T00:21:42Z
+- Release: queued for `028`
+
+Snap describes its central MCP Gateway, which uses Agent Attestation Tokens, an internal authorization service, a token service for credentials, and PR-driven per-tool grants so that calls made by agents on behalf of people are checked against both the person and the agent.
+
+## Run Claude on premises via AWS AI Factories — Anthropic
+
+- ID: `run-claude-on-premises-via-aws-ai-factories-ec5f5e52`
+- Source: https://claude.com/resources/articles/run-claude-on-premises-via-AWS-AI-factories
+- Published: 2026-12-02
+- Captured: 2026-12-06T00:20:57Z
+- Release: queued for `028`
+
+Claude is now available through AWS AI Factories, letting enterprises run Claude via Amazon Bedrock on AWS-built and operated infrastructure in their own data centers so data stays on premises for regulated and sovereign workloads.
+
+## Introducing TanStack Oracles — Kyle Mathews
+
+- ID: `introducing-tanstack-oracles-ebea4c45`
+- Source: https://tanstack.com/blog/introducing-tanstack-oracles
+- Published: 2026-12-03
+- Captured: 2026-12-06T00:20:38Z
+- Release: queued for `028`
+
+Kyle Mathews introduces TanStack Oracles, a framework that lets coding agents define behavioral laws, test real implementations against independent models, and continually strengthen those checks, having found bugs in over 100 tested repositories.
+
+## TLA+ Model Checking 4,600× Faster on a GPU: PaxosCommit in 3.65 Seconds — Praveen Perera
+
+- ID: `tla-model-checking-4-600-faster-on-a-gpu-paxosco-1859185c`
+- Source: https://praveenperera.com/blog/tla-model-checking-4600x-faster-on-a-gpu/
+- Published: 2026-12-01
+- Captured: 2026-12-06T00:19:38Z
+- Release: queued for `028`
+
+The author built warpspec, a compiler that turns TLA+ specs into bit-packed no_std Rust state machines checked on a CUDA GPU or multi-core CPU, reporting up to 4,600× speedups over TLC (PaxosCommit RM = 3 in 3.65 s on an RTX 5090) with identical state counts.
+
+## Project C2: new AWS technique spots the rare bugs the most advanced models miss — Marc Brooker, Soonho Kong
+
+- ID: `project-c2-new-aws-technique-spots-the-rare-bugs-d4df248d`
+- Source: https://www.aboutamazon.com/news/aws/aws-project-c2-finds-bugs-ai-models-miss
+- Published: 2026-11-30
+- Captured: 2026-12-06T00:18:26Z
+- Release: queued for `028`
+
+AWS announces Project C2, a technique combining agentic AI with automated reasoning to find rare concurrency and distributed-systems bugs that frontier models miss, having found over 800 bugs across 22 open source projects, and is opening access to select customers.
+
+## The definitive guide to Durable Execution — Tom Wheeler
+
+- ID: `the-definitive-guide-to-durable-execution-e2424423`
+- Source: https://temporal.io/blog/what-is-durable-execution
+- Published: 2025-05-06
+- Captured: 2026-12-06T00:17:56Z
+- Release: queued for `028`
+
+The article defines Durable Execution as crash-proof execution, explains its benefits, and describes four key characteristics: it virtualizes execution, is not limited by time, automatically preserves application state, and is hardware agnostic.
+
+## AI is Now Smarter than Me — geohot
+
+- ID: `ai-is-now-smarter-than-me-b572f883`
+- Source: https://geohot.github.io/blog/jekyll/update/2026/11/30/ai-is-smarter-than-me.html
+- Published: 2026-11-30
+- Captured: 2026-12-06T00:17:18Z
+- Release: queued for `027`
+
+The author says recent AI models now outperform them at small-scale programming, GPU kernel writing, and server development, and reflects on AI safety, centralization of power, open models, and the coming singularity.
+
+## People must remain in control of the future — Sam Altman, Greg Brockman, and OpenAI
+
+- ID: `people-must-remain-in-control-of-the-future-f0ce5b4c`
+- Source: https://openai.com/index/people-must-remain-in-control-of-the-future/
+- Published: 2026-11-30
+- Captured: 2026-12-06T00:16:51Z
+- Release: queued for `027`
+
+OpenAI argues that AI should maximize human empowerment and proposes shared industry standards, including evolving limits on how smart superintelligence becomes relative to people and safeguard demonstrations before crossing capability thresholds, with perplexity and monitorability as proposed measures.
+
+## Get in losers, we’re building AI — George Hotz
+
+- ID: `get-in-losers-we-re-building-ai-60d13be1`
+- Source: https://geohot.github.io/blog/jekyll/update/2026/12/01/get-in-losers-were-building-ai.html
+- Published: 2026-12-01
+- Captured: 2026-12-06T00:16:34Z
+- Release: queued for `027`
+
+The author clarifies that his AI safety concern is humans misusing AI against other humans, argues for widely spread capabilities, lists regulations he supports (training transparency, no GPU export controls), and says AI is smarter than him but he hasn't given up and opposes forced slowdowns.
+
+## The bitter lesson for agent memory — Arjun Kumar
+
+- ID: `the-bitter-lesson-for-agent-memory-9d0b38f8`
+- Source: https://hatchery.build/blog/the-bitter-lesson-for-agent-memory
+- Published: 2026-12-02
+- Captured: 2026-12-06T00:16:11Z
+- Release: queued for `027`
+
+The article argues that letting an agent run SQL and full-text search over its own raw event log matches or beats specialised memory systems on major benchmarks, scales with model intelligence, and proposes a three-tier hierarchy of cache, index, and event log for memory design.
+
+## The New Science of Managing Agents — Barrett Lattimer, Derek Chong, Ananjan Nandi, Xu Li, Dilara Soylu, Simon Yu, Jiuding Sun, Christopher D. Manning, Arvind Karunakaran, Weiyan Shi
+
+- ID: `the-new-science-of-managing-agents-59f6acf7`
+- Source: https://agent-sciences.org/blog/ams
+- Published: 2026-12-01
+- Captured: 2026-12-06T00:12:51Z
+- Release: queued for `027`
+
+The article proposes Agent Management Science, drawing on human management research to show that a management-inspired prover system raises GPT-6.1 Sol's accuracy on the hardest ArXivMath problems from 35% to 78%, and that groupthink, contingency theory, and superstitious learning also apply to AI agents.
+
+## 45 VMs and 1,500 Pull Requests — Zoë
+
+- ID: `45-vms-and-1-500-pull-requests-05b31836`
+- Source: https://blog.exe.dev/45-vms-and-1-500-pull-requests
+- Published: 2026-12-03
+- Captured: 2026-12-05T23:29:34Z
+- Release: queued for `027`
+
+Spec Kitty's Robert Douglass used a fleet of exe VMs, each running an AI agent with a specific role, to rebuild his product's architecture and close 1,500 pull requests in a week with 45 VMs.
+
+## Measuring model capabilities for pacing the frontier — Jared Kaplan
+
+- ID: `measuring-model-capabilities-for-pacing-the-fron-a01aee81`
+- Source: https://www.anthropic.com/research/measuring-capabilities-pacing-frontier
+- Published: 2026-12-04
+- Captured: 2026-12-05T23:29:08Z
+- Release: queued for `027`
+
+Jared Kaplan shares Anthropic's pretraining loss curve and argues that loss alone is a flawed basis for pacing frontier AI because it misses RL-driven capability gains, is easy to game, and would push labs toward RL, proposing instead a combination of metrics such as ECI, monitor-evasion evaluations, and measures of AI-accelerated AI research.
+
+## Intellectual Debt After Generative AI — James O'Sullivan
+
+- ID: `intellectual-debt-after-generative-ai-ba6e84b5`
+- Source: https://www.noemamag.com/intellectual-debt-after-generative-ai/
+- Published: 2026-12-03
+- Captured: 2026-12-05T23:28:21Z
+- Release: queued for `027`
+
+The essay argues that generative AI lets people and institutions accumulate "intellectual debt" by relying on outputs they do not understand or answer for, and that individuals and institutions must preserve practices that build expertise and take responsibility for AI-assisted work.
+
+## Freehand: The Bitter Lesson Comes to Agent Harnesses — Zezi Zeng, Yuke Zhao, Muzhao Tian, Yifan Yang, Qi Dai, Bei Liu, Kai Qiu, Bohan Zhuang, Jihua Zhu, Chong Luo
+
+- ID: `freehand-the-bitter-lesson-comes-to-agent-harnes-5c632b08`
+- Source: https://microsoft.github.io/FreeHand/
+- Captured: 2026-12-05T23:27:19Z
+- Release: queued for `027`
+
+The paper argues that preset prompts, tools, timeouts and compaction in mainstream agent harnesses help weaker models but constrain frontier models, and presents Freehand, a minimal harness (short prompt, single bash tool, model-managed context) that outscores first-party harnesses at lower cost and time across five domains and three frontier model families.
 
 ## Gemini 4 Neon
 

@@ -1,0 +1,9 @@
+id: how-to-define-software-factories-as-code-b62ad64d
+title: 'How to define software factories as code'
+author: 'Zach Lloyd'
+url: https://x.com/zachlloydtweets/article/2127823010287563127
+site: 'X'
+captured_at: '2026-12-06T00:29:03Z'
+published_at: '2026-12-01'
+tags: []
+synopsis: 'The article explains that Warp Factory Blueprints define a software factory''s flow in YAML through stages, semantic transition rules, and human gates, sitting between rigid work graphs and fully dynamic orchestration, with a foreman agent free to deviate from the blueprint when needed.'

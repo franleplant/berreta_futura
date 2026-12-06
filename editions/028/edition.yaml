@@ -1,0 +1,527 @@
+# Edition 28 spec, scaffolded by `mag produce` from plan.yaml.
+# Title and cover copy are drafted by produce for the editor to revise; TODO marks figure and art picks.
+# Art paths are filled by picking in art/showcase.html after `mag art 028`.
+# Article order here is the reading order; reorder freely.
+id: '028'
+issue_number: 28
+# why this title: The famous last words before every fall, answered head-on by checkers that walk every path, workflows that shrug off crashes, policies agents cannot break, gateways that check both person and agent, compilers that refuse bad code, and cryptographers who did the math on the doomsday paper.
+# other title directions:
+#   - Knock on Wood (knuckles rapping for luck, the habit every piece here replaces with proofs, checkers, compilers, or locked doors)
+#   - Hard Hats Required (a construction-site sign over builders putting guardrails, gateways, branches, and data-center walls around agents and code)
+#   - Seatbelts for Lightning (strapping restraints onto something fast and wild, as the Rust rewrites, formal policies, durable workflows, and on-premises models all try to do)
+#   - The Crash Test Track (a proving ground where systems get wrecked on purpose before release, from model checkers and oracles to database branches and quantum attack estimates)
+title: What Could Possibly Go Wrong?
+subtitle: Durable execution, GPU-speed TLA+ and Stateright, AWS bug hunting and provable agent policies, Snap's two-identity gateway, Laravel and Strands go Rust, Claude in your own data center, branching databases, and post-quantum signatures that still hold
+publication_date: '2026-12-06'
+status: draft
+format:
+  article_opener: illustrated_paper_spots_v1
+  typesetting: book
+art_direction_path: art-directions/story-led-boy-and-robot.yaml
+cover:
+  layout: footer_caption
+  headline: What Could Possibly Go Wrong?
+  deck: Durable execution, GPU-speed TLA+ and Stateright, AWS bug hunting and provable agent policies, Snap's two-identity gateway, Laravel and Strands go Rust, Claude in your own data center, branching databases, and post-quantum signatures that still hold
+  back_text: 'Pop quiz: the message arrived twice, the server rebooted, and the clock says yesterday. List every possible outcome. Pencils down at the heat death of the universe.'
+  art_path: editions/028/art/picks/cover-banana-tightrope-v1.jpg # placeholder for proof renders; editor picks the cover in art/showcase.html
+articles:
+- id: the-definitive-guide-to-durable-execution
+  title: The definitive guide to Durable Execution
+  short_title: Durable Execution
+  display_emphasis: Durable Execution
+  opener_variant: stepped_title
+  author: Tom Wheeler
+  author_note: Principal Developer Advocate at Temporal Technologies.
+  content_mode: article
+  source_ids:
+  - the-definitive-guide-to-durable-execution-e2424423
+  manuscript: editions/028/articles/the-definitive-guide-to-durable-execution.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  # figure-1 dropped: under 300 ppi at every layout
+  # - id: figure-1
+  #   source_id: the-definitive-guide-to-durable-execution-e2424423
+  #   path: media/001.png
+  #   caption: 'Without Durable Execution, a crash during step C ends the run: steps A and B have completed, and C, D and E never finish.'
+  #   alt_text: Five boxes labelled A to E; A and B carry green check marks, C a red cross, and D and E are grey.
+  #   anchor: It virtualizes execution
+  #   layout: evidence_band
+  - id: figure-2
+    source_id: the-definitive-guide-to-durable-execution-e2424423
+    path: media/002.png
+    caption: 'With Durable Execution, the same run spans three processes: the first completes A and B and fails at C, the second completes C and fails at D, and the third completes D and E.'
+    alt_text: 'Three panels joined by arrows, labelled execution begins in process #1, continues in process #2, and completes in process #3, each showing which of steps A to E succeeded or failed.'
+    anchor: It virtualizes execution
+    layout: landscape_plate
+  # figure-3 dropped: under 300 ppi at every layout
+  # - id: figure-3
+  #   source_id: the-definitive-guide-to-durable-execution-e2424423
+  #   path: media/003.png
+  #   caption: 'What the developer sees: all five steps complete, as if no crash had happened.'
+  #   alt_text: Five boxes labelled A to E, each with a green check mark.
+  #   anchor: It virtualizes execution
+  #   layout: compact_band
+  opener_art:
+    path: editions/028/art/picks/opener-durable-fence-v1.jpg
+    alt_text: 'Pedro dozes against a half-painted fence while Maro carries on painting it and Flopaz brings more paint.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/028/art/picks/tail-durable-fence-dusk-v1.jpg
+- id: project-c2-new-aws-technique-spots-the-rare-bugs
+  title: 'Project C2: new AWS technique spots the rare bugs the most advanced models miss'
+  short_title: Project C2
+  display_emphasis: Project C2
+  opener_variant: stepped_title
+  author: Marc Brooker, Soonho Kong
+  author_note: Vice President and Distinguished Engineer, and Principal Applied Scientist, both at AWS.
+  content_mode: article
+  source_ids:
+  - project-c2-new-aws-technique-spots-the-rare-bugs-d4df248d
+  manuscript: editions/028/articles/project-c2-new-aws-technique-spots-the-rare-bugs.md
+  opener_art:
+    path: editions/028/art/picks/opener-c2-ladybug-v2.jpg
+    alt_text: 'Pedro and Maro scan the field through binoculars while Flopaz finds the ladybug under a leaf with a magnifying glass.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/028/art/picks/tail-c2-ladybug-flies-v1.jpg
+- id: tla-model-checking-4-600-faster-on-a-gpu-paxosco
+  title: 'TLA+ Model Checking 4,600× Faster on a GPU: PaxosCommit in 3.65 Seconds'
+  short_title: TLA+ Model Checking 4,600× Faster
+  display_emphasis: TLA+ Model Checking
+  opener_variant: stepped_title
+  author: Praveen Perera
+  author_note: Creator and maintainer of Cove, an open-source Bitcoin wallet for iOS and Android.
+  content_mode: article
+  source_ids:
+  - tla-model-checking-4-600-faster-on-a-gpu-paxosco-1859185c
+  manuscript: editions/028/articles/tla-model-checking-4-600-faster-on-a-gpu-paxosco.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: tla-model-checking-4-600-faster-on-a-gpu-paxosco-1859185c
+    path: media/001.png
+    caption: 'warpspec is 4,600× faster than TLC on PaxosCommit RM = 3: TLC on 24 workers 4 h 40 min, tla-mc on 24 cores 1 h 31 min, warpspec on 24 CPU threads 74.9 s, warpspec on an RTX 5090 3.65 s, on a linear scale; EWD998 is 3,318× and LamportMutex 3,856× faster than TLC.'
+    alt_text: 'warpspec is 4,600× faster than TLC on PaxosCommit RM = 3: TLC on 24 workers 4 h 40 min, tla-mc on 24 cores 1 h 31 min, warpspec on 24 CPU threads 74.9 s, warpspec on an RTX 5090 3.65 s, on a linear scale; EWD998 is 3,318× and LamportMutex 3,856× faster than TLC.'
+    anchor: __opener__
+    layout: evidence_band
+  - id: figure-2
+    source_id: tla-model-checking-4-600-faster-on-a-gpu-paxosco-1859185c
+    path: media/002.png
+    caption: warpspec's bit-packed state runs 88× fewer instructions than a dynamic value tree on PaxosCommit RM = 2.
+    alt_text: 'warpspec''s bit-packed state runs 88× fewer instructions than a dynamic value tree on PaxosCommit RM = 2. tla-mc uses 27,800 instructions per state and 26.9 s, mostly hashing (31.9%), set membership (18.8%), building values (18%) and checking PCTypeOK (15.0%). warpspec uses 284 instructions per state and about 0.5 s, with the whole state in three 64-bit words: msgs fills words 0 and 1 and the start of word 2, followed by rm, aState and padding.'
+    anchor: Why TLC is slow
+    layout: evidence_band
+  # figure-3 dropped to fit the page cap
+  # - id: figure-3
+  #   source_id: tla-model-checking-4-600-faster-on-a-gpu-paxosco-1859185c
+  #   path: media/003.png
+  #   caption: Restructuring the GPU kernel made LamportMutex 7.4× faster on an RTX 5090.
+  #   alt_text: Restructuring the GPU kernel made LamportMutex 7.4× faster on an RTX 5090. Copying the guard, build, hash, CAS insert, invariant and append code into each of the 28 actions took 4.21 s (3.6× over 24 CPU cores), with about 95% of cycles stalled on instruction fetch. Checking enabled actions into a bitmask, then building each next state and sending it through one hash, insert and append path, took 0.568 s (26.9× over 24 CPU cores).
+  #   anchor: The first GPU kernel was slow
+  #   layout: evidence_band
+  # - id: figure-4
+  #   source_id: tla-model-checking-4-600-faster-on-a-gpu-paxosco-1859185c
+  #   path: media/004.png
+  #   caption: 'warpspec pipeline: a TLA+ spec and .cfg go through tla-gpu-gen into one no_std Rust file, which drives both a multi-core CPU driver (liveness, TLC-format traces) and cuda-oxide CUDA kernels.'
+  #   alt_text: 'warpspec pipeline: a TLA+ spec and .cfg go through tla-gpu-gen into one no_std Rust file, which drives both a multi-core CPU driver (liveness, TLC-format traces) and cuda-oxide CUDA kernels.'
+  #   anchor: One model for CPU and GPU
+  #   layout: evidence_band
+  opener_art:
+    path: editions/028/art/picks/opener-tla-maze-sprint-v1.jpg
+    alt_text: 'Maro sprints out of a hedge maze as Flopaz times it with a stopwatch and Pedro takes notes.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/028/art/picks/tail-tla-cooling-off-v1.jpg
+- id: introducing-tanstack-oracles
+  title: Introducing TanStack Oracles
+  short_title: TanStack Oracles
+  display_emphasis: TanStack Oracles
+  opener_variant: stepped_title
+  author: Kyle Mathews
+  author_note: Works at Databricks; builds TanStack DB and TanStack Oracles.
+  content_mode: article
+  source_ids:
+  - introducing-tanstack-oracles-ebea4c45
+  manuscript: editions/028/articles/introducing-tanstack-oracles.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: introducing-tanstack-oracles-ebea4c45
+    path: media/004.png
+    caption: 'An oracle test on the query for the ten highest-priority open tasks. After adding A, B and C and completing C, TanStack DB returns [C, A, B] while the independent model expects [A, B]; shrinking reduces the failing history to adding C and completing C.'
+    alt_text: 'Flow diagram: a generated history of four task edits runs against TanStack DB and a simple model, the results are compared after each batch, and the failing history is reduced to two steps.'
+    anchor: Laws, models, and histories
+    layout: evidence_band
+  # - id: figure-2
+  #   source_id: introducing-tanstack-oracles-ebea4c45
+  #   path: media/002.png
+  #   caption: 'Before-and-after animation reproducing a historical Headroom bug: the header grows beyond the space reserved by its wrapper, covering the content below it.'
+  #   alt_text: 'First frame of a side-by-side comparison of Headroom 3.2.1 and PR #215, with both headers still at 64 px.'
+  #   anchor: Laws, models, and histories
+  #   layout: evidence_band
+  opener_art:
+    path: editions/028/art/picks/opener-oracles-two-towers-v2.jpg
+    alt_text: 'Pedro compares Maro''s tall tower of stacked bowls with a short stack while Flopaz watches.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/028/art/picks/tail-oracles-matching-bowls-v1.jpg
+- id: run-claude-on-premises-via-aws-ai-factories
+  title: Run Claude on premises via AWS AI Factories
+  short_title: Claude on premises via AWS AI Factories
+  display_emphasis: AWS AI Factories
+  opener_variant: stepped_title
+  author: Anthropic
+  author_note: Builds the Claude family of AI models, along with Claude Code and the Claude apps.
+  content_mode: article
+  source_ids:
+  - run-claude-on-premises-via-aws-ai-factories-ec5f5e52
+  manuscript: editions/028/articles/run-claude-on-premises-via-aws-ai-factories.md
+  opener_art:
+    path: editions/028/art/picks/opener-onprem-cloud-indoors-v1.jpg
+    alt_text: 'Pedro and Flopaz carry a smiling cloud in through the front door that Maro holds open.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/028/art/picks/tail-onprem-cloud-plant-v1.jpg
+- id: mcp-gateway-how-snap-checks-both-the-person-and
+  title: 'MCP Gateway: How Snap Checks Both the Person and the Agent'
+  short_title: MCP Gateway
+  display_emphasis: MCP Gateway
+  opener_variant: stepped_title
+  author: Snap Engineering
+  author_note: Engineers at Snap Inc., which makes Snapchat and Spectacles.
+  content_mode: article
+  source_ids:
+  - mcp-gateway-how-snap-checks-both-the-person-and-5ffb2e25
+  manuscript: editions/028/articles/mcp-gateway-how-snap-checks-both-the-person-and.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: mcp-gateway-how-snap-checks-both-the-person-and-5ffb2e25
+    path: media/001.png
+    caption: Weekly tool calls through the MCP Gateway on a log scale, from late April to October 11, 2026. From August 8 the calls are split into people and Casper, and service accounts.
+    alt_text: Line chart on a log scale of weekly tool calls through the MCP Gateway, April to October 2026, with separate lines for people and Casper and for service accounts from August.
+    anchor: __opener__
+    layout: evidence_band
+  - id: figure-2
+    source_id: mcp-gateway-how-snap-checks-both-the-person-and-5ffb2e25
+    path: media/002.png
+    caption: 'How a call carries both identities: the agent calls a tool with its Agent Attestation Token, the gateway reads the token and checks access, and the token travels on through the MCP server to the internal service.'
+    alt_text: 'Sequence diagram with five lanes: engineer, agent, MCP Gateway, MCP server and internal service, with the result returning to the agent.'
+    anchor: Who is asking, and through which agent
+    layout: evidence_band
+  - id: figure-3
+    source_id: mcp-gateway-how-snap-checks-both-the-person-and-5ffb2e25
+    path: media/003.png
+    caption: 'AI clients reach the gateway through a local proxy and remote agents such as Casper connect directly. Third-party calls pass through the Auth Translation Service, which adds the user''s credentials; internal calls carry the token to the internal service.'
+    alt_text: 'Architecture diagram: AI clients and remote agents connect to the MCP Gateway, which uses an auth sidecar and an authorization service and routes to MCP servers on a third-party path and a first-party path.'
+    anchor: Credentials stay out of the gateway
+    layout: landscape_plate
+  # - id: figure-4
+  #   source_id: mcp-gateway-how-snap-checks-both-the-person-and-5ffb2e25
+  #   path: media/004.png
+  #   caption: Line chart of MCP servers in the gateway catalog growing from 2 in May 2026 to about 65 by October 11, 2026.
+  #   alt_text: Line chart of MCP servers in the gateway catalog growing from 2 in May 2026 to about 65 by October 11, 2026.
+  #   anchor: Owners build their own servers
+  #   layout: evidence_band
+  opener_art:
+    path: editions/028/art/picks/opener-gateway-two-stamps-v2.jpg
+    alt_text: 'Flopaz checks the stamps on Pedro''s and Maro''s hands with a magnifying glass before opening the gate.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/028/art/picks/tail-gateway-path-through-v1.jpg
+- id: introducing-laravel-rust
+  title: Introducing Laravel Rust
+  short_title: Laravel Rust
+  display_emphasis: Laravel Rust
+  opener_variant: stepped_title
+  author: Taylor Otwell
+  author_note: Creator of the Laravel PHP framework; founder and CEO of Laravel, the company behind Laravel Cloud.
+  content_mode: article
+  source_ids:
+  - introducing-laravel-rust-04bc2339
+  manuscript: editions/028/articles/introducing-laravel-rust.md
+  opener_art:
+    path: editions/028/art/picks/opener-laravel-rust-iron-wheels-v1.jpg
+    alt_text: 'Maro and Flopaz fit new iron wheels to a wooden kart while Pedro sits at the wheel and an old wheel lies on the ground.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/028/art/picks/tail-laravel-rust-kart-roll-v1.jpg
+- id: aws-bets-formal-logic-can-keep-ai-agents-in-line
+  title: AWS Bets Formal Logic Can Keep AI Agents in Line
+  short_title: Formal Logic Can Keep AI Agents in Line
+  display_emphasis: Formal Logic
+  opener_variant: stepped_title
+  author: Edd Gent
+  author_note: Freelance science and technology journalist who writes for IEEE Spectrum and New Scientist.
+  content_mode: article
+  source_ids:
+  - aws-bets-formal-logic-can-keep-ai-agents-in-line-1d06c773
+  manuscript: editions/028/articles/aws-bets-formal-logic-can-keep-ai-agents-in-line.md
+  opener_art:
+    path: editions/028/art/picks/opener-formal-logic-chalk-line-v2.jpg
+    alt_text: 'Pedro and Flopaz chalk a straight line with a compass and set square as Maro carries a tray along it.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/028/art/picks/tail-formal-logic-chalk-walk-v1.jpg
+- id: the-strands-harness-and-harness-sdk-now-support
+  title: The Strands Harness and Harness SDK now support Rust
+  short_title: Strands Harness and Harness SDK
+  display_emphasis: Strands Harness
+  opener_variant: stepped_title
+  author: Arron Bailiss
+  author_note: Engineer at Amazon Web Services who builds open source AI agent frameworks.
+  content_mode: article
+  source_ids:
+  - the-strands-harness-and-harness-sdk-now-support-9d5dc2dc
+  manuscript: editions/028/articles/the-strands-harness-and-harness-sdk-now-support.md
+  opener_art:
+    path: editions/028/art/picks/strands-rust-runners-opener-v1.jpg
+    alt_text: 'Pedro, Maro and Flopaz bolt new runners onto a wooden sled while the old rusty runners lie beside it.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/028/art/picks/strands-rust-sled-tail-v1.jpg
+- id: naest
+  title: NAEST
+  short_title: NAEST
+  display_emphasis: NAEST
+  opener_variant: stepped_title
+  author: Localhost Research
+  author_note: ''
+  content_mode: brief
+  source_ids:
+  - naest-0bd814fa
+  manuscript: editions/028/articles/naest.md
+- id: aws-is-rewriting-the-database-stack-re-invent-20
+  title: 'AWS Is Rewriting the Database Stack: re:Invent 2026'
+  short_title: AWS Is Rewriting the Database Stack
+  display_emphasis: Database Stack
+  opener_variant: stepped_title
+  author: alex shapalov
+  author_note: Builds PGBot, a read-only Postgres diagnostic tool for developers and AI agents.
+  content_mode: article
+  source_ids:
+  - aws-is-rewriting-the-database-stack-re-invent-20-8e513288
+  manuscript: editions/028/articles/aws-is-rewriting-the-database-stack-re-invent-20.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: aws-is-rewriting-the-database-stack-re-invent-20-8e513288
+    path: media/002.jpg
+    caption: 'Aurora Data Groups: tenants share one Aurora PostgreSQL cluster but each has its own KMS key, independent backups and recovery, and can be moved to a new cluster.'
+    alt_text: Diagram of a shared Aurora PostgreSQL cluster holding tenants A, B and C with KMS keys 1 to 3, and tenant C linked to a box reading move tenant to new cluster.
+    anchor: Multi-tenancy
+    layout: evidence_band
+  - id: figure-2
+    source_id: aws-is-rewriting-the-database-stack-re-invent-20-8e513288
+    path: media/003.jpg
+    caption: Aurora PostgreSQL replicates continuously to Amazon S3 Tables in Apache Iceberg format with minutes of lag, and Athena, EMR and Redshift read the same tables.
+    alt_text: Diagram with Aurora PostgreSQL at the top, an arrow labelled continuous replication to Amazon S3 Tables, and three analytics engines below.
+    anchor: PostgreSQL to Iceberg
+    layout: evidence_band
+  - id: figure-3
+    source_id: aws-is-rewriting-the-database-stack-re-invent-20-8e513288
+    path: media/005.jpg
+    caption: 'Data Grants: an AI agent reaches the data through a trusted query engine that enforces the policy attached to the data, allowing customer_id and revenue and denying email.'
+    alt_text: Diagram of an AI agent above a trusted query engine above a data and access policy box with customer_id and revenue allowed and email denied.
+    anchor: Data Grants
+    layout: evidence_band
+  # - id: figure-4
+  #   source_id: aws-is-rewriting-the-database-stack-re-invent-20-8e513288
+  #   path: media/001.jpg
+  #   caption: Branches of a production PostgreSQL database for an AI agent, a developer and a CI pull request, with isolated writes and shared initial storage.
+  #   alt_text: Diagram of production PostgreSQL branching into branches A, B and C; a page scroll button overlaps the footer text.
+  #   anchor: Branching
+  #   layout: evidence_band
+  # - id: figure-5
+  #   source_id: aws-is-rewriting-the-database-stack-re-invent-20-8e513288
+  #   path: media/004.jpg
+  #   caption: Local DuckDB on a developer laptop sends SQL to Athena running the DuckDB engine, which spreads work over workers reading Parquet and Iceberg on S3.
+  #   alt_text: Diagram of local DuckDB sending SQL to AWS Athena, which fans out to three workers over S3, Parquet and Apache Iceberg.
+  #   anchor: DuckDB in Athena
+  #   layout: evidence_band
+  # - id: figure-6
+  #   source_id: aws-is-rewriting-the-database-stack-re-invent-20-8e513288
+  #   path: media/006.jpg
+  #   caption: AWS Context as a knowledge graph linking PostgreSQL, documents, DynamoDB, definitions, data lineage and an AI agent.
+  #   alt_text: Hub diagram with AWS Context in the centre connected to six surrounding boxes.
+  #   anchor: AWS Context
+  #   layout: evidence_band
+  # - id: figure-7
+  #   source_id: aws-is-rewriting-the-database-stack-re-invent-20-8e513288
+  #   path: media/007.jpg
+  #   caption: 'The author''s stack for developers and AI agents: context and discovery, security and governance, database environments, production databases, and analytics and observability.'
+  #   alt_text: Five stacked layers below a box for developers and AI agents.
+  #   anchor: 'What''s still missing'
+  #   layout: column_plate
+  opener_art:
+    path: editions/028/art/picks/opener-database-cuttings-v1.jpg
+    alt_text: 'Pedro waters, Flopaz snips cuttings from a big plant, and Maro pots them in small pots.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/028/art/picks/tail-database-windowsill-v2.jpg
+- id: post-quantum-cryptography-is-still-safe
+  title: Post-quantum cryptography is still safe
+  short_title: Post-quantum cryptography is still safe
+  display_emphasis: Post-quantum cryptography
+  opener_variant: stepped_title
+  author: JP Aumasson, Mari Galicer, Christopher Patton, Bas Westerbaan
+  author_note: ''
+  content_mode: brief
+  source_ids:
+  - post-quantum-cryptography-is-still-safe-2095bf3e
+  manuscript: editions/028/articles/post-quantum-cryptography-is-still-safe.md
+- id: a-letter-to-the-laravel-community
+  title: A letter to the Laravel community
+  short_title: A letter to the Laravel community
+  display_emphasis: Laravel community
+  opener_variant: stepped_title
+  author: Taylor Otwell
+  author_note: ''
+  content_mode: brief
+  source_ids:
+  - a-letter-to-the-laravel-community-4d1360d2
+  manuscript: editions/028/articles/a-letter-to-the-laravel-community.md
+- id: building-distributed-systems-with-stateright
+  title: 'Stateright: a model checker that runs your Rust'
+  short_title: Stateright
+  display_emphasis: Stateright
+  opener_variant: stepped_title
+  author: Jonathan Nadal, Murat Demirbas
+  author_note: Creator of Stateright; MongoDB principal research scientist who writes the Metadata blog.
+  content_mode: guide
+  source_ids:
+  - building-distributed-systems-with-stateright-e046c07e
+  - building-distributed-systems-with-stateright-tal-b89bd55b
+  - comparison-with-tla-building-distributed-systems-96edf882
+  - github-stateright-stateright-a-model-checker-for-40229500
+  manuscript: editions/028/articles/building-distributed-systems-with-stateright.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: building-distributed-systems-with-stateright-e046c07e
+    path: media/002.png
+    caption: 'Stateright''s Model trait: a model declares its State and Action types and implements init_states, actions, next_state and properties.'
+    alt_text: Rust source listing of the Model trait, thirteen lines long.
+    anchor: The bet Stateright makes
+    layout: evidence_band
+  # figure-2 dropped to fit the page cap
+  # - id: figure-2
+  #   source_id: github-stateright-stateright-a-model-checker-for-40229500
+  #   path: media/005.png
+  #   caption: Stateright Explorer on an ABD register model, reporting a counterexample to the Always linearizable property and an example for Sometimes value chosen, with the path of actions on the left and a message sequence diagram on the right.
+  #   alt_text: Screenshot of the Stateright Explorer web page with status, properties, a numbered path of actions, a sequence diagram and the current state.
+  #   anchor: The Explorer
+  #   layout: evidence_band
+  - id: figure-3
+    source_id: comparison-with-tla-building-distributed-systems-96edf882
+    path: media/001.png
+    caption: 'Checking time for the two-phase commit model on the author''s laptop, TLC against Stateright, on log scales. Stateright is faster at every size, and the gap widens as the state space grows.'
+    alt_text: Log-log line chart of checking time in seconds against state count for TLC and Stateright, with four points each between about 300,000 and 60 million states.
+    anchor: Against TLA+
+    layout: evidence_band
+  # - id: figure-4
+  #   source_id: building-distributed-systems-with-stateright-e046c07e
+  #   path: media/001.png
+  #   caption: Stateright Explorer showing a linearizable counterexample for a replicated register.
+  #   alt_text: Screenshot of Stateright Explorer with a path of deliveries and a sequence diagram.
+  #   anchor: The Explorer
+  #   layout: evidence_band
+  # - id: figure-5
+  #   source_id: building-distributed-systems-with-stateright-e046c07e
+  #   path: media/003.png
+  #   caption: 'Properties of the ping-pong example: always delta within 1, eventually reaches max.'
+  #   alt_text: Rust source listing of three property definitions.
+  #   anchor: The bet Stateright makes
+  #   layout: evidence_band
+  opener_art:
+    path: editions/028/art/picks/opener-stateright-marble-run-v1.jpg
+    alt_text: 'Maro shines a torch down a wooden marble run while Pedro peers at the track and Flopaz holds the marble.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/028/art/picks/tail-stateright-marble-rolls-v1.jpg
+- id: getting-started-building-distributed-systems-wit
+  title: Model checking a distributed protocol with Stateright
+  short_title: Model checking a distributed protocol
+  display_emphasis: Model checking
+  opener_variant: stepped_title
+  author: Jonathan Nadal, Liangrun Da
+  author_note: Creator of Stateright; author of the Raft Lite project and liangrunda.com.
+  content_mode: guide
+  source_ids:
+  - getting-started-building-distributed-systems-wit-c48805e0
+  - taming-the-network-building-distributed-systems-e05c21cc
+  - seeking-consensus-building-distributed-systems-w-da0f7065
+  - achieving-linearizability-building-distributed-s-979e5275
+  - model-checking-use-stateright-to-formally-verify-d1d636e4
+  manuscript: editions/028/articles/getting-started-building-distributed-systems-wit.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures: []
+  # figure-1 dropped to fit the page cap
+  # - id: figure-1
+  #   source_id: getting-started-building-distributed-systems-wit-c48805e0
+  #   path: media/001.png
+  #   caption: 'The forks a model checker explores when two clients send requests to one server: the server answers the first client, answers the second, or both time out, and each answer opens a further choice.'
+  #   alt_text: Decision tree with Decision 1 branching into three outcomes, two of which lead to further decisions 2a and 2b.
+  #   anchor: What model checking is
+  #   layout: landscape_plate
+  # figure-2 dropped to fit the page cap
+  # - id: figure-2
+  #   source_id: getting-started-building-distributed-systems-wit-c48805e0
+  #   path: media/002.png
+  #   caption: 'The counterexample for the first register: after Put(2, ''Z'') is acknowledged, Put(1, ''A'') is delivered again, so Get(3) returns ''A''.'
+  #   alt_text: Sequence diagram between a client and a server showing two puts, a redelivered put and a get.
+  #   anchor: 'First model: a register that lies'
+  #   layout: column_plate
+  # figure-3 dropped to fit the page cap
+  # - id: figure-3
+  #   source_id: seeking-consensus-building-distributed-systems-w-da0f7065
+  #   path: media/003.png
+  #   caption: 'Stateright Explorer''s sequence diagram for the three-client counterexample against two replicating servers: one read returns ''A'', the write of ''C'' completes, and a later read returns ''B''.'
+  #   alt_text: 'Sequence diagram across five actors with puts, internal replicate messages, and reads returning ''A'' and then ''B''.'
+  #   anchor: Replication, and a bug three clients deep
+  #   layout: column_plate
+  # - id: figure-4
+  #   source_id: seeking-consensus-building-distributed-systems-w-da0f7065
+  #   path: media/001.png
+  #   caption: Stateright Explorer on load
+  #   alt_text: Stateright Explorer on load
+  #   anchor: Replication, and a bug three clients deep
+  #   layout: evidence_band
+  # - id: figure-5
+  #   source_id: seeking-consensus-building-distributed-systems-w-da0f7065
+  #   path: media/002.png
+  #   caption: Stateright Explorer after clicking the link
+  #   alt_text: Stateright Explorer after clicking the link
+  #   anchor: Replication, and a bug three clients deep
+  #   layout: evidence_band
+  # - id: figure-6
+  #   source_id: model-checking-use-stateright-to-formally-verify-d1d636e4
+  #   path: media/001.png
+  #   caption: Stateright Explorer on the Raft Lite model, during an election in which two nodes become leader in different terms.
+  #   alt_text: Screenshot of Stateright Explorer with properties, a path of actions, a sequence diagram and the full state.
+  #   anchor: 'Raft Lite: checking a real implementation'
+  #   layout: evidence_band
+  opener_art:
+    path: editions/028/art/picks/opener-modelcheck-paper-planes-v2.jpg
+    alt_text: 'Maro tosses a paper plane toward Pedro, who holds another, while Flopaz watches its flight.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/028/art/picks/tail-modelcheck-planes-sorted-v1.jpg
+tail_art_fit: contain
+closing_plates:
+- title: 'Juggle, Resumed'
+  art_path: editions/028/art/picks/closing-juggle-resumed-v1.jpg
+- title: 'The Odd Poppy'
+  art_path: editions/028/art/picks/closing-odd-poppy-v1.jpg
+- title: 'False Start'
+  art_path: editions/028/art/picks/closing-false-start-v1.jpg
+- title: 'Ask the Oracle'
+  art_path: editions/028/art/picks/closing-ask-the-oracle-v1.jpg
+- title: 'Cloud, Tucked In'
+  art_path: editions/028/art/picks/closing-cloud-tucked-in-v1.jpg
+- title: 'The Forged Plane'
+  art_path: editions/028/art/picks/closing-forged-plane-v1.jpg
+- title: 'Bumper Cars, By the Book'
+  art_path: editions/028/art/picks/closing-bumper-cars-by-the-book-v1.jpg

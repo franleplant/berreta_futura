@@ -1,0 +1,9 @@
+id: model-checking-use-stateright-to-formally-verify-d1d636e4
+title: 'Model Checking: Use Stateright to Formally Verify Raft Lite'
+author: 'Liangrun Da'
+url: https://liangrunda.com/posts/raft-lite-model-check/
+site: 'Liangrun Da''s website'
+captured_at: '2026-12-06T00:37:30Z'
+published_at: '2024-02-24'
+tags: []
+synopsis: 'The article explains how the author used the Rust model checking library Stateright to verify the Raft Lite implementation against Election Safety and State Machine Safety, finding no counterexamples within a bounded search depth.'

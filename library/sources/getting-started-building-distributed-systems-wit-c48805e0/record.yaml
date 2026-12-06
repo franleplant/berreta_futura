@@ -1,0 +1,8 @@
+id: getting-started-building-distributed-systems-wit-c48805e0
+title: 'Getting Started - Building Distributed Systems With Stateright'
+author: ''
+url: https://www.stateright.rs/getting-started.html
+site: 'stateright.rs'
+captured_at: '2026-12-06T00:34:48Z'
+tags: []
+synopsis: 'The chapter introduces Stateright, a Rust library for implementing and model checking distributed systems, and walks through a single-server register example in which the model checker finds a linearizability violation caused by network message redelivery.'

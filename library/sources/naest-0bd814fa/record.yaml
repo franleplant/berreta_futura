@@ -1,0 +1,9 @@
+id: naest-0bd814fa
+title: 'NAEST'
+author: 'Localhost Research'
+url: https://lclhost.org/blog/naest/
+site: 'localhost research'
+captured_at: '2026-12-06T00:25:13Z'
+published_at: '2026-11-30'
+tags: []
+synopsis: 'The article introduces NAEST, a variant of the FAEST signature scheme, and argues that FAEST''s AES-based zero-knowledge proof design could give post-quantum Bitcoin features such as watch-only wallets and stealth addresses that hash-based schemes like SHRINCS lack, with faster signing and somewhat slower verification.'

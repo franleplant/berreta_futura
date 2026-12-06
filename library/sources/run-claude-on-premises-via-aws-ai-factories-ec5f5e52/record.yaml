@@ -1,0 +1,9 @@
+id: run-claude-on-premises-via-aws-ai-factories-ec5f5e52
+title: 'Run Claude on premises via AWS AI Factories'
+author: 'Anthropic'
+url: https://claude.com/resources/articles/run-claude-on-premises-via-AWS-AI-factories
+site: 'Claude'
+captured_at: '2026-12-06T00:20:57Z'
+published_at: '2026-12-02'
+tags: []
+synopsis: 'Claude is now available through AWS AI Factories, letting enterprises run Claude via Amazon Bedrock on AWS-built and operated infrastructure in their own data centers so data stays on premises for regulated and sovereign workloads.'

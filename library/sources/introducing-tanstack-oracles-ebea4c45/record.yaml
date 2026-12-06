@@ -1,0 +1,9 @@
+id: introducing-tanstack-oracles-ebea4c45
+title: 'Introducing TanStack Oracles'
+author: 'Kyle Mathews'
+url: https://tanstack.com/blog/introducing-tanstack-oracles
+site: 'TanStack'
+captured_at: '2026-12-06T00:20:38Z'
+published_at: '2026-12-03'
+tags: []
+synopsis: 'Kyle Mathews introduces TanStack Oracles, a framework that lets coding agents define behavioral laws, test real implementations against independent models, and continually strengthen those checks, having found bugs in over 100 tested repositories.'

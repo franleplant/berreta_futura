@@ -1,0 +1,9 @@
+id: 45-vms-and-1-500-pull-requests-05b31836
+title: '45 VMs and 1,500 Pull Requests'
+author: 'Zoë'
+url: https://blog.exe.dev/45-vms-and-1-500-pull-requests
+site: 'exe.dev'
+captured_at: '2026-12-05T23:29:34Z'
+published_at: '2026-12-03'
+tags: []
+synopsis: 'Spec Kitty''s Robert Douglass used a fleet of exe VMs, each running an AI agent with a specific role, to rebuild his product''s architecture and close 1,500 pull requests in a week with 45 VMs.'

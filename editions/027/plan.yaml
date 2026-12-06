@@ -1,0 +1,87 @@
+edition:
+  id: '027'
+articles:
+- id: freehand-the-bitter-lesson-comes-to-agent-harnes
+  title: 'Freehand: The Bitter Lesson Comes to Agent Harnesses'
+  author: Zezi Zeng, Yuke Zhao, Muzhao Tian, Yifan Yang, Qi Dai, Bei Liu, Kai Qiu, Bohan Zhuang, Jihua Zhu, Chong Luo
+  content_mode: brief
+  source_ids:
+  - freehand-the-bitter-lesson-comes-to-agent-harnes-5c632b08
+- id: intellectual-debt-after-generative-ai
+  title: Intellectual Debt After Generative AI
+  author: James O'Sullivan
+  content_mode: article
+  source_ids:
+  - intellectual-debt-after-generative-ai-ba6e84b5
+- id: measuring-model-capabilities-for-pacing-the-fron
+  title: Measuring model capabilities for pacing the frontier
+  author: Jared Kaplan
+  content_mode: article
+  source_ids:
+  - measuring-model-capabilities-for-pacing-the-fron-a01aee81
+- id: 45-vms-and-1-500-pull-requests
+  title: 45 VMs and 1,500 Pull Requests
+  author: Zoë
+  content_mode: article
+  source_ids:
+  - 45-vms-and-1-500-pull-requests-05b31836
+- id: the-new-science-of-managing-agents
+  title: The New Science of Managing Agents
+  author: Barrett Lattimer, Derek Chong, Ananjan Nandi, Xu Li, Dilara Soylu, Simon Yu, Jiuding Sun, Christopher D. Manning, Arvind Karunakaran, Weiyan Shi
+  content_mode: brief
+  source_ids:
+  - the-new-science-of-managing-agents-59f6acf7
+- id: the-bitter-lesson-for-agent-memory
+  title: The bitter lesson for agent memory
+  author: Arjun Kumar
+  content_mode: article
+  source_ids:
+  - the-bitter-lesson-for-agent-memory-9d0b38f8
+- id: get-in-losers-we-re-building-ai
+  title: Get in losers, we’re building AI
+  author: George Hotz
+  content_mode: article
+  source_ids:
+  - get-in-losers-we-re-building-ai-60d13be1
+- id: people-must-remain-in-control-of-the-future
+  title: People must remain in control of the future
+  author: Sam Altman, Greg Brockman, and OpenAI
+  content_mode: article
+  source_ids:
+  - people-must-remain-in-control-of-the-future-f0ce5b4c
+- id: ai-is-now-smarter-than-me
+  title: AI is Now Smarter than Me
+  author: geohot
+  content_mode: article
+  source_ids:
+  - ai-is-now-smarter-than-me-b572f883
+- id: frontier-review
+  title: Frontier Review
+  author: Yap, Bing Yu and Sun, Justin
+  content_mode: brief
+  source_ids:
+  - frontier-review-647810e3
+- id: the-next-hard-problems-in-software-engineering
+  title: The next hard problems in software engineering
+  author: Zach Lloyd
+  content_mode: article
+  source_ids:
+  - the-next-hard-problems-in-software-engineering-610e92a0
+- id: your-ambition-is-your-agent-s-bottleneck
+  title: Your Ambition is your Agent's Bottleneck.
+  author: Addy Osmani
+  content_mode: article
+  source_ids:
+  - your-ambition-is-your-agent-s-bottleneck-1016602f
+- id: how-to-define-software-factories-as-code
+  title: How to define software factories as code
+  author: Zach Lloyd
+  content_mode: article
+  source_ids:
+  - how-to-define-software-factories-as-code-b62ad64d
+- id: getting-claude-to-learn-my-taste-using-projects
+  title: Getting Claude to learn my taste using Projects
+  author: Dan Fein
+  content_mode: article
+  source_ids:
+  - getting-claude-to-learn-my-taste-using-projects-3feb3a34

@@ -1,0 +1,9 @@
+id: aws-bets-formal-logic-can-keep-ai-agents-in-line-1d06c773
+title: 'AWS Bets Formal Logic Can Keep AI Agents in Line'
+author: 'Edd Gent'
+url: https://spectrum.ieee.org/aws-greenlight-formal-logic-agents
+site: 'IEEE Spectrum'
+captured_at: '2026-12-06T00:22:58Z'
+published_at: '2026-12-01'
+tags: []
+synopsis: 'AWS''s new Greenlight tool uses LLMs to turn plain-English rules into formally verified Dogwood policies enforced in the Strands Box sandbox to constrain AI agents, though experts note translation errors and specification correctness remain open problems.'

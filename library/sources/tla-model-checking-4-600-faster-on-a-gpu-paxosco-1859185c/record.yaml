@@ -1,0 +1,9 @@
+id: tla-model-checking-4-600-faster-on-a-gpu-paxosco-1859185c
+title: 'TLA+ Model Checking 4,600× Faster on a GPU: PaxosCommit in 3.65 Seconds'
+author: 'Praveen Perera'
+url: https://praveenperera.com/blog/tla-model-checking-4600x-faster-on-a-gpu/
+site: 'praveenperera.com'
+captured_at: '2026-12-06T00:19:38Z'
+published_at: '2026-12-01'
+tags: []
+synopsis: 'The author built warpspec, a compiler that turns TLA+ specs into bit-packed no_std Rust state machines checked on a CUDA GPU or multi-core CPU, reporting up to 4,600× speedups over TLC (PaxosCommit RM = 3 in 3.65 s on an RTX 5090) with identical state counts.'

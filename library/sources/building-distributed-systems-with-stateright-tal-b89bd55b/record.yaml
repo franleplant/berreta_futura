@@ -1,0 +1,9 @@
+id: building-distributed-systems-with-stateright-tal-b89bd55b
+title: 'Building Distributed Systems With Stateright (talk)'
+author: 'Jonathan Nadal'
+url: https://www.youtube.com/watch?v=IXCS4r19Q5A
+site: 'youtube.com'
+captured_at: '2026-12-06T00:32:40Z'
+published_at: '2021-03-31'
+tags: []
+synopsis: 'In a 2021 DistSys Reading Group talk, Jonathan Nadal explains why distributed systems are hard to verify, compares Jepsen, proofs and TLA+ model checking, and presents Stateright, a Rust model checker that checks real implementations and includes a time travel debugger, with Q&A and a demo.'

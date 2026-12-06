@@ -1,0 +1,9 @@
+id: building-distributed-systems-with-stateright-e046c07e
+title: 'Building Distributed Systems With Stateright'
+author: 'Murat Demirbas'
+url: https://muratbuffalo.blogspot.com/2021/04/building-distributed-systems-with.html
+site: 'muratbuffalo.blogspot.com'
+captured_at: '2026-12-06T00:30:34Z'
+published_at: '2021-04-01'
+tags: []
+synopsis: 'The article introduces Stateright, an open-source Rust model checker for distributed systems with an actor-based model, visualization, a time travel debugger, and an embedded linearizability tester, and summarizes a presentation by its developer Jon Nadal.'

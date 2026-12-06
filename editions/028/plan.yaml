@@ -1,0 +1,102 @@
+edition:
+  id: '028'
+articles:
+- id: the-definitive-guide-to-durable-execution
+  title: The definitive guide to Durable Execution
+  author: Tom Wheeler
+  content_mode: article
+  source_ids:
+  - the-definitive-guide-to-durable-execution-e2424423
+- id: project-c2-new-aws-technique-spots-the-rare-bugs
+  title: 'Project C2: new AWS technique spots the rare bugs the most advanced models miss'
+  author: Marc Brooker, Soonho Kong
+  content_mode: article
+  source_ids:
+  - project-c2-new-aws-technique-spots-the-rare-bugs-d4df248d
+- id: tla-model-checking-4-600-faster-on-a-gpu-paxosco
+  title: 'TLA+ Model Checking 4,600× Faster on a GPU: PaxosCommit in 3.65 Seconds'
+  author: Praveen Perera
+  content_mode: article
+  source_ids:
+  - tla-model-checking-4-600-faster-on-a-gpu-paxosco-1859185c
+- id: introducing-tanstack-oracles
+  title: Introducing TanStack Oracles
+  author: Kyle Mathews
+  content_mode: article
+  source_ids:
+  - introducing-tanstack-oracles-ebea4c45
+- id: run-claude-on-premises-via-aws-ai-factories
+  title: Run Claude on premises via AWS AI Factories
+  author: Anthropic
+  content_mode: article
+  source_ids:
+  - run-claude-on-premises-via-aws-ai-factories-ec5f5e52
+- id: mcp-gateway-how-snap-checks-both-the-person-and
+  title: 'MCP Gateway: How Snap Checks Both the Person and the Agent'
+  author: ''
+  content_mode: article
+  source_ids:
+  - mcp-gateway-how-snap-checks-both-the-person-and-5ffb2e25
+- id: introducing-laravel-rust
+  title: Introducing Laravel Rust
+  author: Taylor Otwell
+  content_mode: article
+  source_ids:
+  - introducing-laravel-rust-04bc2339
+- id: aws-bets-formal-logic-can-keep-ai-agents-in-line
+  title: AWS Bets Formal Logic Can Keep AI Agents in Line
+  author: Edd Gent
+  content_mode: article
+  source_ids:
+  - aws-bets-formal-logic-can-keep-ai-agents-in-line-1d06c773
+- id: the-strands-harness-and-harness-sdk-now-support
+  title: The Strands Harness and Harness SDK now support Rust
+  author: Arron Bailiss
+  content_mode: article
+  source_ids:
+  - the-strands-harness-and-harness-sdk-now-support-9d5dc2dc
+- id: naest
+  title: NAEST
+  author: Localhost Research
+  content_mode: brief
+  source_ids:
+  - naest-0bd814fa
+- id: aws-is-rewriting-the-database-stack-re-invent-20
+  title: 'AWS Is Rewriting the Database Stack: re:Invent 2026'
+  author: alex shapalov
+  content_mode: article
+  source_ids:
+  - aws-is-rewriting-the-database-stack-re-invent-20-8e513288
+- id: post-quantum-cryptography-is-still-safe
+  title: Post-quantum cryptography is still safe
+  author: JP Aumasson, Mari Galicer, Christopher Patton, Bas Westerbaan
+  content_mode: brief
+  source_ids:
+  - post-quantum-cryptography-is-still-safe-2095bf3e
+- id: a-letter-to-the-laravel-community
+  title: A letter to the Laravel community
+  author: Taylor Otwell
+  content_mode: brief
+  source_ids:
+  - a-letter-to-the-laravel-community-4d1360d2
+- id: building-distributed-systems-with-stateright
+  title: 'Stateright: a model checker that runs your Rust'
+  author: Jonathan Nadal, Murat Demirbas
+  content_mode: guide
+  angle: 'The first of two Stateright pieces: what it is and why it exists. Why distributed systems are hard (nondeterminism, crashes, reordering, loss), what chaos testing and model checking each catch, and the bet Stateright makes: put the model checker in the same language as the implementation so the checked model and the shipped code do not drift. Cover the model and actor abstractions, the web explorer and time-travel debugging, and an honest comparison with TLA+ (what each is better at). Leave step-by-step code walkthroughs to the companion piece.'
+  source_ids:
+  - building-distributed-systems-with-stateright-e046c07e
+  - building-distributed-systems-with-stateright-tal-b89bd55b
+  - comparison-with-tla-building-distributed-systems-96edf882
+  - github-stateright-stateright-a-model-checker-for-40229500
+- id: getting-started-building-distributed-systems-wit
+  title: Model checking a distributed protocol with Stateright
+  author: Jonathan Nadal, Liangrun Da
+  content_mode: guide
+  angle: 'The hands-on companion to the Stateright overview: walk the reader from a first model to checked protocols. Start with the getting-started example, then what the network semantics (lossy, duplicating, reordering) change, then consensus (the Paxos chapter), then linearizability with the ABD register, and end with the Raft Lite case study as a worked example of finding a real bug. Keep each step concrete: the property checked, what the checker found, and what the fix was. Tiny code fragments from the sources are welcome.'
+  source_ids:
+  - getting-started-building-distributed-systems-wit-c48805e0
+  - taming-the-network-building-distributed-systems-e05c21cc
+  - seeking-consensus-building-distributed-systems-w-da0f7065
+  - achieving-linearizability-building-distributed-s-979e5275
+  - model-checking-use-stateright-to-formally-verify-d1d636e4

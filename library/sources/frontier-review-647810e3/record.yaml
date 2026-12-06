@@ -1,0 +1,9 @@
+id: frontier-review-647810e3
+title: 'Frontier Review'
+author: 'Yap, Bing Yu and Sun, Justin'
+url: https://capy.ai/research/frontier-review
+site: 'Capy'
+captured_at: '2026-12-06T00:22:08Z'
+published_at: '2026-12-01'
+tags: []
+synopsis: 'Capy Research''s Frontier Review benchmarks frontier AI models on finding bugs in 60 large merged open-source pull requests, using an automated verifier to confirm both author-fixed and new bugs, and reports results on cost, language, reasoning effort, model pairing, lookup cheating and false positives.'

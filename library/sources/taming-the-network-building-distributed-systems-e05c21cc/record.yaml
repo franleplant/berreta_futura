@@ -1,0 +1,8 @@
+id: taming-the-network-building-distributed-systems-e05c21cc
+title: 'Taming the Network - Building Distributed Systems With Stateright'
+author: ''
+url: https://www.stateright.rs/taming-the-network.html
+site: 'stateright.rs'
+captured_at: '2026-12-06T00:35:17Z'
+tags: []
+synopsis: 'The chapter fixes the previous chapter''s Stateright register server by recording delivered request IDs so that redelivered messages are discarded, which keeps each server linearizable, while noting that multiple unreplicated servers together are still not linearizable.'

@@ -1,0 +1,9 @@
+id: measuring-model-capabilities-for-pacing-the-fron-a01aee81
+title: 'Measuring model capabilities for pacing the frontier'
+author: 'Jared Kaplan'
+url: https://www.anthropic.com/research/measuring-capabilities-pacing-frontier
+site: 'anthropic.com'
+captured_at: '2026-12-05T23:29:08Z'
+published_at: '2026-12-04'
+tags: []
+synopsis: 'Jared Kaplan shares Anthropic''s pretraining loss curve and argues that loss alone is a flawed basis for pacing frontier AI because it misses RL-driven capability gains, is easy to game, and would push labs toward RL, proposing instead a combination of metrics such as ECI, monitor-evasion evaluations, and measures of AI-accelerated AI research.'

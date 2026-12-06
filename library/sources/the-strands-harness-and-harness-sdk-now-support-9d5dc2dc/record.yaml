@@ -1,0 +1,9 @@
+id: the-strands-harness-and-harness-sdk-now-support-9d5dc2dc
+title: 'The Strands Harness and Harness SDK now support Rust'
+author: 'Arron Bailiss'
+url: https://strandsagents.com/blog/strands-agents-rust-harness-sdk/
+site: 'Strands Agents'
+captured_at: '2026-12-06T00:23:45Z'
+published_at: '2026-11-30'
+tags: []
+synopsis: 'The Strands team announces a v0.1.0 developer preview of the Strands Harness and Harness SDK in Rust, covering the reasons for Rust, usage examples, included features, and how the crates were built with Strands Factory.'
