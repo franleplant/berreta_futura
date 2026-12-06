@@ -752,6 +752,7 @@ fn model_card(
         true => vec![None],
         false => names.iter().map(|n| Some(n.as_str())).collect(),
     };
+    let board = crate::eval::fetch_leaderboard().ok();
     let job = CardJob {
         caller,
         out,
@@ -759,6 +760,7 @@ fn model_card(
         sources,
         model,
         text: &text,
+        board: board.as_ref(),
     };
     for (n, name) in names.into_iter().enumerate() {
         family_card(&job, n, name)?;
@@ -773,6 +775,7 @@ struct CardJob<'a> {
     sources: &'a [(String, String)],
     model: &'a ModelSpec,
     text: &'a str,
+    board: Option<&'a crate::eval::Leaderboard>,
 }
 
 fn family_card(job: &CardJob, n: usize, name: Option<&str>) -> Result<()> {
@@ -783,6 +786,7 @@ fn family_card(job: &CardJob, n: usize, name: Option<&str>) -> Result<()> {
         sources,
         model,
         text,
+        board,
     } = *job;
     let path = out.join(crate::modelcard::card_file(n));
     if path.exists() {
@@ -806,13 +810,17 @@ fn family_card(job: &CardJob, n: usize, name: Option<&str>) -> Result<()> {
             )?;
         }
     }
+    let eval_note = match crate::eval::attach(&mut card, board) {
+        Some(ev) => format!(" ({} {})", ev.score, ev.index),
+        None => " (eval not yet on AA; run `mag cards eval --all` once listed)".to_string(),
+    };
     write_atomic(&path, serde_json::to_string_pretty(&card)? + "\n")?;
     let gaps = crate::modelcard::missing(&card);
     if gaps.is_empty() {
-        println!("  {piece_id}: {} card written", card.name);
+        println!("  {piece_id}: {} card written{eval_note}", card.name);
     } else {
         println!(
-            "  {piece_id}: {} card written, still missing {}; capture a page that states it with `mag capture <url> --article {piece_id}`, delete {}, and produce again",
+            "  {piece_id}: {} card written{eval_note}, still missing {}; capture a page that states it with `mag capture <url> --article {piece_id}`, delete {}, and produce again",
             card.name,
             gaps.join(", "),
             path.display()

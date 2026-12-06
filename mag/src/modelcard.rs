@@ -55,6 +55,8 @@ pub struct Card {
     pub weakness: Option<String>,
     pub resistance: Option<String>,
     pub benchmark: Option<Benchmark>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub eval: Option<EvalScore>,
     pub flavor: Option<Flavor>,
     pub released: Option<String>,
     #[serde(default)]
@@ -88,6 +90,17 @@ pub struct Benchmark {
     pub name: String,
     pub score: Option<String>,
     pub unit: String,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct EvalScore {
+    pub index: String,
+    pub score: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub effort: Option<String>,
+    pub slug: String,
+    pub fetched: String,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
@@ -557,6 +570,7 @@ pub fn write_briefs(
 ) -> Result<Vec<String>> {
     let shown = Card {
         art_briefs: Vec::new(),
+        eval: None,
         ..card.clone()
     };
     let rules = read(&prompts_path(&format!("{ART_SEEDS_DIR}/rules.md")))?;
@@ -798,6 +812,7 @@ mod tests {
                 score: Some("49.1".into()),
                 unit: "%".into(),
             }),
+            eval: None,
             flavor: Some(Flavor {
                 quote: "It found the bug in a day,".into(),
                 who: "Ana, Acme".into(),

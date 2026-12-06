@@ -1,11 +1,12 @@
 use crate::caller::{write_atomic, Caller, ModelSpec};
+use crate::eval::Leaderboard;
 use crate::model::shared::read_spec;
-use crate::model::spec::CardRow;
-use crate::modelcard::{self, Card};
+use crate::model::spec::{CardRow, SourceRecord};
+use crate::modelcard::{self, Card, EvalScore};
 use crate::render::{latest_complete_run, resolve_field};
 use crate::typeset::content::{string_literal, File, Tree};
 use crate::typeset::cover::literal;
-use crate::typeset::template::{self, BOOK_TEMPLATE_TYP};
+use crate::typeset::template::{self, card_png, BOOK_TEMPLATE_TYP};
 use crate::typeset::world::Sources;
 use crate::util::read;
 use anyhow::{bail, ensure, Context, Result};
@@ -87,6 +88,27 @@ enum CardsCmd {
         )]
         labels: bool,
     },
+    #[command(
+        about = "Fetch canonical Artificial Analysis Intelligence Index scores into card.json and refresh any rendered edition card PNG"
+    )]
+    Eval {
+        #[arg(
+            required_unless_present = "all",
+            help = "<slug> or <card.json> to update"
+        )]
+        entries: Vec<String>,
+        #[arg(
+            long,
+            conflicts_with = "entries",
+            help = "Update every edition card (latest complete run) and standalone cards/<slug>/card.json"
+        )]
+        all: bool,
+        #[arg(
+            long,
+            help = "Override the Artificial Analysis release slug (only with a single target)"
+        )]
+        slug: Option<String>,
+    },
 }
 
 pub fn run(args: &CardsArgs) -> Result<i32> {
@@ -149,23 +171,21 @@ pub fn run(args: &CardsArgs) -> Result<i32> {
             println!("next: print it duplex, flip on the short edge, and trim at the crop marks");
             Ok(0)
         }
+        CardsCmd::Eval { entries, all, slug } => eval_cmd(entries, *all, slug.as_deref()),
     }
 }
 
 struct Found {
     from: String,
+    json: PathBuf,
     card: Card,
     art: Option<PathBuf>,
+    png: Option<PathBuf>,
+    dateline: Option<String>,
 }
 
 fn every_card(root: &Path) -> Result<Vec<Entry>> {
-    let mut found = Vec::new();
-    for dir in dirs(&root.join("editions")) {
-        found.extend(edition_cards(root, &dir)?);
-    }
-    for dir in dirs(&root.join(CARDS_DIR)) {
-        found.extend(standalone_card(&dir)?);
-    }
+    let found = all_found(root)?;
     let key = |f: &Found| {
         f.card
             .model_id
@@ -219,7 +239,27 @@ struct CardsOnly {
 struct ArticleCards {
     id: String,
     #[serde(default)]
+    source_ids: Vec<String>,
+    #[serde(default)]
     cards: Vec<CardRow>,
+}
+
+fn source_dateline(root: &Path, source_ids: &[String]) -> Option<String> {
+    let newest = source_ids
+        .iter()
+        .filter_map(|id| {
+            let path = root.join("library/sources").join(id).join("record.yaml");
+            read_spec::<SourceRecord>(&path).ok()
+        })
+        .filter_map(|record| record.published_at)
+        .map(|value| value.trim().to_string())
+        .filter(|value| !value.is_empty())
+        .max()?;
+    let parts: Vec<&str> = newest.split('-').collect();
+    if parts.len() < 2 {
+        return Some(parts[0].to_string());
+    }
+    Some(format!("{} {}", parts[0], parts[1]))
 }
 
 fn edition_cards(root: &Path, dir: &Path) -> Result<Vec<Found>> {
@@ -235,6 +275,7 @@ fn edition_cards(root: &Path, dir: &Path) -> Result<Vec<Found>> {
     let resolve = |raw: &str| root.join(resolve_field(raw, &rel));
     let mut found = Vec::new();
     for article in &spec.articles {
+        let dateline = source_dateline(root, &article.source_ids);
         for (n, row) in article.cards.iter().enumerate() {
             let json = run.as_ref().map_or_else(
                 || resolve(&row.path),
@@ -244,14 +285,19 @@ fn edition_cards(root: &Path, dir: &Path) -> Result<Vec<Found>> {
                         .join(modelcard::card_file(n))
                 },
             );
+            let stem = modelcard::card_stem(&article.id, n);
             let art = row
                 .art_path
                 .as_deref()
                 .filter(|p| !p.trim().is_empty() && *p != "TODO");
+            let png = Some(dir.join("cards").join(format!("{stem}.png"))).filter(|p| p.is_file());
             found.push(Found {
-                from: format!("{name} {}", modelcard::card_stem(&article.id, n)),
+                from: format!("{name} {stem}"),
                 card: load(&json)?,
+                json,
                 art: art.map(resolve).filter(|p| p.is_file()),
+                png,
+                dateline: dateline.clone(),
             });
         }
     }
@@ -267,7 +313,10 @@ fn standalone_card(dir: &Path) -> Result<Option<Found>> {
     Ok(Some(Found {
         from: format!("{CARDS_DIR}/{name}"),
         card: load(&json)?,
+        json,
         art: Some(dir.join("art.jpg")).filter(|p| p.is_file()),
+        png: None,
+        dateline: None,
     }))
 }
 
@@ -286,17 +335,22 @@ fn write(slug: &str, sources: &[String], model: &str, name: Option<&str>) -> Res
     write_atomic(dir.join("sources.txt"), sources.join("\n") + "\n")?;
     let text = source_text(sources)?;
     let caller = Caller::new(&dir);
-    let card = modelcard::write_card(
+    let mut card = modelcard::write_card(
         &caller,
         &format!("{slug} card"),
         &ModelSpec::parse(model)?,
         &text,
         name,
     )?;
+    let eval_note =
+        match crate::eval::attach(&mut card, crate::eval::fetch_leaderboard().ok().as_ref()) {
+            Some(ev) => format!(" ({} {})", ev.score, ev.index),
+            None => format!(" (not yet on AA; run `mag cards eval {slug}` once listed)"),
+        };
     let path = dir.join("card.json");
     write_atomic(&path, serde_json::to_string_pretty(&card)? + "\n")?;
     let gaps = modelcard::missing(&card);
-    println!("card: {}", path.display());
+    println!("card: {}{eval_note}", path.display());
     if !gaps.is_empty() {
         println!(
             "  still missing {}; capture a lab page that states it with `mag capture <url> --library-only` and pass it as another --source",
@@ -557,6 +611,138 @@ fn sheet(entries: &[Entry], out: &Path, site: &str, labels: bool) -> Result<()> 
     Ok(())
 }
 
+fn all_found(root: &Path) -> Result<Vec<Found>> {
+    let mut found = Vec::new();
+    for dir in dirs(&root.join("editions")) {
+        found.extend(edition_cards(root, &dir)?);
+    }
+    for dir in dirs(&root.join(CARDS_DIR)) {
+        found.extend(standalone_card(&dir)?);
+    }
+    Ok(found)
+}
+
+fn target_from_spec(spec: &str) -> Result<Found> {
+    if spec.ends_with(".json") {
+        let json = PathBuf::from(spec);
+        return Ok(Found {
+            from: spec.to_string(),
+            card: load(&json)?,
+            json,
+            art: None,
+            png: None,
+            dateline: None,
+        });
+    }
+    let dir = card_dir(spec)?;
+    let json = dir.join("card.json");
+    Ok(Found {
+        from: format!("{CARDS_DIR}/{spec}"),
+        card: load(&json)?,
+        json,
+        art: Some(dir.join("art.jpg")).filter(|p| p.is_file()),
+        png: None,
+        dateline: None,
+    })
+}
+
+fn same_eval(a: Option<&EvalScore>, b: &EvalScore) -> bool {
+    a.is_some_and(|a| {
+        a.index == b.index && a.score == b.score && a.effort == b.effort && a.slug == b.slug
+    })
+}
+
+fn refresh_png(found: &Found, card: &Card) -> Result<bool> {
+    let (Some(png), Some(art)) = (&found.png, &found.art) else {
+        return Ok(false);
+    };
+    let abs = std::path::absolute(art)?;
+    let roots: Vec<PathBuf> = abs.parent().map(Path::to_path_buf).into_iter().collect();
+    let bytes = card_png(card, &abs, found.dateline.as_deref(), &roots, 300.0)?;
+    std::fs::write(png, bytes)?;
+    Ok(true)
+}
+
+#[derive(Debug, PartialEq)]
+enum EvalOutcome {
+    Updated(EvalScore, bool),
+    Current(EvalScore),
+    Unlisted,
+}
+
+fn apply_eval(found: &Found, board: &Leaderboard, slug: Option<&str>) -> Result<EvalOutcome> {
+    let Some(ev) = board.lookup(&found.card, slug) else {
+        return Ok(EvalOutcome::Unlisted);
+    };
+    if same_eval(found.card.eval.as_ref(), &ev) {
+        return Ok(EvalOutcome::Current(ev));
+    }
+    let mut updated = found.card.clone();
+    updated.eval = Some(ev.clone());
+    write_atomic(&found.json, serde_json::to_string_pretty(&updated)? + "\n")?;
+    let png = refresh_png(found, &updated)?;
+    Ok(EvalOutcome::Updated(ev, png))
+}
+
+fn eval_cmd(entries: &[String], all: bool, slug: Option<&str>) -> Result<i32> {
+    let targets = match all {
+        true => all_found(Path::new("."))?,
+        false => entries
+            .iter()
+            .map(|e| target_from_spec(e))
+            .collect::<Result<Vec<_>>>()?,
+    };
+    ensure!(!targets.is_empty(), "no model cards found");
+    ensure!(
+        slug.is_none() || targets.len() == 1,
+        "--slug can only be used with a single card target"
+    );
+    let board = crate::eval::fetch_leaderboard()?;
+    println!(
+        "eval: {} ({} scored entries, {})",
+        board.index,
+        board.entries.len(),
+        board.fetched
+    );
+    let (mut updated, mut current, mut unlisted, mut pngs) = (0usize, 0usize, 0usize, 0usize);
+    for target in &targets {
+        match apply_eval(target, &board, slug)? {
+            EvalOutcome::Updated(ev, refreshed) => {
+                updated += 1;
+                pngs += usize::from(refreshed);
+                let effort = ev
+                    .effort
+                    .as_deref()
+                    .map_or(String::new(), |e| format!(", {e}"));
+                let png_note = if refreshed { " [png]" } else { "" };
+                println!(
+                    "  updated {}: {} -> {} ({}{effort}){png_note}",
+                    target.from, target.card.name, ev.score, ev.index
+                );
+            }
+            EvalOutcome::Current(ev) => {
+                current += 1;
+                println!(
+                    "  current {}: {} ({} {})",
+                    target.from, target.card.name, ev.score, ev.index
+                );
+            }
+            EvalOutcome::Unlisted => {
+                unlisted += 1;
+                println!(
+                    "  unlisted {}: {} (not on Artificial Analysis)",
+                    target.from, target.card.name
+                );
+            }
+        }
+    }
+    println!(
+        "summary: {updated} updated, {current} current, {unlisted} unlisted, {pngs} PNGs refreshed"
+    );
+    println!("next: mag cards sheet --all (and `mag site` after committing)");
+    Ok(0)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -642,5 +828,61 @@ mod tests {
             "front, back, front, back, all A4 landscape"
         );
         std::fs::remove_file(&out).unwrap();
+    }
+
+    #[test]
+    fn apply_eval_writes_once_stays_idempotent_and_skips_unlisted() {
+        let dir = std::env::temp_dir().join(format!("mag-cards-eval-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let json = dir.join("card.json");
+        let card: Card = serde_json::from_str(r#"{"name": "Example 2", "model_id": "example-2", "lab": "Anthropic", "cost": [], "type_line": {"kind": "Frontier Model", "roles": []}, "traits": [], "effort": null, "advice": [], "strength": null, "weakness": null, "resistance": null, "benchmark": null, "flavor": null, "released": null}"#).unwrap();
+        write_atomic(&json, serde_json::to_string_pretty(&card).unwrap() + "\n").unwrap();
+        let board = Leaderboard {
+            index: "AA Index v5.0.2".into(),
+            fetched: "2026-12-06".into(),
+            entries: vec![crate::eval::Entry {
+                release_slug: "example-2".into(),
+                release_name: "Example 2".into(),
+                suffix: Some("Max".into()),
+                deprecated: false,
+                intelligence_index: 61.54,
+            }],
+        };
+        let found = Found {
+            from: "cards/example-2".into(),
+            json: json.clone(),
+            card,
+            art: None,
+            png: None,
+            dateline: None,
+        };
+        let first = apply_eval(&found, &board, None).unwrap();
+        assert!(matches!(first, EvalOutcome::Updated(ref e, false) if e.score == "61.5"));
+        let reloaded = Found {
+            card: load(&json).unwrap(),
+            ..found
+        };
+        let later = Leaderboard {
+            fetched: "2026-12-07".into(),
+            ..board.clone()
+        };
+        assert!(matches!(
+            apply_eval(&reloaded, &later, None).unwrap(),
+            EvalOutcome::Current(ref e) if e.score == "61.5"
+        ));
+        let ghost = Found {
+            card: Card {
+                name: "Unlisted 9".into(),
+                model_id: Some("unlisted-9".into()),
+                ..Card::default()
+            },
+            ..reloaded
+        };
+        assert_eq!(
+            apply_eval(&ghost, &board, None).unwrap(),
+            EvalOutcome::Unlisted
+        );
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }

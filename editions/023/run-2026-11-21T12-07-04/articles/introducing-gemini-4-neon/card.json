@@ -46,6 +46,13 @@
     "score": "56.3",
     "unit": "%"
   },
+  "eval": {
+    "index": "AA Index v5.0.2",
+    "score": "61.5",
+    "effort": "Xhigh",
+    "slug": "gemini-4-neon",
+    "fetched": "2026-12-06"
+  },
   "flavor": null,
   "released": "2026-11-18",
   "art_briefs": [

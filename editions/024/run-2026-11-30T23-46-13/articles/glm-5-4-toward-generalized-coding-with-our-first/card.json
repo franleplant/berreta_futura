@@ -29,6 +29,13 @@
     "score": "41.8",
     "unit": "%"
   },
+  "eval": {
+    "index": "AA Index v5.0.2",
+    "score": "41.7",
+    "effort": "Max",
+    "slug": "glm-5-4",
+    "fetched": "2026-12-06"
+  },
   "flavor": null,
   "released": null,
   "art_briefs": [

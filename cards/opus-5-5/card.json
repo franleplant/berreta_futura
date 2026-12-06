@@ -53,6 +53,13 @@
     "score": "66.4",
     "unit": "%"
   },
+  "eval": {
+    "index": "AA Index v5.0.2",
+    "score": "59.1",
+    "effort": "Max",
+    "slug": "claude-opus-5-5",
+    "fetched": "2026-12-06"
+  },
   "flavor": {
     "quote": "it detected that the minute indexing in our own instructions was off by one and corrected for it",
     "who": "Frank Corrao, Walleye Capital"

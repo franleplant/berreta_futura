@@ -47,6 +47,12 @@
     "score": "48.2",
     "unit": "%"
   },
+  "eval": {
+    "index": "AA Index v5.0.2",
+    "score": "20.1",
+    "slug": "inkling-2-mini",
+    "fetched": "2026-12-06"
+  },
   "flavor": null,
   "released": "2026-11-20",
   "art_briefs": [

@@ -2006,6 +2006,14 @@
     align(center, text(font: SANS, size: 5pt, weight: 600, fill: p.deep, tracking: 0.03em, upper(b.name)))))
 }
 
+#let mc-eval(p, e) = if e != none and e.score != none {
+  block(radius: 3pt, fill: gradient.linear(p.plate.lighten(55%), p.plate, angle: 90deg), stroke: 1pt + p.deep, inset: (x: 6.3pt, y: 3.2pt), stack(spacing: 2.7pt,
+    align(center, text(font: SERIF, size: 15.3pt, weight: 600, fill: INK, number-type: "lining", e.score)),
+    align(center, text(font: SANS, size: 5pt, weight: 600, fill: p.deep, tracking: 0.03em, upper(e.index)))))
+}
+
+#let mc-corner(p, c) = if c.at("eval", default: none) != none { mc-eval(p, c.eval) } else { mc-bench(p, c.benchmark) }
+
 #let mc-frame(c, art, p, date) = block(width: 100%, height: 100%, radius: 5mm, fill: INK, inset: 3mm,
   block(width: 100%, height: 100%, radius: 3mm, stroke: 0.6pt + MC-GOLD, inset: 2.7mm,
     fill: gradient.linear(p.frame.lighten(18%), p.frame, p.deep.lighten(10%), p.frame.darken(8%), p.frame.lighten(6%), angle: 62deg),
@@ -2026,7 +2034,7 @@
       }),
       grid(columns: (1fr, auto), align: (left + horizon, right + top),
         pad(top: 3pt, text(font: SANS, size: 7.4pt, weight: 700, fill: white, p.name + if date != none { h(4.3pt) + text(size: 5.4pt, weight: 600, fill: white.darken(6%), tracking: 0.06em, date) })),
-        move(dy: -9pt, mc-bench(p, c.benchmark))),
+        move(dy: -9pt, mc-corner(p, c))),
     ))))
 
 #let mc-card(c, art, p, date) = {

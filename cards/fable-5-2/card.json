@@ -49,6 +49,13 @@
     "score": "49.1",
     "unit": "%"
   },
+  "eval": {
+    "index": "AA Index v5.0.2",
+    "score": "64.8",
+    "effort": "Max",
+    "slug": "claude-fable-5-2",
+    "fetched": "2026-12-06"
+  },
   "flavor": {
     "quote": "At one point it told me its last estimate was wrong and that it wouldn’t give a number until it had measured the change.",
     "who": "Adhyyan Sekhsaria, Cognition"

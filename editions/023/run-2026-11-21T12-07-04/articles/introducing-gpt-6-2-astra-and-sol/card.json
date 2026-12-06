@@ -47,6 +47,13 @@
     "score": "62.5",
     "unit": "%"
   },
+  "eval": {
+    "index": "AA Index v5.0.2",
+    "score": "62.2",
+    "effort": "Max",
+    "slug": "gpt-6-2-astra",
+    "fetched": "2026-12-06"
+  },
   "flavor": {
     "quote": "It pushed our hardware to its limits and saturated a benchmark that had stood for over three years.",
     "who": "Adam Alnasser, Jump Trading"

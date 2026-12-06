@@ -46,6 +46,13 @@
     "score": "88.34",
     "unit": "%"
   },
+  "eval": {
+    "index": "AA Index v5.0.2",
+    "score": "57.3",
+    "effort": "Max",
+    "slug": "gpt-6-2-sol",
+    "fetched": "2026-12-06"
+  },
   "flavor": null,
   "released": "2026-11-17",
   "art_briefs": [

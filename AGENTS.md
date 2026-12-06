@@ -38,7 +38,7 @@ files.
      `.magazine/site-head`; `--check` verifies no drift). After pushing `site/`,
      run `uv run tools/deploy.py` (`deploy/web/README.md`).
 - Standalone side tools (not edition steps):
-  - `mag cards`: standalone model cards (`write`, `art`, `sheet [--all]`).
+  - `mag cards`: standalone model cards (`write`, `art`, `eval [--all]`, `sheet [--all]`).
   - `mag print <url>`: reader-mode single-post PDF via headless Chrome.
   - `mag book`: whole-book digest (`ingest`, `distill`, `write`, `render`, `print`).
   - `tools/*.py` (`letter.py`, `coverproof.py`, `compare.py`, `read.py`,
