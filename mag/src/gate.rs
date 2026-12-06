@@ -16,8 +16,12 @@ pub struct ArtCheckArgs {
         help = "Art direction whose style_check and model sheet to judge against"
     )]
     pub direction: PathBuf,
-    #[arg(long, help = "Also run the anatomy gate (opus, two judges)")]
-    pub anatomy: bool,
+    #[arg(
+        long,
+        alias = "anatomy",
+        help = "Also run the integrity gate: broken hands, duplicated characters, impossible scenes (opus, either of two judges rejects)"
+    )]
+    pub integrity: bool,
     #[arg(long, default_value = STYLE_JUDGE, help = "Vision-capable style judge")]
     pub model: String,
 }
@@ -160,7 +164,10 @@ pub(crate) fn judge_style(
 ) -> Result<Vec<String>> {
     let image = image.canonicalize()?;
     caller.call_with_parse_images(
-        &format!("style {}", image.display()),
+        &format!(
+            "style {}",
+            image.file_name().unwrap_or_default().to_string_lossy()
+        ),
         model,
         &guide.prompt(&image)?,
         &guide.images(&image),
@@ -168,21 +175,54 @@ pub(crate) fn judge_style(
     )
 }
 
-const ANATOMY_PROMPT: &str = "You check generated illustrations for broken anatomy before they \
-     go to print. Look at the attached image (if it is not attached, view it with the Read tool \
-     at the path below). List every hand you can see, including hands holding props and robot \
-     mitts. For each hand, follow its wrist back along a visible arm or sleeve to a shoulder and \
-     name the character it belongs to. A hand is broken when no continuous arm connects it to a \
-     shoulder, when one character has more than two hands, when an arm leaves the body somewhere \
-     no shoulder is, or when fingers are fused, extra, or missing. Reply with exactly one fenced \
-     yaml block:\n```yaml\nhands:\n- owner: <character>\n  traced: true | false\n  note: \
-     where the arm runs, or what breaks\nverdict: clean | broken\nreason: one short sentence\n```";
+const INTEGRITY_PROMPT: &str = "You inspect a generated illustration for defects a careful \
+     editor would reject before print. Look at the attached image (if it is not attached, view it \
+     with the Read tool at the path below) and work through three lists.\n\n\
+     1. figures: every character in the picture (person, robot, animal with a face). Give a short \
+     description (hair, clothes, colours) and how many times that same character appears. The \
+     same character drawn twice in one scene is a defect even when the two poses differ.\n\
+     2. hands: every hand, including robot mitts and hands holding props. Follow its wrist along \
+     a visible arm or sleeve to a shoulder and name its owner. A hand is broken when no \
+     continuous arm reaches a shoulder, when one character has more than two hands, when an arm \
+     leaves the body where no shoulder is, or when fingers are fused, extra, or missing. An arm \
+     plausibly hidden behind the body or a prop counts as traced.\n\
+     3. defects: anything else that is physically wrong. For every vehicle or machine, say how \
+     many wheels it should have, how many are drawn, and where each one meets the body: a wheel \
+     must sit on an axle under the body near a corner, so a wheel attached ahead of the nose or \
+     behind the tail, a wheel standing loose beside the frame it should be bolted to, a doubled \
+     wheel, or a four-wheeled vehicle missing wheels the view should show is a defect that \
+     breaks; a part being fitted must line up with the place it goes. Check that bodies face one way (a head turned backwards on \
+     a body seen from behind is a defect), that legs and feet reach the body and match each \
+     other, that objects rest on something, do not pass through each other or through a body, \
+     and are not fused into a figure or the background, that tools and props count right for \
+     the action (one rower, two oars, one per side), and that paths, tracks, fences, and tables \
+     connect and do not contradict themselves (an object full inside seen one way and empty seen \
+     another). Say where each defect is and rate it: breaks (a reader would notice something \
+     impossible or wrong) or minor (only on close study, or it still reads clearly). A flaw the \
+     scene shows on purpose, such as a crack someone points at, is not a defect. Do not list \
+     cartoon proportions or stylistic simplifications.\n\n\
+     Reply with exactly one fenced yaml block:\n```yaml\nfigures:\n- who: short description\n  \
+     count: 1\nhands:\n- owner: <character>\n  traced: true | false\n  note: where the arm runs, \
+     or what breaks\ndefects:\n- what: where and what is wrong\n  severity: breaks | minor\n\
+     verdict: clean | broken\nreason: one short sentence\n```";
 
 #[derive(Deserialize)]
-struct AnatomyReply {
-    hands: Vec<HandTrace>,
-    verdict: String,
-    reason: String,
+struct IntegrityReply {
+    figures: Option<Vec<Figure>>,
+    hands: Option<Vec<HandTrace>>,
+    defects: Option<Vec<Defect>>,
+}
+
+#[derive(Deserialize)]
+struct Defect {
+    what: String,
+    severity: String,
+}
+
+#[derive(Deserialize)]
+struct Figure {
+    who: String,
+    count: u32,
 }
 
 #[derive(Deserialize)]
@@ -191,32 +231,66 @@ struct HandTrace {
     note: String,
 }
 
-pub(crate) fn parse_anatomy(reply: &str) -> Result<Option<String>> {
-    let doc: AnatomyReply = serde_norway::from_str(yaml_body(reply))
-        .context("anatomy reply is not the yaml asked for")?;
-    let untraced: Vec<&str> = doc
+pub(crate) fn parse_integrity(reply: &str) -> Result<Option<String>> {
+    let doc: IntegrityReply = serde_norway::from_str(yaml_body(reply))
+        .context("integrity reply is not the yaml asked for")?;
+    let duplicated = doc
+        .figures
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|f| f.count > 1)
+        .map(|f| format!("{} appears {} times", f.who, f.count));
+    let untraced = doc
         .hands
-        .iter()
+        .unwrap_or_default()
+        .into_iter()
         .filter(|h| !h.traced)
-        .map(|h| h.note.as_str())
-        .collect();
-    Ok(match (doc.verdict.as_str(), untraced.is_empty()) {
-        ("clean", true) => None,
-        _ if untraced.is_empty() => Some(doc.reason),
-        _ => Some(untraced.join("; ")),
-    })
+        .map(|h| h.note);
+    let defects = doc
+        .defects
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|d| d.severity != "minor")
+        .map(|d| d.what);
+    let failed: Vec<String> = duplicated.chain(untraced).chain(defects).collect();
+    Ok(joined(&failed))
 }
 
-fn judge_anatomy(caller: &Caller, image: &Path) -> Result<Option<String>> {
+fn judge_integrity(caller: &Caller, image: &Path) -> Result<Vec<String>> {
     let model = ModelSpec::parse("opus")?;
-    let prompt = format!("{ANATOMY_PROMPT}\n\nImage: {}", image.display());
-    caller.call_with_parse_images(
-        &format!("anatomy {}", image.display()),
-        &model,
-        &prompt,
-        &[image.to_path_buf()],
-        parse_anatomy,
-    )
+    let prompt = format!("{INTEGRITY_PROMPT}\n\nImage: {}", image.display());
+    Ok(caller
+        .call_with_parse_images(
+            &format!(
+                "integrity {}",
+                image.file_name().unwrap_or_default().to_string_lossy()
+            ),
+            &model,
+            &prompt,
+            &[image.to_path_buf()],
+            parse_integrity,
+        )?
+        .into_iter()
+        .collect())
+}
+
+fn either(judge: impl Fn() -> Result<Vec<String>>) -> Result<Vec<String>> {
+    let first = judge()?;
+    match first.is_empty() {
+        true => judge(),
+        false => Ok(first),
+    }
+}
+
+pub(crate) fn integrity_key() -> String {
+    format!("integrity-{:08x}", fingerprint(INTEGRITY_PROMPT) as u32)
+}
+
+pub(crate) fn integrity(caller: &Caller, image: &Path) -> Result<Option<String>> {
+    let image = image.canonicalize()?;
+    cached(&image, &integrity_key(), || {
+        Ok(joined(&either(|| judge_integrity(caller, &image))?))
+    })
 }
 
 fn twice(image: &Path, judge: impl Fn() -> Result<Vec<String>>) -> Result<Vec<String>> {
@@ -237,12 +311,6 @@ fn twice(image: &Path, judge: impl Fn() -> Result<Vec<String>>) -> Result<Vec<St
         true => Vec::new(),
         false => first,
     })
-}
-
-fn anatomy_twice(caller: &Caller, image: &Path) -> Result<Option<String>> {
-    let image = image.canonicalize()?;
-    let judge = || Ok(judge_anatomy(caller, &image)?.into_iter().collect());
-    Ok(joined(&twice(&image, judge)?))
 }
 
 fn joined(failed: &[String]) -> Option<String> {
@@ -276,16 +344,14 @@ pub(crate) fn gate_picks(edition_dir: &Path, picks: &[PathBuf], direction: &str)
         .map(|g| g.prompt(Path::new("")))
         .transpose()?
         .map(|p| format!("style-{:08x}", fingerprint(&p) as u32));
-    let anatomy_key = format!("anatomy-{:08x}", fingerprint(ANATOMY_PROMPT) as u32);
     println!(
-        "checking {} pick(s) for broken anatomy (opus) and house style ({STYLE_JUDGE}), two judges each",
+        "checking {} pick(s) for broken anatomy, duplicated characters, and impossible scenes (opus, either of two judges rejects) and house style ({STYLE_JUDGE}, two judges)",
         picks.len()
     );
     let caller = Caller::new(&edition_dir.join("art"));
     let judge = ModelSpec::parse(STYLE_JUDGE)?;
     let outcomes = parallel(picks, |pick| {
-        let anatomy = cached(pick, &anatomy_key, || anatomy_twice(&caller, pick))?
-            .map(|r| format!("broken anatomy: {r}"));
+        let broken = integrity(&caller, pick)?.map(|r| format!("broken: {r}"));
         let style = match (&guide, &style_key) {
             (Some(g), Some(key)) => cached(pick, key, || {
                 Ok(joined(&twice(pick, || {
@@ -295,9 +361,7 @@ pub(crate) fn gate_picks(edition_dir: &Path, picks: &[PathBuf], direction: &str)
             .map(|r| format!("off style: {r}")),
             _ => None,
         };
-        Ok(joined(
-            &anatomy.into_iter().chain(style).collect::<Vec<_>>(),
-        ))
+        Ok(joined(&broken.into_iter().chain(style).collect::<Vec<_>>()))
     });
     let mut bad = Vec::new();
     for (pick, outcome) in picks.iter().zip(outcomes) {
@@ -307,7 +371,7 @@ pub(crate) fn gate_picks(edition_dir: &Path, picks: &[PathBuf], direction: &str)
     }
     if !bad.is_empty() {
         bail!(
-            "these picks fail the art gates; pick another variant in the showcase (OFF-STYLE and OFF-MODEL badges mark the ones to skip):\n{}",
+            "these picks fail the art gates; pick another variant in the showcase (BROKEN, OFF-STYLE and OFF-MODEL badges mark the ones to skip; mag art --articles regenerates a slot when every variant fails):\n{}",
             bad.join("\n")
         );
     }
@@ -326,13 +390,11 @@ pub fn art_check_run(args: &ArtCheckArgs) -> Result<i32> {
             judge_style(&caller, &model, &guide, image)
         })?)
         .map(|r| format!("OFF-STYLE {r}"));
-        let anatomy = match args.anatomy {
-            true => anatomy_twice(&caller, image)?.map(|r| format!("BROKEN {r}")),
+        let broken = match args.integrity {
+            true => integrity(&caller, image)?.map(|r| format!("BROKEN {r}")),
             false => None,
         };
-        Ok(joined(
-            &style.into_iter().chain(anatomy).collect::<Vec<_>>(),
-        ))
+        Ok(joined(&style.into_iter().chain(broken).collect::<Vec<_>>()))
     });
     let mut flagged = 0;
     for (image, outcome) in args.images.iter().zip(outcomes) {
@@ -461,24 +523,54 @@ mod tests {
         assert!(err.to_string().contains("reference_images"), "{err}");
     }
 
-    fn hands(traced: bool, verdict: &str) -> String {
+    fn integrity_reply(count: u32, traced: bool, defects: &str) -> String {
         format!(
-            "```yaml\nhands:\n- owner: Pedro\n  traced: {traced}\n  note: n\n\
-             verdict: {verdict}\nreason: r\n```"
+            "```yaml\nfigures:\n- who: Pedro\n  count: {count}\nhands:\n- owner: Pedro\n  \
+             traced: {traced}\n  note: n\ndefects: {defects}\nverdict: clean\nreason: r\n```"
         )
     }
 
     #[test]
-    fn anatomy_flags_untraced_hands_and_a_broken_verdict() {
-        assert_eq!(parse_anatomy(&hands(true, "clean")).unwrap(), None);
+    fn integrity_fails_on_listed_problems_and_skips_minor_ones() {
+        let check = |count, traced, defects| {
+            parse_integrity(&integrity_reply(count, traced, defects)).unwrap()
+        };
+        assert_eq!(check(1, true, "[]"), None);
         assert_eq!(
-            parse_anatomy(&hands(false, "clean")).unwrap().as_deref(),
-            Some("n")
+            check(2, true, "[]").as_deref(),
+            Some("Pedro appears 2 times")
+        );
+        assert_eq!(check(1, false, "[]").as_deref(), Some("n"));
+        assert_eq!(
+            check(
+                1,
+                true,
+                "[{what: wheel ahead of the nose, severity: breaks}]"
+            )
+            .as_deref(),
+            Some("wheel ahead of the nose")
         );
         assert_eq!(
-            parse_anatomy(&hands(true, "broken")).unwrap().as_deref(),
-            Some("r")
+            check(1, true, "[{what: faint seam, severity: minor}]"),
+            None
         );
-        assert!(parse_anatomy("hands: nope").is_err());
+        assert!(parse_integrity("hands: nope").is_err());
+    }
+
+    #[test]
+    fn either_judge_rejecting_rejects() {
+        let calls = std::cell::Cell::new(0);
+        let failed = either(|| {
+            calls.set(calls.get() + 1);
+            Ok(match calls.get() {
+                2 => vec!["extra hand".to_string()],
+                _ => Vec::new(),
+            })
+        })
+        .unwrap();
+        assert_eq!(failed, vec!["extra hand".to_string()]);
+        assert_eq!(calls.get(), 2);
+        let first_rejects = either(|| Ok(vec!["twin".to_string()])).unwrap();
+        assert_eq!(first_rejects, vec!["twin".to_string()]);
     }
 }

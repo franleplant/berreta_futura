@@ -41,10 +41,11 @@ enum Cmd {
     /// human approves by pointing the cast's `reference:` at the chosen variant)
     CastSheet(art::CastSheetArgs),
     /// Judge an edition's generated candidates against the cast canon and the house style (advisory:
-    /// writes cast-check.yaml and style-check.yaml into the round, badges OFF-MODEL and OFF-STYLE in the showcase)
+    /// writes cast-check.yaml and style-check.yaml into the round, judges scene integrity, badges OFF-MODEL, OFF-STYLE, and BROKEN in the showcase)
     CastCheck(art::CastCheckArgs),
     /// Judge image files with the art gates promote runs: house style against the model sheet
-    /// (two haiku judges) and, with --anatomy, broken hands (two opus judges)
+    /// (two haiku judges) and, with --integrity, broken hands, duplicated characters, and impossible
+    /// scenes (two opus judges, either rejects)
     ArtCheck(gate::ArtCheckArgs),
     /// Write editions/<edition>/source-codes: one QR SVG per source for the web
     /// edition and codes.json with the print fit (run after picking opener art, before render)

@@ -1081,6 +1081,7 @@ struct ShowcaseItem {
     picked: bool,
     verdicts: Vec<MemberVerdict>,
     off_style: Vec<String>,
+    broken: Option<String>,
 }
 
 impl ShowcaseItem {
@@ -1164,6 +1165,7 @@ fn collect_showcase_items(edition_dir: &Path, selected: &[String]) -> Result<Vec
                 picked: false,
                 verdicts: checks.get(file).cloned().unwrap_or_default(),
                 off_style: style.results.get(file).cloned().unwrap_or_default(),
+                broken: integrity_verdict(&round_dir.join(file)),
             });
         }
     }
@@ -1209,6 +1211,7 @@ fn pick_items(edition_dir: &Path, items: &[ShowcaseItem]) -> Result<Vec<Showcase
                     picked: true,
                     verdicts: Vec::new(),
                     off_style: Vec::new(),
+                    broken: None,
                 })
         })
         .collect())
@@ -1541,6 +1544,11 @@ fn showcase_badges(item: &ShowcaseItem, off: &[&str]) -> String {
             "offbadge stylebadge",
             format!("OFF-STYLE: {}", style.join(", ")),
         ),
+        (
+            item.broken.is_some(),
+            "offbadge",
+            "BROKEN: duplicated, deformed, or impossible".to_string(),
+        ),
     ]
     .into_iter()
     .filter(|(shown, _, _)| *shown)
@@ -1559,7 +1567,7 @@ fn showcase_figure(item: &ShowcaseItem, edition_dir: &Path, preview: Option<&Pre
     if item.selected {
         classes.push("selected");
     }
-    if !off.is_empty() || !item.off_style.is_empty() {
+    if !off.is_empty() || !item.off_style.is_empty() || item.broken.is_some() {
         classes.push("offmodel");
     }
     let repo_path = format!("{}/art/{}", edition_dir.display(), item.rel());
@@ -1616,12 +1624,13 @@ fn showcase_figure(item: &ShowcaseItem, edition_dir: &Path, preview: Option<&Pre
          <button data-copy=\"path\">copy path</button></div>\n",
         escape_html(&full)
     );
-    if !item.verdicts.is_empty() || !item.off_style.is_empty() {
+    if !item.verdicts.is_empty() || !item.off_style.is_empty() || item.broken.is_some() {
         let lines: Vec<String> = item
             .verdicts
             .iter()
             .map(|v| format!("{}: {}, {}", v.name, v.verdict, v.reason))
             .chain(item.off_style.iter().map(|f| format!("off style: {f}")))
+            .chain(item.broken.iter().map(|b| format!("broken: {b}")))
             .collect();
         html += &format!(
             "<div class=\"verdicts\">{}</div>\n",
@@ -2529,7 +2538,7 @@ pub fn cast_check_run(args: &CastCheckArgs) -> Result<i32> {
         if !check_round(round_dir, &cast, &license, model)? {
             exit = 1;
         }
-        check_style(round_dir, &cast, &direction_text)?;
+        check_scenes(round_dir, &cast, &direction_text)?;
     }
     let showcase = write_showcase(&edition_dir, &edition_label)?;
     println!("showcase: {}", showcase.display());
@@ -3202,13 +3211,25 @@ fn check_cast(edition_dir: &Path, round_dir: &Path) -> Result<()> {
             &cast_license(&direction)?,
             &ModelSpec::parse("sonnet")?,
         )?;
-        check_style(round_dir, &cast, &direction)?;
+        check_scenes(round_dir, &cast, &direction)?;
     }
     Ok(())
 }
 
-fn check_style(round_dir: &Path, cast: &[CastMember], direction: &str) -> Result<()> {
-    let files: Vec<String> = check_targets(round_dir, cast)?
+fn check_scenes(round_dir: &Path, cast: &[CastMember], direction: &str) -> Result<()> {
+    let files = scene_files(round_dir, cast)?;
+    crate::gate::style_round(
+        round_dir,
+        &files,
+        direction,
+        &ModelSpec::parse(crate::gate::STYLE_JUDGE)?,
+    )?;
+    check_integrity(round_dir, &files);
+    Ok(())
+}
+
+fn scene_files(round_dir: &Path, cast: &[CastMember]) -> Result<Vec<String>> {
+    Ok(check_targets(round_dir, cast)?
         .into_iter()
         .filter(|t| {
             matches!(
@@ -3217,13 +3238,33 @@ fn check_style(round_dir: &Path, cast: &[CastMember], direction: &str) -> Result
             )
         })
         .map(|t| t.file)
-        .collect();
-    crate::gate::style_round(
-        round_dir,
-        &files,
-        direction,
-        &ModelSpec::parse(crate::gate::STYLE_JUDGE)?,
-    )
+        .collect())
+}
+
+fn check_integrity(round_dir: &Path, files: &[String]) {
+    println!(
+        "integrity: judging {} image(s) for broken hands, duplicated characters, and impossible scenes, two opus judges each, either rejects",
+        files.len()
+    );
+    let caller = Caller::new(round_dir);
+    let outcomes = parallel(files, |f| {
+        crate::gate::integrity(&caller, &round_dir.join(f))
+    });
+    for (f, outcome) in files.iter().zip(outcomes) {
+        match outcome {
+            Ok(Some(reason)) => println!("  BROKEN {f}: {reason}"),
+            Ok(None) => {}
+            Err(e) => eprintln!("  integrity {f}: {e:#}"),
+        }
+    }
+}
+
+fn integrity_verdict(image: &Path) -> Option<String> {
+    let cache = image
+        .canonicalize()
+        .ok()?
+        .with_extension(format!("{}.yaml", crate::gate::integrity_key()));
+    serde_norway::from_str::<Option<String>>(&read(&cache).ok()?).ok()?
 }
 
 fn generate_and_finish(
@@ -3259,7 +3300,7 @@ fn generate_and_finish(
         println!("  {} [{}]: {ok} ok, {fail} failed", brief.id, brief.purpose);
     }
     println!(
-        "\nnext:\n  1. off-model, malformed, and off-style candidates are badged in the showcase (cast-check and style-check ran on this round; promote refuses off-style picks)\n  \
+        "\nnext:\n  1. off-model, malformed, off-style, and BROKEN (duplicated characters, broken hands, impossible scenes) candidates are badged in the showcase; promote refuses off-style and broken picks\n  \
          2. the agent picks opener_art.path, tail_art_path, and closing_plates itself (skip badged candidates) and writes them into edition.yaml; \
          the editor picks cover.art_path, cover.endpaper_path, and card_art_path in editions/{edition_label}/art/showcase.html and gives the final ok on all of it; \
          rounds stay local, out of git\n  \

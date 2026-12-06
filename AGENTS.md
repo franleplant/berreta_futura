@@ -106,10 +106,13 @@ files.
   `edition.yaml`.
 - Art gates: each round badges OFF-MODEL (cast-check) and OFF-STYLE
   (`direction.style_check` in the art direction, `prompts/style-check.md`, two
-  haiku judges against the model sheet; a fail answer from both flags); promote
-  refuses picks that fail anatomy (two opus judges) or style. `mag art-check
-  <images>... [--anatomy]` runs the same judges on any files; `mag cast-check
-  NNN [--round <stamp>|all]` re-checks a round and rebuilds the showcase.
+  haiku judges against the model sheet; a fail answer from both flags) and
+  BROKEN (integrity: untraced hands, a character drawn twice, impossible scenes
+  such as misplaced wheels or a body through a table; two opus judges, either
+  rejects, minor defects pass); promote refuses broken or off-style picks.
+  `mag art-check <images>... [--integrity]` runs the same judges on any files;
+  `mag cast-check NNN [--round <stamp>|all]` re-checks a round and rebuilds the
+  showcase.
 - Filler art never repeats within an edition (two variants of one brief count as
   a repeat). Cover art carries no baked-in masthead or cover lines; layout owns
   all typography.
