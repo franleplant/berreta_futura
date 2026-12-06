@@ -46,7 +46,8 @@ static LATEX_BIBLIOGRAPHY: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r#"(?is)<section\b[^>]*class="[^"]*\bltx_bibliography\b[^"]*"[^>]*>.*?</section>"#)
         .unwrap()
 });
-static HTML_TAG: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?s)<[^>]*>").unwrap());
+static HTML_TAG: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r#"(?s)<(?:[^>"']|"[^"]*"|'[^']*')*>"#).unwrap());
 static HTML_COMMENT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?s)<!--.*?-->").unwrap());
 static FIGCAPTION: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?s)<figcaption\b[^>]*>.*?</figcaption>").unwrap());
@@ -54,6 +55,7 @@ static DATA_URI_SRC: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r#"(?s)\bsrc="data:[^"]*""#).unwrap());
 static SRC_ATTR: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"\bsrc="([^"]*)""#).unwrap());
 static SUP_SUB_TAG: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)</?(?:sup|sub)>").unwrap());
+static CAMEL_HUMP: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"([a-z])([A-Z])").unwrap());
 static FIGURE_BLOCK: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?is)<figure\b.*?</figure>").unwrap());
 static BLANK_LINE_RUN: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\n{3,}").unwrap());
@@ -102,13 +104,14 @@ const ORDER_TOLERANCE: usize = 0;
 const GAP_WORD_LIMIT: usize = 200;
 const EDGE_WORD_LIMIT: usize = 120;
 const EDGE_PARAGRAPH_WORDS: usize = 30;
-const CHROME_MARKERS: [&str; 9] = [
+const CHROME_MARKERS: [&str; 10] = [
     "author",
     "authors",
     "bio",
     "comment",
     "comments",
     "disclaimer",
+    "discussion",
     "newsletter",
     "related",
     "share",
@@ -593,11 +596,14 @@ fn is_chrome(el: scraper::ElementRef) -> bool {
         value.attr("class"),
         value.attr("id"),
         value.attr("data-testid"),
+        value.attr("data-target"),
     ]
     .into_iter()
     .flatten()
     .any(|v| {
-        v.to_lowercase()
+        CAMEL_HUMP
+            .replace_all(v, "$1 $2")
+            .to_lowercase()
             .split(|c: char| c == '-' || c == '_' || c.is_whitespace())
             .any(|t| CHROME_MARKERS.contains(&t))
     });
@@ -2019,6 +2025,22 @@ mod tests {
         assert!(!page.contains(r#"<img src="https://s.test/hero.jpg">"#));
         assert!(!page.contains("tweet") && !page.contains("socials") && !page.contains("Link"));
         assert!(page.contains("Body text.") && page.contains("chart.png"));
+    }
+
+    #[test]
+    fn a_camel_case_discussion_widget_is_chrome() {
+        let doc = scraper::Html::parse_fragment(
+            r#"<div data-target="DiscussionEvents"><p>a comment</p></div>"#,
+        );
+        let sel = scraper::Selector::parse("div").unwrap();
+        assert!(is_chrome(doc.select(&sel).next().unwrap()));
+    }
+
+    #[test]
+    fn a_quoted_attribute_holding_markup_stays_inside_its_tag() {
+        let html =
+            r#"<div data-props="{&quot;html&quot;:&quot;&lt;p>a comment&lt;/p>&quot;}">Body</div>"#;
+        assert_eq!(HTML_TAG.replace_all(html, "").trim(), "Body");
     }
 
     #[test]
