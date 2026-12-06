@@ -53,6 +53,9 @@ static FIGCAPTION: LazyLock<Regex> =
 static DATA_URI_SRC: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r#"(?s)\bsrc="data:[^"]*""#).unwrap());
 static SRC_ATTR: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"\bsrc="([^"]*)""#).unwrap());
+static SUP_SUB_TAG: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)</?(?:sup|sub)>").unwrap());
+static FIGURE_BLOCK: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?is)<figure\b.*?</figure>").unwrap());
 static BLANK_LINE_RUN: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\n{3,}").unwrap());
 static PRE_BLOCK: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?is)<pre\b[^>]*>(.*?)</pre>").unwrap());
@@ -85,7 +88,7 @@ static MD_LINK: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(`[^`\n]*`)|\[([^\]]*)\]\((?:[^()\s]|\([^()\s]*\))*\)").unwrap());
 static MD_IMAGE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"!\[([^\]]*)\]\([^)]*\)").unwrap());
 static REMOTE_MD_IMAGE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"!\[[^\]]*\]\((https?://[^)\s]+)\)").unwrap());
+    LazyLock::new(|| Regex::new(r"!\[[^\]]*\]\(((?:https?|file)://[^)\s]+)\)").unwrap());
 static MD_IMAGE_TARGET: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"!\[[^\]]*\]\(([^)]+)\)").unwrap());
 
@@ -644,6 +647,25 @@ fn article_paragraphs(html: &str) -> Vec<String> {
         .collect()
 }
 
+fn svg_chart_figures(html: &str) -> usize {
+    FIGURE_BLOCK
+        .find_iter(html)
+        .map(|m| m.as_str().to_lowercase())
+        .filter(|f| f.contains("<svg") && f.contains("<text") && !f.contains("<img"))
+        .count()
+}
+
+fn warn_svg_charts(html: &str) {
+    let n = svg_chart_figures(html);
+    if n > 0 {
+        println!(
+            "  warning: {n} figures are inline SVG charts and capture drops them; screenshot each \
+             one, replace its <svg> with <img src=\"file:///abs/path.png\">, and re-run with \
+             --refresh <id> --html <file>"
+        );
+    }
+}
+
 fn page_for_model(html: &str) -> String {
     let mut s = strip_sr_only(html);
     for tag in ["script", "style", "svg", "noscript", "head"] {
@@ -1128,8 +1150,9 @@ fn fidelity_gate(
 }
 
 fn unlink(markdown: &str) -> String {
+    let markdown = SUP_SUB_TAG.replace_all(markdown, "");
     MD_LINK
-        .replace_all(markdown, |c: &regex::Captures| {
+        .replace_all(&markdown, |c: &regex::Captures| {
             c.get(1).or(c.get(2)).map_or("", |m| m.as_str()).to_string()
         })
         .into_owned()
@@ -1826,6 +1849,7 @@ pub fn run(args: &CaptureArgs) -> Result<i32> {
     }
 
     write_raw(pdf.as_ref(), &html, &sid)?;
+    warn_svg_charts(&html);
 
     let (extraction, model_cost) = match pre_extraction {
         Some(e) => {
@@ -1939,6 +1963,7 @@ fn refresh(args: &CaptureArgs, sid: &str) -> Result<i32> {
     let record: SourceRecord = read_spec(&src_dir.join("record.yaml"))?;
     let (pdf, html, pre_extraction) = resolve_input(args.html.as_deref(), &record.url)?;
     write_raw(pdf.as_ref(), &html, sid)?;
+    warn_svg_charts(&html);
     let extraction = match pre_extraction {
         Some(e) => e,
         None => transcribe(&html, &record.url, sid, spec)?.0,
@@ -1994,6 +2019,20 @@ mod tests {
         assert!(!page.contains(r#"<img src="https://s.test/hero.jpg">"#));
         assert!(!page.contains("tweet") && !page.contains("socials") && !page.contains("Link"));
         assert!(page.contains("Body text.") && page.contains("chart.png"));
+    }
+
+    #[test]
+    fn superscript_tags_do_not_count_against_verbatim_prose() {
+        assert_eq!(
+            unlink("level is 2<sup>128</sup> for [ML-DSA](https://x.test)"),
+            "level is 2128 for ML-DSA"
+        );
+    }
+
+    #[test]
+    fn inline_svg_charts_in_figures_are_counted() {
+        let html = r#"<figure><svg><text>0.7</text></svg></figure><figure><img src="a.png"><svg><text>x</text></svg></figure><figure><svg><path/></svg></figure>"#;
+        assert_eq!(svg_chart_figures(html), 1);
     }
 
     #[test]
