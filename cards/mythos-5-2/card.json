@@ -53,6 +53,13 @@
     "score": "75.3",
     "unit": "%"
   },
+  "eval": {
+    "index": "AA Index v5.0.2",
+    "score": "64.8",
+    "effort": "Max",
+    "slug": "claude-fable-5-2",
+    "fetched": "2026-12-07"
+  },
   "flavor": {
     "quote": "Mythos 5.2 roughly doubled the vulnerability discovery metrics of Mythos 5.1 across respective scanning campaigns.",
     "who": "Brian Grinstead, Mozilla"
