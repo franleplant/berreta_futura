@@ -1902,9 +1902,9 @@
   anthropic: (frame: rgb("#b0623c"), deep: rgb("#5e2a14"), plate: rgb("#f4e6d6"), pip: rgb("#eab896")),
   openai: (frame: rgb("#34448a"), deep: rgb("#141a3a"), plate: rgb("#e4e8f4"), pip: rgb("#b4bfea")),
   google: (frame: rgb("#2f7350"), deep: rgb("#143522"), plate: rgb("#e2efe6"), pip: rgb("#a8d4b8")),
-  meta: (frame: rgb("#56408f"), deep: rgb("#24183f"), plate: rgb("#ebe5f4"), pip: rgb("#c4b5e6")),
+  meta: (frame: rgb("#1c66ba"), deep: rgb("#0a2952"), plate: rgb("#e0ecfa"), pip: rgb("#a4c8f0")),
   zai: (frame: rgb("#1d6f86"), deep: rgb("#0b2e38"), plate: rgb("#dcedf2"), pip: rgb("#9fcfdd")),
-  qwen: (frame: rgb("#8f2d47"), deep: rgb("#42111f"), plate: rgb("#f4e4e8"), pip: rgb("#e3aebc")),
+  qwen: (frame: rgb("#5c48ad"), deep: rgb("#23184d"), plate: rgb("#ebe7f7"), pip: rgb("#c3b9ea")),
   other: (frame: rgb("#5b6470"), deep: rgb("#24292f"), plate: rgb("#e8eaec"), pip: rgb("#bcc3cb")),
 )
 
