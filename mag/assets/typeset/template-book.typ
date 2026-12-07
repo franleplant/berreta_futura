@@ -1904,12 +1904,15 @@
   google: (frame: rgb("#2f7350"), deep: rgb("#143522"), plate: rgb("#e2efe6"), pip: rgb("#a8d4b8")),
   meta: (frame: rgb("#56408f"), deep: rgb("#24183f"), plate: rgb("#ebe5f4"), pip: rgb("#c4b5e6")),
   zai: (frame: rgb("#1d6f86"), deep: rgb("#0b2e38"), plate: rgb("#dcedf2"), pip: rgb("#9fcfdd")),
+  qwen: (frame: rgb("#8f2d47"), deep: rgb("#42111f"), plate: rgb("#f4e4e8"), pip: rgb("#e3aebc")),
   other: (frame: rgb("#5b6470"), deep: rgb("#24292f"), plate: rgb("#e8eaec"), pip: rgb("#bcc3cb")),
 )
 
 #let mc-palette(lab, dir) = {
-  let key = ("anthropic", "openai", "google", "meta", "zai").find(k => lower(lab).replace(" ", "").replace(".", "").contains(k))
-  let logo(part) = if key in (none, "zai") { none } else { dir + "/" + key + "-" + part + ".svg" }
+  let norm = lower(lab).replace(" ", "").replace(".", "")
+  let key = ("anthropic", "openai", "google", "meta", "zai", "qwen").find(k => norm.contains(k))
+  let key = if key == none and norm.contains("alibaba") { "qwen" } else { key }
+  let logo(part) = if key in (none, "zai", "qwen") { none } else { dir + "/" + key + "-" + part + ".svg" }
   (..MC-LABS.at(if key == none { "other" } else { key }), mark: logo("mark"), wm: logo("mark-wm"), name: lab)
 }
 
