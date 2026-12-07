@@ -85,3 +85,9 @@ articles:
   content_mode: article
   source_ids:
   - getting-claude-to-learn-my-taste-using-projects-3feb3a34
+- id: welcome-qwen-4-cutting-edge-intelligence-on-devi
+  title: 'Welcome Qwen 4: Cutting-edge intelligence on-device'
+  author: merve, Adina Yakefu, Pedro Cuenca, Albert Villanova del Moral, Jun Kim, Anton Vlasjuk, Xuan-Son Nguyen, ben burtenshaw, Aritra Roy Gosthipaty, Alvaro Bartolome
+  content_mode: model_card
+  source_ids:
+  - welcome-qwen-4-cutting-edge-intelligence-on-devi-5eca8860

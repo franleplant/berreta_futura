@@ -1,0 +1,53 @@
+{
+  "name": "Qwen4-35B-A3B",
+  "model_id": "Qwen/Qwen4-35B-A3B",
+  "lab": "Alibaba Qwen Team",
+  "cost": [],
+  "type_line": {
+    "kind": "Open-weight Model",
+    "roles": [
+      "Agent",
+      "Coder"
+    ]
+  },
+  "traits": [
+    "Mixture-of-Experts model with ~3.8B of ~35B parameters active per token.",
+    "Takes native text, image, and video inputs and produces text output.",
+    "Brings the hybrid design previewed in Qwen3.8-Flash-Next into production."
+  ],
+  "effort": [
+    "xhigh",
+    "high",
+    "low",
+    "off"
+  ],
+  "advice": [
+    {
+      "key": "Use it for",
+      "value": "local setups"
+    },
+    {
+      "key": "Tip",
+      "value": "enable MTP speculative decoding with 3 draft tokens in llama.cpp"
+    }
+  ],
+  "strength": "Web animations, slide decks and scene generation",
+  "weakness": "Base model passed 4/12 CyberDefense Bench tasks",
+  "resistance": null,
+  "benchmark": null,
+  "eval": {
+    "index": "AA Index v5.0.2",
+    "score": "24.7",
+    "effort": "Xhigh",
+    "slug": "qwen4-35b-a3b",
+    "fetched": "2026-12-06"
+  },
+  "flavor": null,
+  "released": "2026-12-04",
+  "art_briefs": [
+    "Seen from far below, a towering figure of translucent pearl light strides barefoot across a sea of dawn clouds, both arms flung wide. From its open palms pour newborn mountain ranges, snowy ridges unfurling forward like a cape in the wind as it walks. Its calm face is turned toward the horizon, hair streaming into vapor. Huge peach and rose sunrise light, cool slate-blue shadows in the valleys below, sweeping diagonal composition, bold simple shapes readable from across a room.",
+    "In a vast dark hall, a slender figure made of woven teal and amber ribbons stands mid-gesture, conducting a flight of blank glowing rectangular panels that fan out around it like a giant deck of cards. Each panel holds only pure colour and simple geometric shapes, sliding and tumbling in graceful arcs. The figure leans forward on one leg, one hand lifting a panel into place, face lit warmly from below. Straight-on view, deep black background, crisp graphic silhouettes.",
+    "Viewed from directly overhead, a robed figure of polished obsidian and gold filigree stands at the centre of an enormous circular floor ringed by hundreds of dark arched doorways. Eight doorways blaze with molten gold light, and the figure's two outstretched arms cast golden paths toward them across the floor, while one steady beam runs to a single central pillar. Its face gazes upward toward the viewer. Deep violet and indigo surroundings, radiant gold accents, strong radial symmetry.",
+    "At dusk on an endless plain of smooth pebbles stretching to the horizon, a tall figure with skin like weathered copper and eyes of pale green fire kneels on one knee, reaching back over its shoulder. From a scattered handful of distant pebbles, thin emerald threads of light rise and gather into its outstretched hand, while countless others stay dark. Low side view, long shadows, burnt orange sky fading to deep green, the figure filling the left half of the frame."
+  ]
+}

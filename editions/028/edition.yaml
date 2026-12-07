@@ -23,7 +23,7 @@ cover:
   headline: What Could Possibly Go Wrong?
   deck: Durable execution, GPU-speed TLA+ and Stateright, AWS bug hunting and provable agent policies, Snap's two-identity gateway, Laravel and Strands go Rust, Claude in your own data center, branching databases, and post-quantum signatures that still hold
   back_text: 'Pop quiz: the message arrived twice, the server rebooted, and the clock says yesterday. List every possible outcome. Pencils down at the heat death of the universe.'
-  art_path: editions/028/art/picks/cover-banana-tightrope-v1.jpg # placeholder for proof renders; editor picks the cover in art/showcase.html
+  art_path: editions/028/art/picks/cover-watermelon-beetle-v1.jpg
 articles:
 - id: the-definitive-guide-to-durable-execution
   title: The definitive guide to Durable Execution
@@ -227,10 +227,10 @@ articles:
   #   anchor: Owners build their own servers
   #   layout: evidence_band
   opener_art:
-    path: editions/028/art/picks/opener-gateway-two-stamps-v2.jpg
-    alt_text: 'Flopaz checks the stamps on Pedro''s and Maro''s hands with a magnifying glass before opening the gate.'
+    path: editions/028/art/picks/opener-gateway-torn-ticket-v1.jpg
+    alt_text: 'At a garden gate, Pedro and Maro each hold one half of a torn ticket while Flopaz checks that the halves match.'
     credit: Illustration generated for this edition.
-  tail_art_path: editions/028/art/picks/tail-gateway-path-through-v1.jpg
+  tail_art_path: editions/028/art/picks/tail-gateway-through-in-profile-v1.jpg
 - id: introducing-laravel-rust
   title: Introducing Laravel Rust
   short_title: Laravel Rust
@@ -243,10 +243,10 @@ articles:
   - introducing-laravel-rust-04bc2339
   manuscript: editions/028/articles/introducing-laravel-rust.md
   opener_art:
-    path: editions/028/art/picks/opener-laravel-rust-iron-wheels-v1.jpg
-    alt_text: 'Maro and Flopaz fit new iron wheels to a wooden kart while Pedro sits at the wheel and an old wheel lies on the ground.'
+    path: editions/028/art/picks/opener-laravel-rust-iron-spade-v2.jpg
+    alt_text: 'Pedro and Maro hold up a shining new iron spade beside an old worn one while Flopaz looks on.'
     credit: Illustration generated for this edition.
-  tail_art_path: editions/028/art/picks/tail-laravel-rust-kart-roll-v1.jpg
+  tail_art_path: editions/028/art/picks/tail-laravel-rust-spade-digs-v2.jpg
 - id: aws-bets-formal-logic-can-keep-ai-agents-in-line
   title: AWS Bets Formal Logic Can Keep AI Agents in Line
   short_title: Formal Logic Can Keep AI Agents in Line
@@ -355,8 +355,8 @@ articles:
   #   anchor: 'What''s still missing'
   #   layout: column_plate
   opener_art:
-    path: editions/028/art/picks/opener-database-cuttings-v1.jpg
-    alt_text: 'Pedro waters, Flopaz snips cuttings from a big plant, and Maro pots them in small pots.'
+    path: editions/028/art/picks/opener-database-branch-cuttings-v1.jpg
+    alt_text: 'Flopaz snips a cutting from a big potted plant, Maro sets cuttings into small pots, and Pedro waters them.'
     credit: Illustration generated for this edition.
   tail_art_path: editions/028/art/picks/tail-database-windowsill-v2.jpg
 - id: post-quantum-cryptography-is-still-safe
@@ -517,8 +517,6 @@ closing_plates:
   art_path: editions/028/art/picks/closing-odd-poppy-v1.jpg
 - title: 'False Start'
   art_path: editions/028/art/picks/closing-false-start-v1.jpg
-- title: 'Ask the Oracle'
-  art_path: editions/028/art/picks/closing-ask-the-oracle-v1.jpg
 - title: 'Cloud, Tucked In'
   art_path: editions/028/art/picks/closing-cloud-tucked-in-v1.jpg
 - title: 'The Forged Plane'

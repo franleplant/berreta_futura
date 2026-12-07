@@ -44,6 +44,16 @@ _Collecting: `014` (8 queued)._
 
 _Collecting: `013` (7 queued)._
 
+## Welcome Qwen 4: Cutting-edge intelligence on-device — merve, Adina Yakefu, Pedro Cuenca, Albert Villanova del Moral, Jun Kim, Anton Vlasjuk, Xuan-Son Nguyen, ben burtenshaw, Aritra Roy Gosthipaty, Alvaro Bartolome
+
+- ID: `welcome-qwen-4-cutting-edge-intelligence-on-devi-5eca8860`
+- Source: https://huggingface.co/blog/qwen4
+- Published: 2026-12-04
+- Captured: 2026-12-06T12:58:42Z
+- Release: queued for `027`
+
+Hugging Face announces day-0 support for Alibaba Qwen's Qwen4-35B-A3B, a multimodal MoE model with a 1M token context window, and walks through its architecture, benchmarks, inference options, a TRL reinforcement learning recipe for cyber defense, demos, and cloud deployments.
+
 ## Model Checking: Use Stateright to Formally Verify Raft Lite — Liangrun Da
 
 - ID: `model-checking-use-stateright-to-formally-verify-d1d636e4`

@@ -23,7 +23,7 @@ cover:
   headline: The Sorcerer's Apprentices
   deck: A harness with one tool, memory as a searchable log, two labs on pacing the frontier, a 45-VM factory, a bug-hunting benchmark, the case for 30x ambition, and the understanding nobody paid for
   back_text: 'Rule one: hand it the broom. Rule two: count the buckets every hour.'
-  art_path: editions/027/art/picks/cover-striding-broom-v1.jpg # placeholder for proof renders; editor picks the cover in art/showcase.html
+  art_path: editions/027/art/picks/cover-striding-broom-v1.jpg
 articles:
 - id: freehand-the-bitter-lesson-comes-to-agent-harnes
   title: 'Freehand: The Bitter Lesson Comes to Agent Harnesses'
@@ -89,7 +89,7 @@ articles:
     path: editions/027/art/picks/opener-measuring-growth-chart-v2.jpg
     alt_text: 'Pedro and Flopaz mark Maro''s height against a door frame with a tape measure and a pencil.'
     credit: Illustration generated for this edition.
-  tail_art_path: editions/027/art/picks/tail-measuring-wheel-path-v1.jpg
+  tail_art_path: editions/027/art/picks/tail-measuring-wheel-path-v2.jpg
 - id: 45-vms-and-1-500-pull-requests
   title: 45 VMs and 1,500 Pull Requests
   short_title: 45 VMs and 1,500 Pull Requests
@@ -317,10 +317,10 @@ articles:
   - get-in-losers-we-re-building-ai-60d13be1
   manuscript: editions/027/articles/get-in-losers-we-re-building-ai.md
   opener_art:
-    path: editions/027/art/picks/opener-get-in-homemade-computer-v2.jpg
-    alt_text: 'Flopaz, Pedro and Maro open up a glowing homemade computer case and work on it with a screwdriver.'
+    path: editions/027/art/picks/opener-get-in-soapbox-racer-v1.jpg
+    alt_text: 'Pedro sits at the wheel of a homemade wooden cart, waving the others aboard, while Flopaz tightens a wheel and Maro pushes from behind.'
     credit: Illustration generated for this edition.
-  tail_art_path: editions/027/art/picks/tail-get-in-wagon-ride-v1.jpg
+  tail_art_path: editions/027/art/picks/tail-get-in-painting-the-stripe-v1.jpg
 - id: people-must-remain-in-control-of-the-future
   title: People must remain in control of the future
   short_title: People must remain in control
@@ -333,10 +333,10 @@ articles:
   - people-must-remain-in-control-of-the-future-f0ce5b4c
   manuscript: editions/027/articles/people-must-remain-in-control-of-the-future.md
   opener_art:
-    path: editions/027/art/picks/opener-control-rowboat-v1.jpg
-    alt_text: 'Pedro rows a red boat with Maro aboard while Flopaz holds up a compass to steer.'
+    path: editions/027/art/picks/opener-control-track-switch-v2.jpg
+    alt_text: 'Pedro pulls a track switch lever while Flopaz points the way ahead and Maro pushes a small cart toward the fork.'
     credit: Illustration generated for this edition.
-  tail_art_path: editions/027/art/picks/tail-control-landing-v2.jpg
+  tail_art_path: editions/027/art/picks/tail-control-buffer-stop-v1.jpg
 - id: ai-is-now-smarter-than-me
   title: AI is Now Smarter than Me
   short_title: AI is Now Smarter than Me
@@ -593,6 +593,53 @@ articles:
     alt_text: 'Pedro holds up two colour swatches, Maro keeps a stack of notes, and Flopaz paints the chosen coral on an easel.'
     credit: Illustration generated for this edition.
   tail_art_path: editions/027/art/picks/tail-taste-garden-mural-v1.jpg
+- id: welcome-qwen-4-cutting-edge-intelligence-on-devi
+  title: 'Welcome Qwen 4: Cutting-edge intelligence on-device'
+  short_title: Welcome Qwen 4
+  display_emphasis: Qwen 4
+  opener_variant: stepped_title
+  author: merve, Adina Yakefu, Pedro Cuenca, Albert Villanova del Moral, Jun Kim, Anton Vlasjuk, Xuan-Son Nguyen, ben burtenshaw, Aritra Roy Gosthipaty, Alvaro Bartolome
+  author_note: ''
+  content_mode: model_card
+  source_ids:
+  - welcome-qwen-4-cutting-edge-intelligence-on-devi-5eca8860
+  manuscript: editions/027/articles/welcome-qwen-4-cutting-edge-intelligence-on-devi.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: welcome-qwen-4-cutting-edge-intelligence-on-devi-5eca8860
+    path: media/001.png
+    caption: Qwen4-35B-A3B architecture showing text and vision inputs, sparse attention, gated residual connections, and expert routing."
+    alt_text: Qwen4-35B-A3B architecture showing text and vision inputs, sparse attention, gated residual connections, and expert routing."
+    anchor: The architecture
+    layout: evidence_band
+  - id: figure-2
+    source_id: welcome-qwen-4-cutting-edge-intelligence-on-devi-5eca8860
+    path: media/002.png
+    caption: Eight Frontier List benchmarks comparing Qwen4-35B-A3B, Qwen3.8-Flash-Next, Qwen3.8-27B, and Inkling2 Mini.
+    alt_text: Eight Frontier List benchmarks comparing Qwen4-35B-A3B, Qwen3.8-Flash-Next, Qwen3.8-27B, and Inkling2 Mini.
+    anchor: The architecture
+    layout: evidence_band
+  - id: figure-3
+    source_id: welcome-qwen-4-cutting-edge-intelligence-on-devi-5eca8860
+    path: media/003.png
+    caption: Alert triage training loop in which Qwen4 with LoRA samples replies, a verifier checks labels and evidence, and GRPO updates the adapter.
+    alt_text: Alert triage training loop in which Qwen4 with LoRA samples replies, a verifier checks labels and evidence, and GRPO updates the adapter.
+    anchor: Reinforcement learning for cyber defense
+    layout: compact_band
+  # - id: figure-4
+  #   source_id: welcome-qwen-4-cutting-edge-intelligence-on-devi-5eca8860
+  #   path: media/004.png
+  #   caption: Qwen4-35B-A3B Pi v3 mean rollout reward by optimizer update, with a slightly rising trend through update 122.
+  #   alt_text: Qwen4-35B-A3B Pi v3 mean rollout reward by optimizer update, with a slightly rising trend through update 122.
+  #   anchor: Training reward and cyber evaluation
+  #   layout: evidence_band
+  cards:
+  - path: editions/027/articles/welcome-qwen-4-cutting-edge-intelligence-on-devi.card.json
+    art_path: editions/027/art/picks/card-welcome-qwen-4-cutting-edge-intelligence-on-devi-2-v1.jpg # placeholder for proof renders; editor picks the card art in art/showcase.html
+  tail_art_path: editions/027/art/picks/tail-qwen4-screen-glow-reading-v1.jpg
 tail_art_fit: contain
 closing_plates:
 - title: 'One-Spoon Band'

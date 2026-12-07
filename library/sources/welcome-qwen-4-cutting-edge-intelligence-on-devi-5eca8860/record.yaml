@@ -1,0 +1,9 @@
+id: welcome-qwen-4-cutting-edge-intelligence-on-devi-5eca8860
+title: 'Welcome Qwen 4: Cutting-edge intelligence on-device'
+author: 'merve, Adina Yakefu, Pedro Cuenca, Albert Villanova del Moral, Jun Kim, Anton Vlasjuk, Xuan-Son Nguyen, ben burtenshaw, Aritra Roy Gosthipaty, Alvaro Bartolome'
+url: https://huggingface.co/blog/qwen4
+site: 'huggingface.co'
+captured_at: '2026-12-06T12:58:42Z'
+published_at: '2026-12-04'
+tags: []
+synopsis: 'Hugging Face announces day-0 support for Alibaba Qwen''s Qwen4-35B-A3B, a multimodal MoE model with a 1M token context window, and walks through its architecture, benchmarks, inference options, a TRL reinforcement learning recipe for cyber defense, demos, and cloud deployments.'
