@@ -1,0 +1,49 @@
+{
+  "name": "Muse Wonder",
+  "model_id": null,
+  "lab": "Meta",
+  "cost": [],
+  "type_line": {
+    "kind": "Frontier Model",
+    "roles": [
+      "Agent",
+      "Coder"
+    ]
+  },
+  "traits": [
+    "Tries alternative approaches, works through blockers, and adapts to new information.",
+    "Asks for clarification when needed and checks in before taking important actions."
+  ],
+  "effort": [
+    "max"
+  ],
+  "advice": [
+    {
+      "key": "Use it for",
+      "value": "personal and professional agentic tasks"
+    }
+  ],
+  "strength": "Long-running software projects",
+  "weakness": "From-scratch programming trails Claude Opus 5.5",
+  "resistance": "CBRN and cyber misuse",
+  "benchmark": {
+    "name": "MemoryBench",
+    "score": "85.6",
+    "unit": "%"
+  },
+  "eval": {
+    "index": "AA Index v5.0.2",
+    "score": "43.7",
+    "effort": "Max",
+    "slug": "muse-wonder",
+    "fetched": "2026-12-07"
+  },
+  "flavor": null,
+  "released": "2026-10-12",
+  "art_briefs": [
+    "A living giant of translucent cobalt glass, with a luminous face, two arms and two legs, bends over a miniature kitchen suspended in darkness. One hand lifts a flat picture of a tomato; the other draws its solid counterpart into the playable kitchen, where chunky counters snap together. Low viewpoint, entire figure filling the canvas, bent knees framing the tiny world. Electric blue and tangerine light, broad painterly shapes, a single dramatic diagonal. No writing or symbols.",
+    "Seen obliquely from above, a long-limbed being of incandescent coral and braided sunlight bounds across a deep green landscape. Its upturned face, two arms and two legs remain clearly visible; its body dominates the painting. One hand draws a bright running route around a flooded hollow while the other gathers an earlier route into a glowing coil, adapting remembered preferences to changed terrain. Warm dawn light, sweeping movement, three simple landscape masses, no markings or typography.",
+    "A floating being of living ivory silk fills a deserted wedding hall, facing the viewer with a pearl-lit face, two extended arms and two dangling legs. Between its hands, a few empty chairs glide into compatible groups around two round tables; paired ribbons connect selected seats. One palm pauses upright before the final chair settles, suggesting a deliberate check before commitment. Symmetrical full-body composition, plum shadows and soft rose candlelight, vast quiet spaces, no text or decorative emblems.",
+    "In strict side view, a muscular being of flowing black mercury kneels inside a cavernous amber workshop, its expressive molten face and both arms and legs visible. It braces a vast looping mechanism with one hand while replacing a broken joint with the other. Several discarded joint shapes lie below; a continuous green pulse finally crosses the repaired span, evoking sustained software testing and revision. Hard horizontal furnace light, ochre and charcoal, monumental silhouette, no inscriptions or screens."
+  ]
+}
