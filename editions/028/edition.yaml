@@ -24,6 +24,7 @@ cover:
   deck: Durable execution, GPU-speed TLA+ and Stateright, AWS bug hunting and provable agent policies, Snap's two-identity gateway, Laravel and Strands go Rust, Claude in your own data center, branching databases, and post-quantum signatures that still hold
   back_text: 'Pop quiz: the message arrived twice, the server rebooted, and the clock says yesterday. List every possible outcome. Pencils down at the heat death of the universe.'
   art_path: editions/028/art/picks/cover-watermelon-beetle-v1.jpg
+  endpaper_path: editions/028/art/picks/endpaper-seed-scales-ladybug-v1.jpg
 articles:
 - id: the-definitive-guide-to-durable-execution
   title: The definitive guide to Durable Execution
@@ -163,7 +164,7 @@ articles:
   #   anchor: Laws, models, and histories
   #   layout: evidence_band
   opener_art:
-    path: editions/028/art/picks/opener-oracles-two-towers-v2.jpg
+    path: editions/028/art/picks/opener-oracles-two-towers-v1.jpg
     alt_text: 'Pedro compares Maro''s tall tower of stacked bowls with a short stack while Flopaz watches.'
     credit: Illustration generated for this edition.
   tail_art_path: editions/028/art/picks/tail-oracles-matching-bowls-v1.jpg

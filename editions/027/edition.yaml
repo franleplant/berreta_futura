@@ -24,6 +24,7 @@ cover:
   deck: A harness with one tool, memory as a searchable log, two labs on pacing the frontier, a 45-VM factory, a bug-hunting benchmark, the case for 30x ambition, and the understanding nobody paid for
   back_text: 'Rule one: hand it the broom. Rule two: count the buckets every hour.'
   art_path: editions/027/art/picks/cover-striding-broom-v1.jpg
+  endpaper_path: editions/027/art/picks/endpaper-bucket-washing-lines-v1.jpg
 articles:
 - id: freehand-the-bitter-lesson-comes-to-agent-harnes
   title: 'Freehand: The Bitter Lesson Comes to Agent Harnesses'
@@ -638,7 +639,7 @@ articles:
   #   layout: evidence_band
   cards:
   - path: editions/027/articles/welcome-qwen-4-cutting-edge-intelligence-on-devi.card.json
-    art_path: editions/027/art/picks/card-welcome-qwen-4-cutting-edge-intelligence-on-devi-2-v1.jpg # placeholder for proof renders; editor picks the card art in art/showcase.html
+    art_path: editions/027/art/picks/card-welcome-qwen-4-cutting-edge-intelligence-on-devi-3-v1.jpg
   tail_art_path: editions/027/art/picks/tail-qwen4-screen-glow-reading-v1.jpg
 tail_art_fit: contain
 closing_plates:
