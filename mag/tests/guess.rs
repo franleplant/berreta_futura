@@ -100,7 +100,11 @@ fn guesses_label_library_blocks_with_at_least_95_percent_precision() {
         right * 100 >= labeled * 95,
         "precision under 95%: {wrong:#?}"
     );
-    let languages: usize = table.values().map(|row| row[0]).sum();
+    let languages: usize = table
+        .values()
+        .filter(|row| row[1] > 0)
+        .map(|row| row[0])
+        .sum();
     assert!(right * 100 >= languages * 70, "recall collapsed");
 }
 

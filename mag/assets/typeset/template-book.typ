@@ -598,8 +598,9 @@
   let size = d.spine.dot_mm * 72 / 25.4
   let hinge = x + out * d.spine.hinge_mm * 72 / 25.4
   for y in (0, COVER-H - 2 * size) {
-    cover-put(x - size / 2, y, ellipse(width: size * 1pt, height: 2 * size * 1pt, fill: rgb(d.color.paper), stroke: none))
-    cover-put(hinge - size / 2, y, ellipse(width: size * 1pt, height: 2 * size * 1pt, fill: rgb(d.color.paper), stroke: 0.2pt + rgb(d.color.ink)))
+    for at in (x, hinge) {
+      cover-put(at - size / 2, y, ellipse(width: size * 1pt, height: 2 * size * 1pt, fill: rgb(d.color.paper), stroke: none))
+    }
   }
 }
 
