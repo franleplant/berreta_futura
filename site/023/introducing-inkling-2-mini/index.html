@@ -12,7 +12,7 @@
 <meta property="og:description" content="Today we are releasing Inkling 2 Mini, a fast, open-weights model small enough to run on your laptop. It is a looped transformer: the middle layers run three times for every token, so the model can…">
 <meta property="og:url" content="https://berreta.franleplant.com/023/introducing-inkling-2-mini/">
 <meta property="og:type" content="article">
-<meta property="og:image" content="https://berreta.franleplant.com/img/a70897580b587cb3-1512.jpg">
+<meta property="og:image" content="https://berreta.franleplant.com/img/a02a8c61641f450a-1512.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" type="application/atom+xml" title="Berreta Futura" href="https://berreta.franleplant.com/feed.xml">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
@@ -32,7 +32,7 @@
 <p class="source"><a href="https://thinkingmachines.ai/news/inkling-2-mini/">Read the original <span>thinkingmachines.ai</span></a></p>
 </header>
 <p class="standfirst">Today we are releasing Inkling 2 Mini, a fast, open-weights model small enough to run on your laptop. It is a looped transformer: the middle layers run three times for every token, so the model can reason more and reach the right answer with fewer tokens. It leads every open-weights model under 100B total parameters on benchmarks such as DeepSWE v1.1 (48.2%) and Vals Index v2.2 (46.5%). Looping also lets a model reason without writing its reasoning down, which matters for anyone who oversees a model by reading its chain of thought. Our preliminary finding is that looping increases what these models can do without a chain of thought, but at this scale we do not see a meaningful reduction in the monitorability of their reasoning.</p>
-<figure class="opener card" style="max-width: 26rem; margin: 0 auto 1.5em;"><img src="../../img/a70897580b587cb3-800.jpg" srcset="../../img/a70897580b587cb3-800.jpg 800w, ../../img/a70897580b587cb3-1200.jpg 1200w, ../../img/a70897580b587cb3-1512.jpg 1512w" sizes="(min-width: 44rem) 40rem, 100vw" width="800" height="1149" alt="Model card: Inkling 2 Mini" fetchpriority="high" decoding="async"></figure>
+<figure class="opener card" style="max-width: 26rem; margin: 0 auto 1.5em;"><img src="../../img/a02a8c61641f450a-800.jpg" srcset="../../img/a02a8c61641f450a-800.jpg 800w, ../../img/a02a8c61641f450a-1200.jpg 1200w, ../../img/a02a8c61641f450a-1512.jpg 1512w" sizes="(min-width: 44rem) 40rem, 100vw" width="800" height="1149" alt="Model card: Inkling 2 Mini" fetchpriority="high" decoding="async"></figure>
 <h2>The model</h2>
 <p class="first">Inkling 2 Mini is a Mixture-of-Experts model with 26.4B total parameters, 3.4B active, and 5.4B weight activations per token to account for looping. Most weights were trained and are deployed in NVFP4, the last four layers in MXFP8, so there is no conversion loss from quantization. The footprint is about 20GB. Our researchers ran it offline on a MacBook Pro during a flight, where it built a playable flight simulator in a few minutes.</p>
 <h2>Where it’s strong, and where it isn’t</h2>

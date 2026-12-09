@@ -12,7 +12,7 @@
 <meta property="og:description" content="GLM-5.4 is our first flagship model built on the Loop Transformer architecture. It runs 28 layers of the GLM-5 base model for two iterations, reasoning more deeply without adding parameters, and…">
 <meta property="og:url" content="https://berreta.franleplant.com/024/glm-5-4-toward-generalized-coding-with-our-first/">
 <meta property="og:type" content="article">
-<meta property="og:image" content="https://berreta.franleplant.com/img/15018322410a2f5c-1512.jpg">
+<meta property="og:image" content="https://berreta.franleplant.com/img/0ef8cc577e30017e-1512.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" type="application/atom+xml" title="Berreta Futura" href="https://berreta.franleplant.com/feed.xml">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
@@ -32,7 +32,7 @@
 <p class="source"><a href="https://z.ai/blog/glm-5.4">Read the original <span>z.ai</span></a></p>
 </header>
 <p class="standfirst">GLM-5.4 is our first flagship model built on the Loop Transformer architecture. It runs 28 layers of the GLM-5 base model for two iterations, reasoning more deeply without adding parameters, and reaches intelligence levels comparable to 2T-3T parameter models. It marks the start of Generalized Coding, where code becomes the foundation for a much wider range of tasks. It still tends to get caught in overly long “marathon thinking” loops, though this prolonged reflection does consistently improve accuracy beyond its parameter count. It is available to all GLM Coding Plan users. The Model API follows the security assessment, and we plan to open-source the weights after safety hardening.</p>
-<figure class="opener card" style="max-width: 26rem; margin: 0 auto 1.5em;"><img src="../../img/15018322410a2f5c-800.jpg" srcset="../../img/15018322410a2f5c-800.jpg 800w, ../../img/15018322410a2f5c-1200.jpg 1200w, ../../img/15018322410a2f5c-1512.jpg 1512w" sizes="(min-width: 44rem) 40rem, 100vw" width="800" height="1149" alt="Model card: GLM-5.4" fetchpriority="high" decoding="async"></figure>
+<figure class="opener card" style="max-width: 26rem; margin: 0 auto 1.5em;"><img src="../../img/0ef8cc577e30017e-800.jpg" srcset="../../img/0ef8cc577e30017e-800.jpg 800w, ../../img/0ef8cc577e30017e-1200.jpg 1200w, ../../img/0ef8cc577e30017e-1512.jpg 1512w" sizes="(min-width: 44rem) 40rem, 100vw" width="800" height="1149" alt="Model card: GLM-5.4" fetchpriority="high" decoding="async"></figure>
 <h2>Why loop</h2>
 <p class="first">Memory-intensive tasks benefit from more parameters. Reasoning-intensive tasks benefit from more effective compute. Software engineering, cybersecurity, 3D modeling and physical control are ultra-long-chain reasoning tasks, and stacking parameters and memorizing data cannot solve them.</p>
 <p>In a Loop Transformer, a group of weight-shared layers runs for several iterations, each refining the hidden states of the last. The idea goes back to the 2018 Universal Transformer, but looped models trained from scratch still lag unshared models under the same pre-training budget. Instead of pre-training from scratch, we adapted an already pre-trained base through continued training, at relatively small compute overhead.</p>
