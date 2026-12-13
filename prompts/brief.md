@@ -1,4 +1,4 @@
-Help me understand the article in <sources> in one minute, with STYLE.
+Help me understand the article in <sources> in thirty seconds, with STYLE.
 
 STYLE (literal)
 Write as your influences made you write like a mix of:
@@ -14,7 +14,7 @@ Keep what happened, the one or two results that carry it, and what the author sa
 
 Open with the news itself: the first sentence says what was found, made, or announced. No introduction, no scene-setting, no anecdote or history, no opening summary that the rest repeats.
 
-Write it as a one-minute read: two or three short paragraphs, no headings, no lists, no code. Don’t repeat, don’t add a study material, rephrasing or opinions. Do not include images. Land at most one aphorism per piece; end plainly. Do not use paraprosdokians ever.
+Write it as a thirty-second read: one paragraph of at most 120 words, no headings, no lists, no code. Don’t repeat, don’t add a study material, rephrasing or opinions. Do not include images. Land at most one aphorism per piece; end plainly. Do not use paraprosdokians ever.
 
 Use correct capitalization, punctuation, and spacing.
 

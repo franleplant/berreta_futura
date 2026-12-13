@@ -55,6 +55,11 @@ static DATA_URI_SRC: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r#"(?s)\bsrc="data:[^"]*""#).unwrap());
 static SRC_ATTR: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"\bsrc="([^"]*)""#).unwrap());
 static SUP_SUB_TAG: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)</?(?:sup|sub)>").unwrap());
+static ATTR_QUOTE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r#"(?is)<[a-z][\w-]*\b[^>]*\squote="[^"]+"[^>]*>"#).unwrap());
+static SUP_NUMBER_REF: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?is)<a\b[^>]*>\s*<sup>\s*\d+\s*</sup>\s*</a>|<sup>\s*\d+\s*</sup>").unwrap()
+});
 static CAMEL_HUMP: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"([a-z])([A-Z])").unwrap());
 static FIGURE_BLOCK: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?is)<figure\b.*?</figure>").unwrap());
@@ -554,6 +559,28 @@ fn print_page(html: &str) -> String {
             }
         })
         .into_owned()
+}
+
+fn surface_hidden_text(html: &str) -> String {
+    let attr = |tag: &str, name: &str| {
+        Regex::new(&format!(r#"\s{name}="([^"]*)""#))
+            .unwrap()
+            .captures(tag)
+            .map(|c| c[1].to_string())
+    };
+    let quoted = ATTR_QUOTE.replace_all(html, |c: &regex::Captures| {
+        let tag = &c[0];
+        let by = [attr(tag, "author-name"), attr(tag, "author-title")]
+            .into_iter()
+            .flatten()
+            .collect::<Vec<_>>()
+            .join(", ");
+        format!(
+            "{tag}<blockquote><p>{}</p><p>{by}</p></blockquote>",
+            attr(tag, "quote").unwrap_or_default()
+        )
+    });
+    SUP_NUMBER_REF.replace_all(&quoted, "").into_owned()
 }
 
 fn strip_sr_only(html: &str) -> String {
@@ -1688,6 +1715,7 @@ fn fetched_pdf(url: &str) -> Result<Option<PathBuf>> {
 }
 
 fn transcribe(html: &str, url: &str, sid: &str, spec: &ModelSpec) -> Result<(Extraction, String)> {
+    let html = &surface_hidden_text(html);
     let haystack = page_text(html);
     let pres = pre_runs(html);
     let paragraphs = article_paragraphs(html);
@@ -2055,6 +2083,14 @@ mod tests {
     fn inline_svg_charts_in_figures_are_counted() {
         let html = r#"<figure><svg><text>0.7</text></svg></figure><figure><img src="a.png"><svg><text>x</text></svg></figure><figure><svg><path/></svg></figure>"#;
         assert_eq!(svg_chart_figures(html), 1);
+    }
+
+    #[test]
+    fn attribute_quotes_surface_and_footnote_refs_drop() {
+        let html = r#"<p>For everyone<a href="/f1"><sup>1</sup></a>: try it.</p><uni-quote quote="It is fast." author-name="Ana" author-title="CTO, Acme"></uni-quote>"#;
+        let text = page_text(&surface_hidden_text(html));
+        assert!(text.contains("For everyone: try it."));
+        assert!(text.contains("It is fast. Ana, CTO, Acme"));
     }
 
     #[test]

@@ -241,7 +241,7 @@ fn strip_frontmatter(text: &str) -> &str {
 }
 
 const ARTICLE_MAX_WORDS: usize = 1450;
-const BRIEF_MAX_WORDS: usize = 400;
+const BRIEF_MAX_WORDS: usize = 150;
 const GUIDE_MAX_WORDS: usize = 1650;
 
 fn max_words(mode: ContentMode) -> usize {
@@ -315,6 +315,9 @@ fn validate_manuscript_rules(
     let mut fence_lines: Vec<&str> = Vec::new();
     let mut total_blocks = 0;
     let mut invented_blocks = 0;
+    if mode == ContentMode::Brief && body.trim().contains("\n\n") {
+        bail!("{label}: a brief is one paragraph; join it into a single paragraph with no blank lines");
+    }
     for line in body.lines() {
         if line.starts_with("```") {
             if in_fence {
@@ -2694,6 +2697,10 @@ mod tests {
             (1, 1)
         );
         assert!(validate_manuscript_rules("Bad[^1].", &sources, ContentMode::Guide, "g").is_err());
+        assert!(validate_manuscript_rules("One.\n", &sources, ContentMode::Brief, "b").is_ok());
+        assert!(
+            validate_manuscript_rules("One.\n\nTwo.\n", &sources, ContentMode::Brief, "b").is_err()
+        );
     }
 
     #[test]
