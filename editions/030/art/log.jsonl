@@ -74,3 +74,5 @@
 {"attempt":0,"error":null,"label":"integrity card-inkling-2-mini-base-1-v1.png","model":"opus","outcome":"ok","seconds":7.4,"ts":"2026-12-14T14-14-51","usd":0.2946}
 {"attempt":0,"error":null,"label":"style card-inkling-2-mini-base-1-v1.png","model":"haiku","outcome":"ok","seconds":4.6,"ts":"2026-12-14T14-14-56","usd":0.0082}
 {"attempt":0,"error":null,"label":"style card-inkling-2-mini-base-1-v1.png","model":"haiku","outcome":"ok","seconds":5.1,"ts":"2026-12-14T14-15-01","usd":0.0058}
+{"attempt":0,"error":null,"label":"style closing-egg-crash-test-v1.png","model":"haiku","outcome":"ok","seconds":7.8,"ts":"2026-12-14T14-59-34","usd":0.0088}
+{"attempt":0,"error":null,"label":"style closing-egg-crash-test-v1.png","model":"haiku","outcome":"ok","seconds":10.0,"ts":"2026-12-14T14-59-44","usd":0.009}
