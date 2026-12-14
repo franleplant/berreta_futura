@@ -52,11 +52,17 @@ fn render_record(root: &Path, id: &str, language: &str) {
     use sha2::{Digest, Sha256};
     let manifest = serde_json::json!({"edition": {"id":id, "title":"Trust"}, "publication":{"language":language}});
     std::fs::write(root.join("edition-manifest.json"), manifest.to_string()).unwrap();
+    std::fs::write(
+        root.join("preflight.json"),
+        r#"{"reader":{"page_count":72}}"#,
+    )
+    .unwrap();
     let sums = [
         "a.pdf",
         "booklet-a4-cover.pdf",
         "booklet-a4-interior.pdf",
         "edition-manifest.json",
+        "preflight.json",
     ]
     .map(|name| {
         let bytes = std::fs::read(root.join(name)).unwrap();
@@ -92,6 +98,7 @@ fn rejects_mixed_render_files_before_contacting_github() {
         "booklet-a4-cover.pdf",
         "booklet-a4-interior.pdf",
         "edition-manifest.json",
+        "preflight.json",
     ] {
         let file = root.join(name);
         let original = std::fs::read(&file).unwrap();
@@ -204,6 +211,9 @@ fn publish_creates_the_release_once_uploads_with_clobber_and_skips_what_is_uncha
     assert!(calls[5].contains("berreta-futura-011-en-a4-booklet.zip --clobber --repo o/r"));
     let yaml = root.join("editions/011/publish.yaml");
     let record = std::fs::read_to_string(&yaml).unwrap();
+    let data: serde_norway::Value = serde_norway::from_str(&record).unwrap();
+    assert_eq!(data["en"]["pdf"]["pages"].as_u64(), Some(72));
+    assert!(data["en"]["epub"]["pages"].is_null());
     assert!(record.contains("booklet:"), "{record}");
     let base = "https://github.com/o/r/releases/download/issue-011/berreta-futura-011-en";
     assert!(record.contains(&format!("url: {base}.pdf")), "{record}");

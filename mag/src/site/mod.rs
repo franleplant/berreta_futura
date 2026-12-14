@@ -49,6 +49,8 @@ pub struct Asset {
     pub url: String,
     pub bytes: u64,
     pub sha256: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pages: Option<std::num::NonZeroU32>,
 }
 
 #[derive(Deserialize, Serialize, Default, Debug)]

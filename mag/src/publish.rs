@@ -55,6 +55,24 @@ impl<'a> Render<'a> {
         Ok(())
     }
 
+    fn reader_pages(&self) -> Result<Option<std::num::NonZeroU32>> {
+        let name = "preflight.json";
+        if !self
+            .sums
+            .lines()
+            .any(|line| line.ends_with("  preflight.json"))
+        {
+            return Ok(None);
+        }
+        let bytes = fs::read(self.dir.join(name))?;
+        Self::check(&self.sums, name, &crate::util::sha256_hex(&bytes))?;
+        let report: serde_json::Value = serde_json::from_slice(&bytes)?;
+        Ok(Some(
+            serde_json::from_value(report["reader"]["page_count"].clone())
+                .context("reading reader page count from preflight.json")?,
+        ))
+    }
+
     fn verify(pdf: &'a Path, digest: &str, id: &str, language: &str) -> Result<Self> {
         let dir = pdf.parent().context("--pdf has no parent directory")?;
         let sums = crate::util::read(&dir.join("SHA256SUMS"))?;
@@ -121,8 +139,9 @@ pub fn run(args: &PublishArgs) -> Result<i32> {
     let staging = std::env::temp_dir().join(format!("mag-publish-{}", std::process::id()));
     fs::create_dir_all(staging.join("booklet"))?;
     let _staging = Staging(staging.clone());
-    let pdf = upload(&args.pdf, Format::Pdf, format!("{stem}.pdf"), &url)?;
+    let mut pdf = upload(&args.pdf, Format::Pdf, format!("{stem}.pdf"), &url)?;
     let render = Render::verify(&args.pdf, &pdf.asset.sha256, &edition, &args.lang)?;
+    pdf.asset.pages = render.reader_pages()?;
     let zip = booklet_zip(&render, &staging.join("booklet"), &stem)?;
     let booklet = upload(
         &zip,
@@ -305,6 +324,7 @@ fn upload(path: &Path, kind: Format, name: String, url: &dyn Fn(&str) -> String)
             url: url(&name),
             bytes: bytes.len() as u64,
             sha256: crate::util::sha256_hex(&bytes),
+            pages: None,
         },
         name,
     })
