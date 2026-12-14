@@ -3267,6 +3267,48 @@ fn integrity_verdict(image: &Path) -> Option<String> {
     serde_norway::from_str::<Option<String>>(&read(&cache).ok()?).ok()?
 }
 
+const REROLLS: u32 = 2;
+
+static REROLL_SUFFIX: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"-r\d+$").unwrap());
+
+fn rejection(
+    round_dir: &Path,
+    file: &str,
+    style: &BTreeMap<String, Vec<String>>,
+) -> Option<String> {
+    let off_style = style
+        .get(file)
+        .filter(|failed| !failed.is_empty())
+        .map(|failed| failed.join("; "));
+    integrity_verdict(&round_dir.join(file)).or(off_style)
+}
+
+fn rerolls(
+    round_dir: &Path,
+    briefs: &[Brief],
+    generated: &[GeneratedItem],
+    attempt: u32,
+) -> Result<Vec<Brief>> {
+    let style = crate::gate::read_style_round(round_dir)?.results;
+    Ok(briefs
+        .iter()
+        .filter(|b| matches!(b.purpose, ArtPurpose::Opener | ArtPurpose::Tail | ArtPurpose::Closing))
+        .filter_map(|b| {
+            let made: Vec<&GeneratedItem> = generated.iter().filter(|g| g.brief == b.id && g.ok).collect();
+            let reasons: Vec<String> = made.iter().map(|g| rejection(round_dir, &g.file, &style)).collect::<Option<_>>()?;
+            (!made.is_empty()).then(|| Brief {
+                id: format!("{}-r{attempt}", REROLL_SUFFIX.replace(&b.id, "")),
+                prompt: format!(
+                    "{}\n\nEarlier drawings of this scene were rejected for: {}. Draw it so none of that happens.",
+                    b.prompt,
+                    reasons.join("; ")
+                ),
+                ..b.clone()
+            })
+        })
+        .collect())
+}
+
 fn generate_and_finish(
     briefs: &[Brief],
     candidates: u32,
@@ -3276,11 +3318,35 @@ fn generate_and_finish(
     edition_dir: &Path,
     edition_label: &str,
 ) -> Result<i32> {
-    let generated = generate_all(briefs, candidates, gen_cmd, round_dir, jobs)?;
-
-    write_proof_sheet(round_dir, edition_label, briefs, &generated)?;
-    let failures = write_round_yaml(round_dir, edition_label, false, &generated)?;
+    let mut generated = generate_all(briefs, candidates, gen_cmd, round_dir, jobs)?;
+    let mut all = briefs.to_vec();
+    let mut failures = write_round_yaml(round_dir, edition_label, false, &generated)?;
     check_cast(edition_dir, round_dir)?;
+    let mut latest = all.clone();
+    for attempt in 2..=REROLLS + 1 {
+        latest = rerolls(round_dir, &latest, &generated, attempt)?;
+        if latest.is_empty() {
+            break;
+        }
+        for brief in &latest {
+            println!(
+                "  every candidate of a slot is broken or off-style; regenerating it as {}",
+                brief.id
+            );
+        }
+        generated.extend(generate_all(&latest, candidates, gen_cmd, round_dir, jobs)?);
+        all.extend(latest.iter().cloned());
+        write_atomic(
+            round_dir.join("briefs.yaml"),
+            serde_norway::to_string(&BriefsDoc {
+                briefs: all.clone(),
+            })?,
+        )?;
+        failures = write_round_yaml(round_dir, edition_label, false, &generated)?;
+        check_cast(edition_dir, round_dir)?;
+    }
+    let briefs = all.as_slice();
+    write_proof_sheet(round_dir, edition_label, briefs, &generated)?;
     let showcase = write_showcase(edition_dir, edition_label)?;
     println!("showcase: {}", showcase.display());
 
@@ -3319,6 +3385,44 @@ mod tests {
 
     fn yaml_reply(body: &str) -> String {
         format!("```yaml\n{body}\n```")
+    }
+
+    #[test]
+    fn a_slot_whose_every_candidate_is_rejected_is_rerolled_with_the_reasons() {
+        let round = &std::env::temp_dir().join(format!("mag-reroll-{}", std::process::id()));
+        fs::create_dir_all(round).unwrap();
+        fs::write(
+            round.join("style-check.yaml"),
+            "key: k\nresults:\n  tail-a-v1.png: ['gate hinged on its free edge']\n  tail-a-v2.png: ['no post']\n  tail-b-v1.png: ['bad']\n  tail-b-v2.png: []\n",
+        )
+        .unwrap();
+        let briefs = extract_briefs(
+            &yaml_reply("briefs:\n- id: tail-a\n  purpose: tail\n  article_id: a\n  prompt: p\n  alt_text: x\n- id: tail-b\n  purpose: tail\n  article_id: b\n  prompt: q\n  alt_text: y\n"),
+            "t",
+            SLOT_PURPOSES,
+        )
+        .unwrap();
+        let made = |brief: &str, variant: u32| GeneratedItem {
+            brief: brief.into(),
+            variant,
+            file: format!("{brief}-v{variant}.png"),
+            ok: true,
+        };
+        let generated = [
+            made("tail-a", 1),
+            made("tail-a", 2),
+            made("tail-b", 1),
+            made("tail-b", 2),
+        ];
+        let retry = rerolls(round, &briefs, &generated, 2).unwrap();
+        assert_eq!(retry.len(), 1);
+        assert_eq!(retry[0].id, "tail-a-r2");
+        assert!(retry[0].prompt.contains("gate hinged on its free edge"));
+        let again = rerolls(round, &retry, &generated, 3).unwrap();
+        assert!(
+            again.is_empty(),
+            "a retry with no drawings yet is not rerolled"
+        );
     }
 
     #[test]

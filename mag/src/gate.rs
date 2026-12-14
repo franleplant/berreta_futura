@@ -191,7 +191,10 @@ const INTEGRITY_PROMPT: &str = "You inspect a generated illustration for defects
      must sit on an axle under the body near a corner, so a wheel attached ahead of the nose or \
      behind the tail, a wheel standing loose beside the frame it should be bolted to, a doubled \
      wheel, or a four-wheeled vehicle missing wheels the view should show is a defect that \
-     breaks; a part being fitted must line up with the place it goes. Check that bodies face one way (a head turned backwards on \
+     breaks; a part being fitted must line up with the place it goes. For every gate, door, \
+     lid, or shutter, say which edge its hinges are on and what they are fixed to: hinges must \
+     join the hinged edge to a post, frame, or box, so hinges on the free edge, on the side \
+     that swings open, or fixed to nothing is a defect that breaks. Check that bodies face one way (a head turned backwards on \
      a body seen from behind is a defect), that legs and feet reach the body and match each \
      other, that objects rest on something, do not pass through each other or through a body, \
      and are not fused into a figure or the background, that tools and props count right for \
