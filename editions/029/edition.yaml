@@ -82,10 +82,10 @@ articles:
     anchor: Looking ahead
     layout: evidence_band
   opener_art:
-    path: editions/029/art/picks/opener-open-factory-blueprint-v2.jpg
-    alt_text: 'Pedro sets a red block house on the first square of a blueprint mat that Flopaz unrolls while Maro carries a matching green one.'
+    path: editions/029/art/picks/opener-open-factory-music-box-strip-v2.jpg
+    alt_text: 'At a low table Flopaz feeds a punched paper strip into a music box Maro cranks, while Pedro holds up a homemade cardboard music box ready to play the same strip.'
     credit: Illustration generated for this edition.
-  tail_art_path: editions/029/art/picks/tail-open-factory-stations-v1.jpg
+  tail_art_path: editions/029/art/picks/tail-open-factory-biscuit-tin-player-v1.jpg
 - id: how-to-build-a-software-factory-that-self-improv
   title: How to build a software factory that self-improves
   short_title: software factory that self-improves
@@ -696,10 +696,10 @@ articles:
     anchor: The daily check
     layout: evidence_band
   opener_art:
-    path: editions/029/art/picks/opener-big-five-photo-compare-v1.jpg
-    alt_text: 'Pedro holds up an old framed photo of a beaming Maro beside the real Maro, who looks droopy, while Flopaz leans in taking notes.'
+    path: editions/029/art/picks/opener-big-five-daily-drawing-v2.jpg
+    alt_text: 'Maro finishes his daily crayon drawing of a cat face, and Flopaz and Pedro notice that, unlike all the smiling earlier ones, today''s cat is frowning.'
     credit: Illustration generated for this edition.
-  tail_art_path: editions/029/art/picks/tail-big-five-pond-boat-v2.jpg
+  tail_art_path: editions/029/art/picks/tail-big-five-row-of-cats-v1.jpg
 - id: your-thoughts-on-ai
   title: Your thoughts on AI
   short_title: Your thoughts on AI
@@ -729,12 +729,12 @@ articles:
   manuscript: editions/029/articles/updating-the-alignment-and-ai-r-d-risk-assessmen.md
 tail_art_fit: contain
 closing_plates:
-- title: 'Too Many Floaties'
-  art_path: editions/029/art/picks/closing-too-many-floaties-v1.jpg
+- title: 'Rooster Shift'
+  art_path: editions/029/art/picks/closing-rooster-shift-v1.jpg
 - title: 'Pay by the Noodle'
   art_path: editions/029/art/picks/closing-pay-by-the-noodle-v1.jpg
-- title: 'The Next Piece'
-  art_path: editions/029/art/picks/closing-next-piece-v1.jpg
+- title: 'Reflex Checkup'
+  art_path: editions/029/art/picks/closing-reflex-checkup-v1.jpg
 - title: 'Until It Matches'
   art_path: editions/029/art/picks/closing-throw-until-it-matches-v1.jpg
 - title: 'Brake Chute'
