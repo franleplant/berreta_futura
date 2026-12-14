@@ -33,6 +33,34 @@ pub struct EpubArgs {
     pub cover: Option<PathBuf>,
 }
 
+pub(crate) fn validate(path: &Path, id: &str, language: &str) -> Result<()> {
+    use std::io::Read;
+    let mut book = zip::ZipArchive::new(fs::File::open(path)?)?;
+    let mut opf = String::new();
+    book.by_name("OEBPS/content.opf")?
+        .read_to_string(&mut opf)?;
+    let doc = roxmltree::Document::parse(&opf)?;
+    let uid = doc
+        .root_element()
+        .attribute("unique-identifier")
+        .context("missing EPUB identifier")?;
+    let dc = "http://purl.org/dc/elements/1.1/";
+    let identifier = doc
+        .descendants()
+        .find(|node| node.has_tag_name((dc, "identifier")) && node.attribute("id") == Some(uid))
+        .and_then(|node| node.text())
+        .context("missing EPUB identifier")?;
+    let lang = doc
+        .descendants()
+        .find(|node| node.has_tag_name((dc, "language")))
+        .and_then(|node| node.text());
+    anyhow::ensure!(
+        identifier.ends_with(&format!("/{id}/{language}")) && lang == Some(language),
+        "EPUB {identifier} does not match issue {id} / {language}"
+    );
+    Ok(())
+}
+
 fn rendered_cover(dir: &Path, language: &str) -> Option<PathBuf> {
     let mut renders: Vec<PathBuf> = fs::read_dir(dir)
         .ok()?
@@ -206,6 +234,10 @@ fn seed_book(cover_path: &Path) -> Result<Book> {
 }
 
 pub fn run(args: &EpubArgs) -> Result<i32> {
+    build(args, None)
+}
+
+pub(crate) fn build(args: &EpubArgs, expected: Option<&serde_json::Value>) -> Result<i32> {
     let root = std::env::current_dir()?.canonicalize()?;
     let (site, issue) = {
         let (head, _at) = super::at_head(&root)?;
@@ -216,6 +248,10 @@ pub fn run(args: &EpubArgs) -> Result<i32> {
         .iter()
         .find(|e| e.language == args.lang)
         .with_context(|| format!("edition {} has no {} language", args.edition, args.lang))?;
+    if let Some(rendered) = expected {
+        anyhow::ensure!(&crate::typeset::release::edition_summary(edition)? == rendered,
+            "the committed edition differs from the approved render, reconcile them before building the EPUB");
+    }
     let language = edition.language.as_str();
     let dir = crate::render::resolve_edition_dir_in(&root, &args.edition)?;
     let mut book = seed_book(&cover(args, &dir, language)?)?;
@@ -282,10 +318,12 @@ pub fn run(args: &EpubArgs) -> Result<i32> {
         fs::metadata(&target)?.len(),
         target.display()
     );
-    println!(
+    if expected.is_none() {
+        println!(
         "\nnext: open {0} in Books to check it, then `mag publish {1} --pdf <approved pdf> --epub {0}` ships it",
         target.display(),
         edition.id
     );
+    }
     Ok(0)
 }

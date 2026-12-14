@@ -215,7 +215,7 @@ pub fn run(args: &SiteArgs) -> Result<i32> {
         true => check(args),
         false => build(args).map(|()| {
             println!(
-                "\nnext: commit {} and push; Cloudflare deploys it",
+                "\nnext: mag site --out {0} --check, then commit {0}, push, and run uv run tools/deploy.py",
                 args.out.display()
             );
             0

@@ -1711,6 +1711,7 @@ dependencies = [
  "qrcodegen",
  "regex",
  "resvg",
+ "roxmltree 0.21.1",
  "rqrr",
  "scraper",
  "serde",

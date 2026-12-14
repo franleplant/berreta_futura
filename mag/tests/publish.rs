@@ -15,10 +15,91 @@ fn scratch(tag: &str) -> PathBuf {
     )
     .unwrap();
     std::fs::write(root.join("a.pdf"), "%PDF-1.7 english").unwrap();
-    std::fs::write(root.join("a.epub"), "PK book").unwrap();
+    epub(&root, "011", "en", "Trust");
     std::fs::write(root.join("booklet-a4-cover.pdf"), "%PDF-1.7 cover").unwrap();
     std::fs::write(root.join("booklet-a4-interior.pdf"), "%PDF-1.7 inside").unwrap();
+    render_record(&root, "011", "en");
     root
+}
+
+fn epub(root: &Path, id: &str, lang: &str, title: &str) {
+    use std::io::Write;
+    let mut file = zip::ZipWriter::new(std::fs::File::create(root.join("a.epub")).unwrap());
+    file.start_file(
+        "OEBPS/content.opf",
+        zip::write::SimpleFileOptions::default(),
+    )
+    .unwrap();
+    write!(file, r#"<package unique-identifier="uid"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="uid">https://b.example/{id}/{lang}</dc:identifier><dc:language>{lang}</dc:language><dc:title>{title}</dc:title></metadata></package>"#).unwrap();
+    file.finish().unwrap();
+}
+
+#[test]
+fn supplied_epub_must_match_the_reader() {
+    let root = scratch("epub");
+    let path = fake_gh(&root);
+    for (id, lang) in [("012", "en"), ("011", "es")] {
+        epub(&root, id, lang, "Trust");
+        let result = publish(&root, &path, &["--epub", "a.epub", "--dry-run"]);
+        assert!(!result.status.success());
+        assert!(String::from_utf8_lossy(&result.stderr).contains("EPUB"));
+    }
+    assert!(log(&root).is_empty());
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+fn render_record(root: &Path, id: &str, language: &str) {
+    use sha2::{Digest, Sha256};
+    let manifest = serde_json::json!({"edition": {"id":id, "title":"Trust"}, "publication":{"language":language}});
+    std::fs::write(root.join("edition-manifest.json"), manifest.to_string()).unwrap();
+    let sums = [
+        "a.pdf",
+        "booklet-a4-cover.pdf",
+        "booklet-a4-interior.pdf",
+        "edition-manifest.json",
+    ]
+    .map(|name| {
+        let bytes = std::fs::read(root.join(name)).unwrap();
+        let file = if name == "a.pdf" { "reader.pdf" } else { name };
+        format!("{}  {file}\n", hex::encode(Sha256::digest(bytes)))
+    })
+    .concat();
+    std::fs::write(root.join("SHA256SUMS"), sums).unwrap();
+}
+
+#[test]
+fn rejects_mixed_render_files_before_contacting_github() {
+    let root = scratch("mixed");
+    let path = fake_gh(&root);
+    let refused = |why: &str| {
+        for flags in [&["--epub", "a.epub"][..], &["--dry-run"]] {
+            let out = publish(&root, &path, flags);
+            assert!(!out.status.success(), "{out:?}");
+            assert!(
+                String::from_utf8_lossy(&out.stderr).contains(why),
+                "{out:?}"
+            );
+            assert!(log(&root).is_empty());
+        }
+    };
+    render_record(&root, "012", "en");
+    refused("012");
+    render_record(&root, "011", "es");
+    refused("es");
+    render_record(&root, "011", "en");
+    for name in [
+        "a.pdf",
+        "booklet-a4-cover.pdf",
+        "booklet-a4-interior.pdf",
+        "edition-manifest.json",
+    ] {
+        let file = root.join(name);
+        let original = std::fs::read(&file).unwrap();
+        std::fs::write(&file, "%PDF-mismatch").unwrap();
+        refused("checksum");
+        std::fs::write(file, original).unwrap();
+    }
+    std::fs::remove_dir_all(root).unwrap();
 }
 
 fn fake_gh(root: &Path) -> String {
@@ -104,6 +185,10 @@ fn publish_creates_the_release_once_uploads_with_clobber_and_skips_what_is_uncha
     let out = publish(&root, &path, &["--epub", "a.epub"]);
     assert!(out.status.success(), "{out:?}");
     let calls = log(&root);
+    let stdout = String::from_utf8(out.stdout).unwrap();
+    let commit = stdout.find("git commit").unwrap();
+    assert!(commit < stdout.find("mag site").unwrap(), "{stdout}");
+    assert!(stdout.contains("mag site --check"), "{stdout}");
     assert_eq!(calls.len(), 6, "{calls:?}");
     assert_eq!(calls[0], "api repos/o/r/releases/tags/issue-011");
     assert_eq!(
@@ -136,7 +221,7 @@ fn publish_creates_the_release_once_uploads_with_clobber_and_skips_what_is_uncha
     )
     .unwrap();
     std::fs::remove_file(root.join("gh.log")).unwrap();
-    std::fs::write(root.join("a.epub"), "PK changed").unwrap();
+    epub(&root, "011", "en", "Changed");
     let out = publish(&root, &path, &["--epub", "a.epub"]);
     assert!(out.status.success(), "{out:?}");
     let calls = log(&root);
@@ -144,7 +229,13 @@ fn publish_creates_the_release_once_uploads_with_clobber_and_skips_what_is_uncha
     assert!(calls[1].contains("berreta-futura-011-en.epub --clobber"));
     assert!(calls[2].contains("berreta-futura-011-en.mobi --clobber"));
     let record = std::fs::read_to_string(&yaml).unwrap();
-    assert!(record.contains("bytes: 10"), "{record}");
+    assert!(
+        record.contains(&format!(
+            "bytes: {}",
+            root.join("a.epub").metadata().unwrap().len()
+        )),
+        "{record}"
+    );
     std::fs::remove_dir_all(&root).unwrap();
 }
 

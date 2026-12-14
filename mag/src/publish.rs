@@ -38,8 +38,56 @@ impl Drop for Staging {
     }
 }
 
+struct Render<'a> {
+    dir: &'a Path,
+    sums: String,
+    edition: serde_json::Value,
+}
+
+impl<'a> Render<'a> {
+    fn check(sums: &str, name: &str, digest: &str) -> Result<()> {
+        let mut found = sums
+            .lines()
+            .filter_map(|line| line.split_once("  "))
+            .filter(|(_, file)| *file == name);
+        ensure!(found.next() == Some((digest, name)) && found.next().is_none(),
+            "render checksum missing or mismatched for {name}, pass the approved reader.pdf of a full render");
+        Ok(())
+    }
+
+    fn verify(pdf: &'a Path, digest: &str, id: &str, language: &str) -> Result<Self> {
+        let dir = pdf.parent().context("--pdf has no parent directory")?;
+        let sums = crate::util::read(&dir.join("SHA256SUMS"))?;
+        Self::check(&sums, "reader.pdf", digest)?;
+        let name = "edition-manifest.json";
+        let bytes =
+            fs::read(dir.join(name)).context("reading edition-manifest.json beside --pdf")?;
+        Self::check(&sums, name, &crate::util::sha256_hex(&bytes))?;
+        let manifest: serde_json::Value = serde_json::from_slice(&bytes)?;
+        let edition = manifest
+            .get("edition")
+            .context("render manifest has no edition")?
+            .clone();
+        ensure!(
+            edition["id"] == id && manifest["publication"]["language"] == language,
+            "render is for {} / {}, expected {id} / {language}",
+            edition["id"],
+            manifest["publication"]["language"]
+        );
+        Ok(Self { dir, sums, edition })
+    }
+}
+
+#[derive(Clone, Copy)]
+enum Format {
+    Pdf,
+    Epub,
+    Mobi,
+    Booklet,
+}
+
 struct Upload {
-    kind: &'static str,
+    kind: Format,
     source: PathBuf,
     name: String,
     asset: Asset,
@@ -73,10 +121,20 @@ pub fn run(args: &PublishArgs) -> Result<i32> {
     let staging = std::env::temp_dir().join(format!("mag-publish-{}", std::process::id()));
     fs::create_dir_all(staging.join("booklet"))?;
     let _staging = Staging(staging.clone());
-    let pdf = upload(&args.pdf, "pdf", b"%PDF-", format!("{stem}.pdf"), &url)?;
-    let zip = booklet_zip(&args.pdf, &staging.join("booklet"), &stem)?;
-    let booklet = upload(&zip, "zip", b"PK", format!("{stem}-a4-booklet.zip"), &url)?;
+    let pdf = upload(&args.pdf, Format::Pdf, format!("{stem}.pdf"), &url)?;
+    let render = Render::verify(&args.pdf, &pdf.asset.sha256, &edition, &args.lang)?;
+    let zip = booklet_zip(&render, &staging.join("booklet"), &stem)?;
+    let booklet = upload(
+        &zip,
+        Format::Booklet,
+        format!("{stem}-a4-booklet.zip"),
+        &url,
+    )?;
     let path = dir.join("publish.yaml");
+    if let Some(epub) = &args.epub {
+        crate::site::epub::validate(epub, &edition, &args.lang)
+            .with_context(|| format!("checking EPUB {}", epub.display()))?;
+    }
     if args.dry_run {
         let epub_source = args
             .epub
@@ -102,67 +160,99 @@ pub fn run(args: &PublishArgs) -> Result<i32> {
     let epub = match &args.epub {
         Some(epub) => epub.clone(),
         None => {
-            crate::site::epub::run(&crate::site::epub::EpubArgs {
-                edition: args.edition.clone(),
-                lang: args.lang.clone(),
-                cover: None,
-            })?;
+            crate::site::epub::build(
+                &crate::site::epub::EpubArgs {
+                    edition: args.edition.clone(),
+                    lang: args.lang.clone(),
+                    cover: Some(render.dir.join("cover.png")),
+                },
+                Some(&render.edition),
+            )?;
             dir.join("epub").join(format!("{stem}.epub"))
         }
     };
     let mobi = kindle(&epub, &staging.join("kindle").join(format!("{stem}.mobi")))?;
     let uploads = vec![
         pdf,
-        upload(&epub, "epub", b"PK", format!("{stem}.epub"), &url)?,
-        upload(&mobi, "mobi", b"", format!("{stem}.mobi"), &url)?,
+        upload(&epub, Format::Epub, format!("{stem}.epub"), &url)?,
+        upload(&mobi, Format::Mobi, format!("{stem}.mobi"), &url)?,
         booklet,
     ];
-    let spec: serde_norway::Value =
-        serde_norway::from_str(&fs::read_to_string(dir.join("edition.yaml"))?)?;
-    let title = spec["title"]
+    let title = render.edition["title"]
         .as_str()
-        .context("edition.yaml has no title")?;
-    let current = current_digests(&site.repo, &tag, &format!("Issue {edition}: {title}"))?;
-    let _lock = crate::caller::RepoLock::acquire()?;
-    let mut record = publish_record(&path)?;
-    for one in uploads {
-        match current.contains(&format!("{}:{}", one.name, one.asset.sha256)) {
-            true => println!("unchanged on the release, skipped: {}", one.name),
-            false => send(&site.repo, &tag, &staging, &one)?,
-        }
-        let assets = record.entry(args.lang.clone()).or_default();
-        match one.kind {
-            "pdf" => assets.pdf = Some(one.asset),
-            "zip" => assets.booklet = Some(one.asset),
-            "mobi" => assets.mobi = Some(one.asset),
-            _ => assets.epub = Some(one.asset),
-        }
-    }
-    write_atomic(&path, serde_norway::to_string(&record)?)?;
-    println!("wrote {}", path.display());
-    println!(
-        "\nnext: mag site, then wrangler deploy, then git add {0} && git commit -m 'edition {edition}: publish the {1} downloads' && git push",
-        path.display(),
-        args.lang
-    );
+        .context("render manifest has no title")?;
+    release(
+        &site.repo,
+        &tag,
+        &format!("Issue {edition}: {title}"),
+        &path,
+        &staging,
+        &args.lang,
+        uploads,
+    )?;
+    next_steps(&path, &edition, &args.lang);
     Ok(0)
 }
 
-fn booklet_zip(pdf: &Path, into: &Path, stem: &str) -> Result<PathBuf> {
-    let render = pdf.parent().context("--pdf has no parent directory")?;
+fn next_steps(path: &Path, edition: &str, lang: &str) {
+    println!("wrote {}", path.display());
+    println!(
+        "\nnext: commit the download record before building the site from HEAD:\n  \
+         git add {0} && git commit -m 'edition {edition}: publish the {1} downloads' -- {0}\n  \
+         include {edition} in [site] editions and commit magazine.toml if needed\n  \
+         mag site && mag site --check\n  \
+         git add site && git commit -m 'site: update edition {edition}' -- site && git push\n  \
+         uv run tools/deploy.py",
+        path.display(),
+        lang
+    );
+}
+
+fn release(
+    repo: &str,
+    tag: &str,
+    title: &str,
+    path: &Path,
+    staging: &Path,
+    language: &str,
+    uploads: Vec<Upload>,
+) -> Result<()> {
+    let current = current_digests(repo, tag, title)?;
+    let _lock = crate::caller::RepoLock::acquire()?;
+    let mut record = publish_record(path)?;
+    for one in uploads {
+        match current.contains(&format!("{}:{}", one.name, one.asset.sha256)) {
+            true => println!("unchanged on the release, skipped: {}", one.name),
+            false => send(repo, tag, staging, &one)?,
+        }
+        let assets = record.entry(language.to_string()).or_default();
+        match one.kind {
+            Format::Pdf => assets.pdf = Some(one.asset),
+            Format::Booklet => assets.booklet = Some(one.asset),
+            Format::Mobi => assets.mobi = Some(one.asset),
+            Format::Epub => assets.epub = Some(one.asset),
+        }
+    }
+    write_atomic(path, serde_norway::to_string(&record)?)?;
+    Ok(())
+}
+
+fn booklet_zip(render: &Render<'_>, into: &Path, stem: &str) -> Result<PathBuf> {
     let zip_path = into.join(format!("{stem}-a4-booklet.zip"));
     let mut zip = zip::ZipWriter::new(fs::File::create(&zip_path)?);
     let options = zip::write::SimpleFileOptions::default()
         .compression_method(zip::CompressionMethod::Stored)
         .last_modified_time(zip::DateTime::default());
     for part in ["cover", "interior"] {
-        let source = render.join(format!("booklet-a4-{part}.pdf"));
+        let name = format!("booklet-a4-{part}.pdf");
+        let source = render.dir.join(&name);
         let bytes = fs::read(&source).with_context(|| {
             format!(
                 "publish ships the A4 booklet from beside --pdf; {} is missing (pass the reader.pdf of a full render)",
                 source.display()
             )
         })?;
+        Render::check(&render.sums, &name, &crate::util::sha256_hex(&bytes))?;
         zip.start_file(format!("{stem}-a4-{part}.pdf"), options)?;
         std::io::Write::write_all(&mut zip, &bytes)?;
     }
@@ -199,19 +289,15 @@ fn kindle(epub: &Path, mobi: &Path) -> Result<PathBuf> {
     Ok(mobi.to_path_buf())
 }
 
-fn upload(
-    path: &Path,
-    kind: &'static str,
-    magic: &[u8],
-    name: String,
-    url: &dyn Fn(&str) -> String,
-) -> Result<Upload> {
+fn upload(path: &Path, kind: Format, name: String, url: &dyn Fn(&str) -> String) -> Result<Upload> {
     let bytes = fs::read(path).with_context(|| format!("reading {}", path.display()))?;
-    ensure!(
-        bytes.starts_with(magic),
-        "{} is not a {kind}",
-        path.display()
-    );
+    if matches!(kind, Format::Pdf) {
+        ensure!(
+            bytes.starts_with(b"%PDF-"),
+            "{} is not a pdf",
+            path.display()
+        );
+    }
     Ok(Upload {
         kind,
         source: path.to_path_buf(),
@@ -268,6 +354,11 @@ fn current_digests(repo: &str, tag: &str, title: &str) -> Result<Vec<String>> {
 fn send(repo: &str, tag: &str, staging: &Path, one: &Upload) -> Result<()> {
     let staged = staging.join(&one.name);
     fs::copy(&one.source, &staged)?;
+    ensure!(
+        crate::package::release::sha256(&staged)? == one.asset.sha256,
+        "{} changed during publish",
+        one.name
+    );
     let out = gh(&[
         "release",
         "upload",

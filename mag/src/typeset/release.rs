@@ -70,7 +70,7 @@ fn file_row(path: &Path, root: &Path) -> FileRow {
     }
 }
 
-fn edition_summary(edition: &Edition) -> Result<Value> {
+pub(crate) fn edition_summary(edition: &Edition) -> Result<Value> {
     let articles: Vec<Value> = edition
         .articles
         .iter()
