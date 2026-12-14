@@ -61,6 +61,12 @@ static SUP_NUMBER_REF: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?is)<a\b[^>]*>\s*<sup>\s*\d+\s*</sup>\s*</a>|<sup>\s*\d+\s*</sup>").unwrap()
 });
 static CARET_NOTE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\^\d+:?").unwrap());
+static INLINE_NOTE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?is)<d-footnote\b[^>]*>(.*?)</d-footnote>").unwrap());
+static PRE_WRAP_DIV: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r#"(?is)<div\b[^>]*class="[^"]*\bwhitespace-pre-wrap\b[^"]*"[^>]*>([^<]*)</div>"#)
+        .unwrap()
+});
 static CAMEL_HUMP: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"([a-z])([A-Z])").unwrap());
 static FIGURE_BLOCK: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?is)<figure\b.*?</figure>").unwrap());
@@ -581,7 +587,19 @@ fn surface_hidden_text(html: &str) -> String {
             attr(tag, "quote").unwrap_or_default()
         )
     });
-    SUP_NUMBER_REF.replace_all(&quoted, "").into_owned()
+    let mut notes = Vec::new();
+    let inline = INLINE_NOTE.replace_all(&quoted, |c: &regex::Captures| {
+        notes.push(format!("<li>{}</li>", &c[1]));
+        ""
+    });
+    let html = SUP_NUMBER_REF.replace_all(&inline, "");
+    let html = PRE_WRAP_DIV
+        .replace_all(&html, "<pre>$1</pre>")
+        .into_owned();
+    match notes.is_empty() {
+        true => html,
+        false => format!("{html}<ol>{}</ol>", notes.concat()),
+    }
 }
 
 fn strip_sr_only(html: &str) -> String {
@@ -2102,6 +2120,10 @@ mod tests {
         let reply =
             "Spontaneous misalignment^1 is rare.\n\n^1: By spontaneous we mean in-context.\n";
         assert!(fidelity_gate(reply, &page_text(&surface_hidden_text(page)), &[], &[]).is_ok());
+        let trace = r#"<div class="text-sm whitespace-pre-wrap">You are {agent}.\nRun it.</div>"#;
+        assert!(surface_hidden_text(trace).contains("<pre>You are {agent}."));
+        let distill = "<p>Spontaneous misalignment<d-footnote>By spontaneous we mean in-context.</d-footnote> is rare.</p>";
+        assert!(fidelity_gate(reply, &page_text(&surface_hidden_text(distill)), &[], &[]).is_ok());
     }
 
     #[test]

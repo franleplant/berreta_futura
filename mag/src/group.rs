@@ -6,7 +6,7 @@ use serde_norway::{Mapping, Value};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
-const MIN_PIECES: usize = 6;
+const MIN_PIECES: usize = 9;
 const MAX_PIECES: usize = 18;
 
 #[derive(clap::Args)]
@@ -92,7 +92,11 @@ fn describe(row: &Value) -> String {
     )
 }
 
-pub fn parse_grouping(reply: &str, ids: &[String]) -> Result<Vec<(String, Vec<String>)>> {
+pub fn parse_grouping(
+    reply: &str,
+    ids: &[String],
+    briefs: &HashSet<String>,
+) -> Result<Vec<(String, Vec<String>)>> {
     let body = reply
         .trim()
         .trim_start_matches("```json")
@@ -123,13 +127,15 @@ pub fn parse_grouping(reply: &str, ids: &[String]) -> Result<Vec<(String, Vec<St
         "these pieces are in no issue: {}",
         missing.join(", ")
     );
-    let floor = MIN_PIECES.min(ids.len());
+    let features = |list: &[String]| list.iter().filter(|a| !briefs.contains(*a)).count();
+    let floor = MIN_PIECES.min(features(ids));
     for i in &g.issues {
         ensure!(!i.theme.trim().is_empty(), "every issue needs a theme");
         ensure!(
-            (floor..=MAX_PIECES).contains(&i.articles.len()),
-            "issue {:?} holds {} pieces; each holds between {floor} and {MAX_PIECES}",
+            features(&i.articles) >= floor && i.articles.len() <= MAX_PIECES,
+            "issue {:?} holds {} features and {} pieces in all; each needs at least {floor} features (briefs do not count) and at most {MAX_PIECES} pieces",
             i.theme,
+            features(&i.articles),
             i.articles.len()
         );
     }
@@ -180,6 +186,11 @@ pub fn run(args: &GroupArgs) -> Result<i32> {
     }
     let rows = pooled_rows(&args.editions)?;
     let ids: Vec<String> = rows.iter().map(row_id).collect();
+    let briefs: HashSet<String> = rows
+        .iter()
+        .filter(|r| r.get("content_mode").and_then(Value::as_str) == Some("brief"))
+        .map(row_id)
+        .collect();
     ensure!(
         !ids.is_empty(),
         "no plan rows in {}",
@@ -192,10 +203,12 @@ pub fn run(args: &GroupArgs) -> Result<i32> {
         "{template}\n{}",
         rows.iter().map(describe).collect::<String>()
     );
-    let caller = Caller::new(Path::new(".magazine/group"));
+    let log_dir = Path::new(".magazine/group");
+    std::fs::create_dir_all(log_dir)?;
+    let caller = Caller::new(log_dir);
     let issues =
         caller.call_with_parse("group", &ModelSpec::parse(&args.model)?, &prompt, |r| {
-            parse_grouping(r, &ids)
+            parse_grouping(r, &ids, &briefs)
         })?;
     let targets = target_ids(&args.editions, issues.len())?;
     for ((theme, members), ed) in issues.iter().zip(&targets) {
@@ -226,24 +239,24 @@ mod tests {
 
     #[test]
     fn a_grouping_places_every_piece_once_in_issues_of_fair_size() {
-        let ids: Vec<String> = (1..=12).map(|n| format!("p{n}")).collect();
-        let json = |a: &[&str], b: &[&str]| {
+        let ids: Vec<String> = (1..=2 * MIN_PIECES).map(|n| format!("p{n}")).collect();
+        let none = HashSet::new();
+        let json = |a: &[String], b: &[String]| {
             serde_json::json!({"issues": [{"theme": "A", "articles": a}, {"theme": "B", "articles": b}]}).to_string()
         };
-        let a = ["p1", "p2", "p3", "p4", "p5", "p6"];
-        let b = ["p7", "p8", "p9", "p10", "p11", "p12"];
-        assert_eq!(parse_grouping(&json(&a, &b), &ids).unwrap().len(), 2);
-        assert!(parse_grouping(&json(&a, &b[..5]), &ids).is_err());
-        assert!(parse_grouping(&json(&a, &["p1", "p8", "p9", "p10", "p11", "p12"]), &ids).is_err());
-        assert!(parse_grouping(&json(&a, &["p7", "p8", "p9", "p10", "p11", "zz"]), &ids).is_err());
-        let small = ["p1", "p2", "p3"];
-        assert!(parse_grouping(
-            &json(
-                &small,
-                &["p4", "p5", "p6", "p7", "p8", "p9", "p10", "p11", "p12"]
-            ),
-            &ids
-        )
-        .is_err());
+        let (a, b) = ids.split_at(MIN_PIECES);
+        assert_eq!(parse_grouping(&json(a, b), &ids, &none).unwrap().len(), 2);
+        assert!(parse_grouping(&json(a, &b[1..]), &ids, &none).is_err());
+        let dup: Vec<String> = [a[0].clone()]
+            .into_iter()
+            .chain(b[1..].iter().cloned())
+            .collect();
+        assert!(parse_grouping(&json(a, &dup), &ids, &none).is_err());
+        let unknown: Vec<String> = b[1..].iter().cloned().chain(["zz".to_string()]).collect();
+        assert!(parse_grouping(&json(a, &unknown), &ids, &none).is_err());
+        let (small, big) = ids.split_at(MIN_PIECES - 1);
+        assert!(parse_grouping(&json(small, big), &ids, &none).is_err());
+        let briefs: HashSet<String> = [a[0].clone()].into();
+        assert!(parse_grouping(&json(a, b), &ids, &briefs).is_err());
     }
 }

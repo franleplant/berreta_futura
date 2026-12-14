@@ -10,8 +10,9 @@ Sort every piece into themed issues:
 - Group by what the pieces are about, not by where they came from or by
   format. A model launch sits with the research or engineering it speaks to.
 - Pieces that answer or extend each other go in the same issue.
-- Make as few issues as the themes allow. An issue holds between {min} and
-  {max} pieces.
+- Make as few issues as the themes allow. An issue holds at least {min} pieces that
+  are not briefs (a brief is a one-page news item and does not count toward
+  that minimum) and at most {max} pieces in all.
 - Every piece goes into exactly one issue. Leave none out and repeat none.
 - Order the pieces inside each issue in a good reading order, and order the
   issues by how strong and coherent they are, strongest first.
