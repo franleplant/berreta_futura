@@ -1,0 +1,123 @@
+edition:
+  id: '030'
+  theme: 'Rigor and craft: reviewing, testing and proving code when agents write it'
+articles:
+- id: our-prs-doubled-every-45-days-here-s-how-code-re
+  title: Our PRs doubled every 45 days. Here's how code review kept up.
+  author: Mohamed Hegazy
+  content_mode: article
+  source_ids:
+  - our-prs-doubled-every-45-days-here-s-how-code-re-eb37794d
+  kind: technique
+- id: automating-reviews-how-astryx-learned-to-trust-a
+  title: 'Automating reviews: how Astryx learned to trust agent PRs'
+  author: Cindy
+  content_mode: article
+  source_ids:
+  - automating-reviews-how-astryx-learned-to-trust-a-cc21fec1
+  kind: technique
+- id: better-testing-for-better-software-project-discu
+  title: Better testing for better software - Project Discussion
+  author: Jon Seager
+  content_mode: key_ideas
+  source_ids:
+  - better-testing-for-better-software-project-discu-1b4cc961
+  kind: think_piece
+- id: tla-s-sudden-rise-to-stardom
+  title: TLA+'s sudden rise to stardom
+  author: Murat Demirbas
+  content_mode: key_ideas
+  source_ids:
+  - tla-s-sudden-rise-to-stardom-3c37a7e7
+  kind: think_piece
+- id: why-simple-theorems-are-enough-for-real-software
+  title: Why simple theorems are enough for real software
+  author: Luke Champine, Harshikaa Agrawal, Aditya Tewari, Liam DeVoe, Archana Burra, Isabella Hampton, Rajashree Agrawal, Jason Gross
+  content_mode: key_ideas
+  source_ids:
+  - why-simple-theorems-are-enough-for-real-software-39e11e7d
+  kind: think_piece
+- id: rust-djinn-you-should-specify-your-code-unambigu
+  title: 'rust-djinn: You Should Specify Your Code Unambiguously (and Prove That You Did)'
+  author: Simon Henniger
+  content_mode: article
+  source_ids:
+  - rust-djinn-you-should-specify-your-code-unambigu-631645b6
+  kind: technique
+- id: the-last-human-release-of-sqlite
+  title: The Last Human Release of SQLite
+  author: Bruce Li
+  content_mode: key_ideas
+  source_ids:
+  - the-last-human-release-of-sqlite-f64db417
+  kind: think_piece
+- id: fpga-based-hft-simulator-part-3-software-benchma
+  title: 'FPGA Based HFT Simulator, Part 3: Software Benchmarks, Real Exchanges and Lessons'
+  author: Priyanshu Priyank
+  content_mode: key_ideas
+  source_ids:
+  - fpga-based-hft-simulator-part-3-software-benchma-696df131
+  kind: think_piece
+- id: good-writing-with-or-without-an-agent
+  title: Good writing, with or without an agent
+  author: Addy Osmani
+  content_mode: key_ideas
+  source_ids:
+  - good-writing-with-or-without-an-agent-e4c1c3dc
+  kind: think_piece
+- id: attention-really-is-all-you-need
+  title: Attention (Really) Is All You Need
+  author: Nick Alexander
+  content_mode: key_ideas
+  source_ids:
+  - attention-really-is-all-you-need-0bc83528
+  kind: think_piece
+- id: muse-ember-1-1-pushing-the-intelligence-efficien
+  title: 'Muse Ember 1.1: Pushing the Intelligence-Efficiency Frontier'
+  author: Meta AI Research
+  content_mode: model_card
+  source_ids:
+  - muse-ember-1-1-pushing-the-intelligence-efficien-fa8309bb
+  kind: model_launch
+- id: the-two-frontiers-of-intelligence
+  title: The Two Frontiers of Intelligence
+  author: Satya Nadella
+  content_mode: key_ideas
+  source_ids:
+  - the-two-frontiers-of-intelligence-bc7858bf
+  kind: think_piece
+- id: swe-pretrain-solving-swe-bench-tasks-with-a-22-8
+  title: 'SWE-PreTrain: Solving SWE-bench Tasks with a 22.8M Model'
+  author: Wenhao Chai
+  content_mode: brief
+  source_ids:
+  - swe-pretrain-solving-swe-bench-tasks-with-a-22-8-d188f174
+  kind: news
+- id: inkling-2-mini-base
+  title: Inkling 2 Mini Base
+  author: Thinking Machines Lab
+  content_mode: model_card
+  source_ids:
+  - inkling-2-mini-base-948589d0
+  kind: model_launch
+- id: interpreting-inkling-2-mini
+  title: Interpreting Inkling 2 Mini
+  author: Andrew Lee, Kamesh Krishnamurthy, Jack Merullo, Dan Balsam, Ekdeep Singh Lubana
+  content_mode: brief
+  source_ids:
+  - interpreting-inkling-2-mini-b6d3e80f
+  kind: news
+- id: introducing-theta
+  title: Introducing Theta
+  author: Boris Knyazev, Urban Lutz, Damian Falk, David Jin, Aron Asefaw, Léo Meynent, Moritz Grävinghoff, Tobias Ettling, Konstantinos Tzevelekakis, Rico Städeli, Damian Borth
+  content_mode: brief
+  source_ids:
+  - introducing-theta-b5c656f2
+  kind: news
+- id: pretraining-data-can-play-a-large-role-in-misali
+  title: Pretraining Data Can Play a Large Role in Misalignment
+  author: Jacob Goldman-Wetzler, Eric Easley, Grace L, Neil Rathi, Matthew Jagielski, Yijin Hua, Jonathan Hayase, Aditya Singh, Monty Evans, Wes Gurnee, Harish Kamath, Daryl S, Thomas Steinke, Adam Jermyn, Zihan Wang, Arthur Conmy, Nina Panickssery
+  content_mode: brief
+  source_ids:
+  - pretraining-data-can-play-a-large-role-in-misali-b63372ba
+  kind: news

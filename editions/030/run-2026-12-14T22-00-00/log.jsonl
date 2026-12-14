@@ -1,0 +1,28 @@
+{"attempt":0,"error":null,"label":"better-testing-for-better-software-project-discu write","model":"opus","outcome":"ok","seconds":14.1,"ts":"2026-12-14T14-04-53","usd":0.0479}
+{"attempt":0,"error":null,"label":"the-two-frontiers-of-intelligence write","model":"opus","outcome":"ok","seconds":14.4,"ts":"2026-12-14T14-04-53","usd":0.047}
+{"attempt":0,"error":null,"label":"inkling-2-mini-base write","model":"opus","outcome":"ok","seconds":16.5,"ts":"2026-12-14T14-04-55","usd":0.0777}
+{"attempt":0,"error":null,"label":"tla-s-sudden-rise-to-stardom write","model":"opus","outcome":"ok","seconds":16.9,"ts":"2026-12-14T14-04-56","usd":0.0539}
+{"attempt":0,"error":null,"label":"why-simple-theorems-are-enough-for-real-software write","model":"opus","outcome":"ok","seconds":17.8,"ts":"2026-12-14T14-04-57","usd":0.0533}
+{"attempt":0,"error":null,"label":"fpga-based-hft-simulator-part-3-software-benchma write","model":"opus","outcome":"ok","seconds":18.3,"ts":"2026-12-14T14-04-57","usd":0.1162}
+{"attempt":0,"error":null,"label":"the-last-human-release-of-sqlite write","model":"opus","outcome":"ok","seconds":18.5,"ts":"2026-12-14T14-04-57","usd":0.0552}
+{"attempt":0,"error":null,"label":"good-writing-with-or-without-an-agent write","model":"opus","outcome":"ok","seconds":19.9,"ts":"2026-12-14T14-04-59","usd":0.0598}
+{"attempt":0,"error":null,"label":"inkling-2-mini-base models","model":"sonnet","outcome":"ok","seconds":4.2,"ts":"2026-12-14T14-05-00","usd":0.0241}
+{"attempt":0,"error":null,"label":"attention-really-is-all-you-need write","model":"opus","outcome":"ok","seconds":20.9,"ts":"2026-12-14T14-05-00","usd":0.0627}
+{"attempt":0,"error":null,"label":"inkling-2-mini-base card","model":"opus","outcome":"ok","seconds":14.6,"ts":"2026-12-14T14-05-14","usd":0.0878}
+{"attempt":0,"error":null,"label":"introducing-theta write","model":"opus","outcome":"ok","seconds":51.0,"ts":"2026-12-14T14-05-30","usd":0.3668}
+{"attempt":0,"error":null,"label":"inkling-2-mini-base card art 1-figure","model":"opus","outcome":"ok","seconds":16.4,"ts":"2026-12-14T14-05-31","usd":0.0726}
+{"attempt":0,"error":null,"label":"introducing-theta models","model":"sonnet","outcome":"ok","seconds":4.1,"ts":"2026-12-14T14-05-35","usd":0.1284}
+{"attempt":0,"error":"fix every problem:","label":"introducing-theta card","model":"opus","outcome":"rejected","seconds":20.4,"ts":"2026-12-14T14-05-56","usd":0.304}
+{"attempt":0,"error":null,"label":"inkling-2-mini-base card sources","model":"sonnet","outcome":"ok","seconds":34.4,"ts":"2026-12-14T14-06-05","usd":0.1516}
+{"attempt":1,"error":null,"label":"introducing-theta card","model":"opus","outcome":"ok","seconds":20.7,"ts":"2026-12-14T14-06-17","usd":0.3014}
+{"attempt":0,"error":null,"label":"introducing-theta card art 1-figure","model":"opus","outcome":"ok","seconds":18.3,"ts":"2026-12-14T14-06-35","usd":0.2788}
+{"attempt":0,"error":null,"label":"introducing-theta card sources","model":"sonnet","outcome":"ok","seconds":28.2,"ts":"2026-12-14T14-07-03","usd":0.1534}
+{"attempt":0,"error":"fix every problem:","label":"introducing-theta card-2","model":"opus","outcome":"rejected","seconds":18.7,"ts":"2026-12-14T14-07-22","usd":0.3012}
+{"attempt":1,"error":null,"label":"introducing-theta card-2","model":"opus","outcome":"ok","seconds":18.0,"ts":"2026-12-14T14-07-40","usd":0.301}
+{"attempt":0,"error":null,"label":"introducing-theta card-2 art 1-figure","model":"opus","outcome":"ok","seconds":17.9,"ts":"2026-12-14T14-07-58","usd":0.283}
+{"attempt":0,"error":null,"label":"introducing-theta card sources","model":"sonnet","outcome":"ok","seconds":17.7,"ts":"2026-12-14T14-08-15","usd":0.1319}
+{"attempt":0,"error":null,"label":"introducing-theta card-3","model":"opus","outcome":"ok","seconds":25.4,"ts":"2026-12-14T14-08-41","usd":0.3099}
+{"attempt":0,"error":null,"label":"introducing-theta card-3 art 1-figure","model":"opus","outcome":"ok","seconds":15.2,"ts":"2026-12-14T14-08-56","usd":0.2774}
+{"attempt":0,"error":null,"label":"introducing-theta card sources","model":"sonnet","outcome":"ok","seconds":30.9,"ts":"2026-12-14T14-09-27","usd":0.1465}
+{"attempt":0,"error":null,"label":"introducing-theta figure anchors","model":"haiku","outcome":"ok","seconds":5.2,"ts":"2026-12-14T14-09-32","usd":0.0016}
+{"attempt":0,"error":null,"label":"introducing-theta write","model":"opus","outcome":"ok","seconds":17.7,"ts":"2026-12-14T14-10-30","usd":0.0644}

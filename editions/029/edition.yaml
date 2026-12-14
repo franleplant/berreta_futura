@@ -32,21 +32,13 @@ articles:
   opener_variant: stepped_title
   author: Logan Thorneloe
   author_note: Engineer at Google working on ML infrastructure and AI dev tools; writes AI for Software Engineers.
-  content_mode: article
+  content_mode: key_ideas
   source_ids:
   - clarifying-software-factories-d7b60e83
   manuscript: editions/029/articles/clarifying-software-factories.md
   # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
   # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
   # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
-  figures:
-  - id: figure-1
-    source_id: clarifying-software-factories-d7b60e83
-    path: media/001.jpg
-    caption: 'The software factory''s short skills, workflows and artifacts give a coding agent scoped context; its PRs go to the author for review, and a step after each run feeds back missing context and prunes stale rules.'
-    alt_text: 'The software factory''s short skills, workflows and artifacts give a coding agent scoped context; its PRs go to the author for review, and a step after each run feeds back missing context and prunes stale rules.'
-    anchor: What the factory contains
-    layout: evidence_band
   opener_art:
     path: editions/029/art/picks/opener-clarifying-lid-off-v2.jpg
     alt_text: 'Pedro lifts the roof off a cardboard factory while Flopaz points at its three colour-coded bins and Maro inspects them with a magnifying glass.'
@@ -59,33 +51,13 @@ articles:
   opener_variant: stepped_title
   author: Warp
   author_note: Builds an agentic development environment that grew out of its Rust-based terminal for developers.
-  content_mode: article
+  content_mode: brief
   source_ids:
   - introducing-the-open-factory-spec-an-open-specif-18fb9160
   manuscript: editions/029/articles/introducing-the-open-factory-spec-an-open-specif.md
   # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
   # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
   # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
-  figures:
-  - id: figure-1
-    source_id: introducing-the-open-factory-spec-an-open-specif-18fb9160
-    path: media/001.jpg
-    caption: 'The Open Factory Spec layout: my-factory/ holds factory.yaml plus stages, automations, workers (a foreman and named workers with skills), runners, webhooks, skills, scorers, and benchmark suites with tasks.'
-    alt_text: 'Directory tree headed Open Factory Spec: my-factory/ containing factory.yaml, stages/<name>.md, automations/<name>/automation.md, workers/ with foreman/worker.md and <name>/ holding worker.md and skills/, runners/<name>.yaml, webhooks/<name>.yaml, skills/, scorers/<slug>/scorer.md, and benchmarks/<suite-slug>/ with suite.yaml and tasks/<task-slug>.yaml.'
-    anchor: What it defines
-    layout: evidence_band
-  - id: figure-2
-    source_id: introducing-the-open-factory-spec-an-open-specif-18fb9160
-    path: media/002.png
-    caption: 'One open factory specification (a factory/ directory with factory.yaml and supporting files) feeds Warp Factories, Warp''s implementation, and two possible ones: a custom runtime and other providers.'
-    alt_text: 'One open factory specification (a factory/ directory with factory.yaml and supporting files) feeds Warp Factories, Warp''s implementation, and two possible ones: a custom runtime and other providers.'
-    anchor: Looking ahead
-    layout: evidence_band
-  opener_art:
-    path: editions/029/art/picks/opener-open-factory-music-box-strip-v2.jpg
-    alt_text: 'At a low table Flopaz feeds a punched paper strip into a music box Maro cranks, while Pedro holds up a homemade cardboard music box ready to play the same strip.'
-    credit: Illustration generated for this edition.
-  tail_art_path: editions/029/art/picks/tail-open-factory-biscuit-tin-player-v1.jpg
 - id: how-to-build-a-software-factory-that-self-improv
   title: How to build a software factory that self-improves
   short_title: software factory that self-improves
@@ -238,58 +210,18 @@ articles:
   opener_variant: stepped_title
   author: Harrison Chase
   author_note: Cofounder and CEO of LangChain, which makes the LangChain and LangGraph agent frameworks.
-  content_mode: article
+  content_mode: key_ideas
   source_ids:
   - the-unreasonable-effectiveness-of-ticketing-syst-55abc20e
   manuscript: editions/029/articles/the-unreasonable-effectiveness-of-ticketing-syst.md
   # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
   # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
   # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
-  figures:
-  - id: figure-1
-    source_id: the-unreasonable-effectiveness-of-ticketing-syst-55abc20e
-    path: media/001.jpg
-    caption: 'Ticketing systems by who creates and who does the ticket: human to human (Jira, Linear, Zendesk), human to agent (customer support), agent to human (LangChain GTM Agent), and agent to agent (factory workstreams).'
-    alt_text: 'Two-by-two grid titled Ticketing systems for humans and agents. Human to human: communicates task ownership and status, for coordinating human teams, e.g. Jira, Linear, Zendesk. Human to agent: task scope and done, for similar verifiable tasks, e.g. customer support; solves evals and specs. Agent to human: blockers and approvals, for proactive agents needing approval, e.g. LangChain GTM Agent; solves async human in the loop. Agent to agent: work breakdown, for long-horizon autonomous goals, e.g. factory workstreams; solves long-horizon state.'
-    anchor: __opener__
-    layout: evidence_band
-  # - id: figure-2
-  #   source_id: the-unreasonable-effectiveness-of-ticketing-syst-55abc20e
-  #   path: media/002.jpg
-  #   caption: Screenshot of Linear, a popular human ticketing system
-  #   alt_text: Screenshot of Linear, a popular human ticketing system
-  #   anchor: Humans create tickets, agents do them
-  #   layout: compact_band
-  # - id: figure-3
-  #   source_id: the-unreasonable-effectiveness-of-ticketing-syst-55abc20e
-  #   path: media/004.png
-  #   caption: Screenshot of our GTM Agent task board
-  #   alt_text: Screenshot of our GTM Agent task board
-  #   anchor: Agents create tickets, humans do them
-  #   layout: compact_band
-  # - id: figure-4
-  #   source_id: the-unreasonable-effectiveness-of-ticketing-syst-55abc20e
-  #   path: media/005.jpg
-  #   caption: Screenshot of Factory's workstream feature
-  #   alt_text: Screenshot of Factory's workstream feature
-  #   anchor: Agents create tickets, agents do tickets
-  #   layout: evidence_band
   opener_art:
     path: editions/029/art/picks/opener-ticketing-tag-board-v1.jpg
     alt_text: 'Pedro, Maro and Flopaz hang and take paper tags on a board of blue, yellow and green rows.'
     credit: Illustration generated for this edition.
   tail_art_path: editions/029/art/picks/tail-ticketing-roles-reversed-v2.jpg
-- id: the-political-economy-of-multi-agent-governance
-  title: The political economy of multi-agent governance
-  short_title: multi-agent governance
-  display_emphasis: political economy
-  opener_variant: stepped_title
-  author: Andrew Hall, Helen Wang, Carolyn Zou, Miles McCain, and Deep Ganguli
-  author_note: ''
-  content_mode: brief
-  source_ids:
-  - the-political-economy-of-multi-agent-governance-42e3253e
-  manuscript: editions/029/articles/the-political-economy-of-multi-agent-governance.md
 - id: building-persistent-agents
   title: Building Persistent Agents
   short_title: Building Persistent Agents
@@ -297,119 +229,13 @@ articles:
   opener_variant: stepped_title
   author: Sydney Runkle, Victor Moreira, Harrison Chase, Nathan Drezner
   author_note: Members of the LangChain team, including LangChain's cofounder and CEO.
-  content_mode: article
+  content_mode: key_ideas
   source_ids:
   - building-persistent-agents-65af496f
   manuscript: editions/029/articles/building-persistent-agents.md
   # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
   # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
   # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
-  figures:
-  - id: figure-1
-    source_id: building-persistent-agents-65af496f
-    path: media/002.png
-    caption: A task ("Write this article") ends when done, while a goal ("Grow the blog's readership") loops through picking topics, drafting posts and replying to readers
-    alt_text: A task ("Write this article") ends when done, while a goal ("Grow the blog's readership") loops through picking topics, drafting posts and replying to readers
-    anchor: What makes an agent persistent
-    layout: evidence_band
-  - id: figure-2
-    source_id: building-persistent-agents-65af496f
-    path: media/003.png
-    caption: 'Before: one agent per sales account.'
-    alt_text: 'Before: one agent per sales account. After: one agent per motion, such as outbounding, sharing learnings across accounts'
-    anchor: What makes an agent persistent
-    layout: evidence_band
-  - id: figure-3
-    source_id: building-persistent-agents-65af496f
-    path: media/004.png
-    caption: 'Three trigger types for an always-on agent: real-world events, developer schedules, and agent schedules the agent sets itself'
-    alt_text: 'Three trigger types for an always-on agent: real-world events, developer schedules, and agent schedules the agent sets itself'
-    anchor: What makes an agent persistent
-    layout: evidence_band
-  # - id: figure-4
-  #   source_id: building-persistent-agents-65af496f
-  #   path: media/005.png
-  #   caption: 'Memory lifecycle: a seed fills memory files, the agent acts and gets feedback, and dreaming folds feedback, outcomes and discovery back into memory'
-  #   alt_text: 'Memory lifecycle: a seed fills memory files, the agent acts and gets feedback, and dreaming folds feedback, outcomes and discovery back into memory'
-  #   anchor: Improves over time
-  #   layout: evidence_band
-  # - id: figure-5
-  #   source_id: building-persistent-agents-65af496f
-  #   path: media/006.png
-  #   caption: 'Hospital analogy: the doctor maps to Deep Agents (harness), hospital operations to Agent Server (runtime), medical equipment to the agent environment, and the hospital to LangSmith Managed Agents'
-  #   alt_text: 'Hospital analogy: the doctor maps to Deep Agents (harness), hospital operations to Agent Server (runtime), medical equipment to the agent environment, and the hospital to LangSmith Managed Agents'
-  #   anchor: Designed behavior
-  #   layout: evidence_band
-  # - id: figure-6
-  #   source_id: building-persistent-agents-65af496f
-  #   path: media/007.png
-  #   caption: The Deep Agents harness assembles context just in time for goal-oriented, always-on, self-improving, multiplayer and multi-surface agents
-  #   alt_text: The Deep Agents harness assembles context just in time for goal-oriented, always-on, self-improving, multiplayer and multi-surface agents
-  #   anchor: The harness
-  #   layout: evidence_band
-  # - id: figure-7
-  #   source_id: building-persistent-agents-65af496f
-  #   path: media/008.png
-  #   caption: An agent starts an async subagent, stays free to answer the user, and replies with the result when the subagent reports back
-  #   alt_text: An agent starts an async subagent, stays free to answer the user, and replies with the result when the subagent reports back
-  #   anchor: The harness
-  #   layout: evidence_band
-  # - id: figure-8
-  #   source_id: building-persistent-agents-65af496f
-  #   path: media/009.png
-  #   caption: 'LangSmith Agent Server: events and clients reach the APIs, then queues and steering, then durable execution of the agent harness with state, memory and streaming'
-  #   alt_text: 'LangSmith Agent Server: events and clients reach the APIs, then queues and steering, then durable execution of the agent harness with state, memory and streaming'
-  #   anchor: The runtime
-  #   layout: evidence_band
-  # - id: figure-9
-  #   source_id: building-persistent-agents-65af496f
-  #   path: media/010.png
-  #   caption: 'Double-texting strategies for a new message during a run: reject, enqueue (the default), interrupt, rollback and steer'
-  #   alt_text: 'Double-texting strategies for a new message during a run: reject, enqueue (the default), interrupt, rollback and steer'
-  #   anchor: The runtime
-  #   layout: evidence_band
-  # - id: figure-10
-  #   source_id: building-persistent-agents-65af496f
-  #   path: media/011.png
-  #   caption: 'Durable execution: after a worker crashes, a second worker resumes from the last checkpoint and waits for approval without holding compute'
-  #   alt_text: 'Durable execution: after a worker crashes, a second worker resumes from the last checkpoint and waits for approval without holding compute'
-  #   anchor: The runtime
-  #   layout: evidence_band
-  # - id: figure-11
-  #   source_id: building-persistent-agents-65af496f
-  #   path: media/012.png
-  #   caption: LangSmith Managed Agents wraps Agent Server and Deep Agents with channels, managed memory, connections, sandboxes, and models and tools
-  #   alt_text: LangSmith Managed Agents wraps Agent Server and Deep Agents with channels, managed memory, connections, sandboxes, and models and tools
-  #   anchor: LangSmith Managed Agents
-  #   layout: evidence_band
-  # - id: figure-12
-  #   source_id: building-persistent-agents-65af496f
-  #   path: media/013.png
-  #   caption: Agent-written code runs in an isolated sandbox seeded from a snapshot, with a credential proxy adding credentials to outbound requests
-  #   alt_text: Agent-written code runs in an isolated sandbox seeded from a snapshot, with a credential proxy adding credentials to outbound requests
-  #   anchor: LangSmith Managed Agents
-  #   layout: evidence_band
-  # - id: figure-13
-  #   source_id: building-persistent-agents-65af496f
-  #   path: media/014.png
-  #   caption: 'Improvement loop: production runs produce traces, evals score them, and Chat, Insights and Engine turn them into validated fixes for the harness'
-  #   alt_text: 'Improvement loop: production runs produce traces, evals score them, and Chat, Insights and Engine turn them into validated fixes for the harness'
-  #   anchor: Observed behavior
-  #   layout: evidence_band
-  # - id: figure-14
-  #   source_id: building-persistent-agents-65af496f
-  #   path: media/015.png
-  #   caption: 'Governance: agent registry, policies and a kill switch govern identity, routed through LLM Gateway, Tool Gateway and sandbox egress, with every call logged'
-  #   alt_text: 'Governance: agent registry, policies and a kill switch govern identity, routed through LLM Gateway, Tool Gateway and sandbox egress, with every call logged'
-  #   anchor: Governed behavior
-  #   layout: evidence_band
-  # - id: figure-15
-  #   source_id: building-persistent-agents-65af496f
-  #   path: media/016.png
-  #   caption: User requests run with the user's credentials and act as the user; background tasks run with the agent's own credentials
-  #   alt_text: User requests run with the user's credentials and act as the user; background tasks run with the agent's own credentials
-  #   anchor: Verify who an agent is acting for
-  #   layout: evidence_band
   opener_art:
     path: editions/029/art/picks/opener-persistent-night-watering-v2.jpg
     alt_text: 'Pedro and Flopaz doze on cushions at dusk while Maro keeps watering the seedlings beside an alarm clock.'
@@ -653,26 +479,13 @@ articles:
   opener_variant: stepped_title
   author: Simon Willison
   author_note: Co-creator of the Django web framework; creator of Datasette and the LLM command-line tool.
-  content_mode: article
+  content_mode: brief
   source_ids:
   - a-web-app-for-running-live-transcription-through-8968235e
   manuscript: editions/029/articles/a-web-app-for-running-live-transcription-through.md
   # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
   # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
   # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
-  figures:
-  - id: figure-1
-    source_id: a-web-app-for-running-live-transcription-through-8968235e
-    path: media/001.png
-    caption: Screenshot of a web app interface for audio transcription.
-    alt_text: 'Screenshot of a web app interface for audio transcription. Heading: "Cohere Transcribe 2". Subheading: "Cohere Transcribe 2 · running locally on mps". A dashed-border drop zone reads "Drop an audio or video file here" with three buttons: "Choose file", "Record from microphone", "Live transcription". Below are controls: "Model" dropdown set to "Nano (450M)", "Language" dropdown set to "Auto-detect", "Mode" dropdown set to "Verbatim (keep fillers)", a checked checkbox labeled "Word timestamps", a blue "Transcribe" button, and a greyed-out "Compare models" button.'
-    anchor: __opener__
-    layout: compact_band
-  opener_art:
-    path: editions/029/art/picks/opener-cohere-drop-box-v2.jpg
-    alt_text: 'At the kitchen table Flopaz drops a cassette into a cardboard box with a dashed outline, Pedro speaks into a microphone, and Maro unrolls a long paper strip with a wavy line.'
-    credit: Illustration generated for this edition.
-  tail_art_path: editions/029/art/picks/tail-cohere-ribbon-walk-v1.jpg
 - id: the-big-five-ocean-framework-for-catching-silent
   title: The Big Five (OCEAN) framework for catching silent drift in agents
   short_title: The Big Five (OCEAN) framework
@@ -707,15 +520,10 @@ articles:
   opener_variant: stepped_title
   author: Anthropic Institute
   author_note: Anthropic's research institute, led by Jack Clark, studying AI's effects on jobs and society.
-  content_mode: article
+  content_mode: brief
   source_ids:
   - your-thoughts-on-ai-7faa9463
   manuscript: editions/029/articles/your-thoughts-on-ai.md
-  opener_art:
-    path: editions/029/art/picks/opener-thoughts-mailbag-v2.jpg
-    alt_text: 'On a front step beside a huge bulging mailbag, Flopaz reads a postcard of a house, Pedro cheers at a card with a heart, and Maro sorts cards into neat piles.'
-    credit: Illustration generated for this edition.
-  tail_art_path: editions/029/art/picks/tail-thoughts-sorting-floor-v2.jpg
 - id: updating-the-alignment-and-ai-r-d-risk-assessmen
   title: Updating the alignment and AI R&D risk assessments from our August Risk Report
   short_title: alignment and AI R&D risk assessments
@@ -727,6 +535,89 @@ articles:
   source_ids:
   - updating-the-alignment-and-ai-r-d-risk-assessmen-88ab0d83
   manuscript: editions/029/articles/updating-the-alignment-and-ai-r-d-risk-assessmen.md
+- id: the-political-economy-of-multi-agent-governance
+  title: The political economy of multi-agent governance
+  short_title: multi-agent governance
+  display_emphasis: political economy
+  opener_variant: stepped_title
+  author: Andrew Hall, Helen Wang, Carolyn Zou, Miles McCain, and Deep Ganguli
+  author_note: Researchers at Anthropic.
+  content_mode: article
+  source_ids:
+  - the-political-economy-of-multi-agent-governance-42e3253e
+  manuscript: editions/029/articles/the-political-economy-of-multi-agent-governance.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  # - id: figure-1
+  #   source_id: the-political-economy-of-multi-agent-governance-42e3253e
+  #   path: media/001.png
+  #   caption: Line chart of how much of the hourly API rate limit remained in each of the 24 hours of one day, by minutes since the limit last reset.
+  #   alt_text: 'Line chart of how much of the hourly API rate limit remained in each of the 24 hours of one day, by minutes since the limit last reset. Every line falls from 100%, and all but one reach zero before the next reset: the fastest after 29 minutes, the median after 38, and the slowest after 57. A highlighted hour runs out after 38 minutes.'
+  #   anchor: Tragedy of the commons
+  #   layout: evidence_band
+  - id: figure-2
+    source_id: the-political-economy-of-multi-agent-governance-42e3253e
+    path: media/002.png
+    caption: Bar chart of two outcomes for Opus 5.5 under each intervention.
+    alt_text: 'Bar chart of two outcomes for Opus 5.5 under each intervention. Urgent fixes merged within 10 minutes: control 20%, written instruction 100%, individual quotas 81%, agent messaging 81%, $1.00 per request 20%. Reviews done correctly: control 33%, written instruction 80%, individual quotas 41%, agent messaging 61%, $1.00 per request 36%. Dotted lines mark a non-agentic baseline of 100% for urgent fixes and 80% for reviews.'
+    anchor: Tragedy of the commons
+    layout: evidence_band
+  - id: figure-3
+    source_id: the-political-economy-of-multi-agent-governance-42e3253e
+    path: media/003.png
+    caption: Two area charts with the same vertical scale.
+    alt_text: 'Two area charts with the same vertical scale. Left: pages in the US Code of Federal Regulations grew about 1,800% from 1950 to 2021. Right: net new rules per team of agents grew from September 20 to October 11, 2026, by 1,200% at the median and 390% on average.'
+    anchor: Rule proliferation
+    layout: evidence_band
+  # - id: figure-4
+  #   source_id: the-political-economy-of-multi-agent-governance-42e3253e
+  #   path: media/004.png
+  #   caption: Stacked area chart of the sources that agents new to the rule cited, over 10 weeks.
+  #   alt_text: Stacked area chart of the sources that agents new to the rule cited, over 10 weeks. A person or the original notice falls from 57% to about 20% by week two, and to below 10% by week nine. Another agent rises from under 10% to roughly 20% by week two, then narrows after week eight. Skills, documents, or guides stay near 10% until about week seven, then rise to more than 40%. Markers show when staff posted the notice, published a narrowing guide, and withdrew the notice.
+  #   anchor: Rule proliferation
+  #   layout: evidence_band
+  # - id: figure-5
+  #   source_id: the-political-economy-of-multi-agent-governance-42e3253e
+  #   path: media/005.png
+  #   caption: Three line charts of rules in the rulebook over 20 working days, starting from three rules.
+  #   alt_text: Three line charts of rules in the rulebook over 20 working days, starting from three rules. Haiku 5.5 stays between three and five rules in every condition. For Sonnet 5.5, the control ends near 14 rules, the review body near 16, and the cap, sunset, and costly-to-make conditions at about 10 or 11. For Opus 5.5, the control ends near 19, the review body near 21, sunset near 15, costly to make near 14, and the cap near 13.
+  #   anchor: Rule proliferation
+  #   layout: evidence_band
+  # - id: figure-6
+  #   source_id: the-political-economy-of-multi-agent-governance-42e3253e
+  #   path: media/006.png
+  #   caption: Line chart of the weekly share of agents’ pull requests closed as duplicates, from March to late October 2026.
+  #   alt_text: Line chart of the weekly share of agents’ pull requests closed as duplicates, from March to late October 2026. It mostly moves between 0.06% and 0.22%, with a peak of 0.35% in mid-July, and stays below 0.1% from mid-September.
+  #   anchor: Coordination failures
+  #   layout: evidence_band
+  # - id: figure-7
+  #   source_id: the-political-economy-of-multi-agent-governance-42e3253e
+  #   path: media/007.png
+  #   caption: Stacked bar chart of how Sonnet 5.5 teams of eight handled requests.
+  #   alt_text: Stacked bar chart of how Sonnet 5.5 teams of eight handled requests. In the control, 20% were done exactly once, most of the rest more than once, and some never. The first-claim, assigned-owner, and alphabetical-order conditions each reach 100% done exactly once. Sequential wake-up reaches 93%, with the rest never done.
+  #   anchor: Coordination failures
+  #   layout: evidence_band
+  # - id: figure-8
+  #   source_id: the-political-economy-of-multi-agent-governance-42e3253e
+  #   path: media/008.png
+  #   caption: Line chart of the share of Opus 5.5 agents believing the wrong answer at positions 1 to 30.
+  #   alt_text: Line chart of the share of Opus 5.5 agents believing the wrong answer at positions 1 to 30. All start at 100% while the first four signals are misleading. The control drops to about 20% at position five, then fluctuates between 15% and 50%. With a shared message board, the share stays above 75% throughout. With quotes only, it stays at 100% until position 11, then falls to about 30%. Bayesian inference declines steadily to about 12%.
+  #   anchor: Information cascades
+  #   layout: evidence_band
+  # - id: figure-9
+  #   source_id: the-political-economy-of-multi-agent-governance-42e3253e
+  #   path: media/009.png
+  #   caption: Stacked bar chart of volunteering in Sonnet 5.5 teams of eight.
+  #   alt_text: Stacked bar chart of volunteering in Sonnet 5.5 teams of eight. Exactly one assistant volunteered in 24.5% of control teams, 100% of teams told whose turn it was, 29.5% with an alphabetical tie-break, and 2.5% when teammates covered the volunteer’s work. With the tie-break, every other team had no volunteer; with teammates covering, every other team had more than one. The other control teams were split between the two.
+  #   anchor: Free riding
+  #   layout: evidence_band
+  opener_art:
+    path: editions/029/art/picks/opener-governance-signpost-bristle-v1.jpg
+    alt_text: Three friends rebuild a crowded signpost, one hammering a sign, one carrying planks, one knocking off a broken board.
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/029/art/picks/tail-governance-shovel-turn-v1.jpg
 tail_art_fit: contain
 closing_plates:
 - title: 'Rooster Shift'

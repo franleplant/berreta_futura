@@ -66,3 +66,7 @@
 {"attempt":0,"error":null,"label":"style closing-reflex-checkup-v1.png","model":"haiku","outcome":"ok","seconds":7.2,"ts":"2026-12-14T13-05-53","usd":0.0088}
 {"attempt":0,"error":null,"label":"style tail-open-factory-biscuit-tin-player-v1.png","model":"haiku","outcome":"ok","seconds":7.0,"ts":"2026-12-14T13-05-53","usd":0.0083}
 {"attempt":0,"error":null,"label":"style closing-rooster-shift-v1.png","model":"haiku","outcome":"ok","seconds":7.0,"ts":"2026-12-14T13-05-54","usd":0.0087}
+{"attempt":0,"error":null,"label":"style opener-governance-signpost-bristle-v1.png","model":"haiku","outcome":"ok","seconds":5.9,"ts":"2026-12-14T14-14-42","usd":0.006}
+{"attempt":0,"error":null,"label":"style tail-governance-shovel-turn-v1.png","model":"haiku","outcome":"ok","seconds":7.3,"ts":"2026-12-14T14-14-44","usd":0.006}
+{"attempt":0,"error":null,"label":"style opener-governance-signpost-bristle-v1.png","model":"haiku","outcome":"ok","seconds":6.9,"ts":"2026-12-14T14-14-49","usd":0.0084}
+{"attempt":0,"error":null,"label":"style tail-governance-shovel-turn-v1.png","model":"haiku","outcome":"ok","seconds":7.3,"ts":"2026-12-14T14-14-51","usd":0.0083}

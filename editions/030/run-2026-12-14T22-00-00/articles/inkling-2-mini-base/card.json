@@ -1,0 +1,40 @@
+{
+  "name": "Inkling 2 Mini Base",
+  "model_id": null,
+  "lab": "Thinking Machines",
+  "cost": [],
+  "type_line": {
+    "kind": "Open-Weight Model",
+    "roles": [
+      "Researcher"
+    ]
+  },
+  "traits": [
+    "Base checkpoint from which Inkling 2 Mini was post-trained.",
+    "Continues raw text one token at a time instead of answering like an assistant.",
+    "Gives varied responses to repeated samples from the same prompt."
+  ],
+  "effort": null,
+  "advice": [
+    {
+      "key": "Use it for",
+      "value": "fine-tuning and research experiments rather than out-of-the-box chat"
+    },
+    {
+      "key": "Tip",
+      "value": "sample completions or run LoRA fine-tuning on Tinker"
+    }
+  ],
+  "strength": "Custom characters and non-assistant personas",
+  "weakness": "Outputs partly reflect a larger teacher model",
+  "resistance": "Not post-trained; no refusal behavior stated",
+  "benchmark": null,
+  "flavor": null,
+  "released": "2026-12-11",
+  "art_briefs": [
+    "A towering, faceted figure of unfired, softly glowing clay stands barefoot in a vast empty studio, arms open, its calm face still unfinished and smooth. Around it hang dozens of blank pale masks on fine threads, each a different shape, none yet worn, as if it may become any of them. Viewed straight on at eye level. Warm terracotta body against cool teal walls, a single shaft of afternoon light from a high window. Bold silhouette, minimal clutter, quiet anticipation.",
+    "Seen from high above, a slender silver-skinned figure strides across a dark plain, and from each footstep a glowing river splits and splits again, branching into countless luminous channels that fan out behind it like a delta. Each branch ends in a different tiny landscape: desert, forest, ocean, city. The figure looks back over one shoulder, arm raised mid-stride. Deep indigo night, electric silver and pale cyan light. Strong diagonal composition, the figure large and central.",
+    "Low viewpoint at dawn: a tall figure woven from living branches and roots stands on a bare hill, two-thirds of its limbs cleanly cut back to stumps, yet fresh golden sap pours into it and new shoots unfurl along its arms. Behind it, filling the sky, looms an immense translucent shadow of a larger version of the same figure, hands lowered protectively, light streaming from its palms. Deep forest green and molten gold against a rose sky.",
+    "Inside a cavernous candlelit hall, a figure of smoky obsidian with ember-bright eyes works an enormous upright loom, both hands pulling glowing threads. The threads cascade down and fork into many separate tapestries, each spreading a different abstract pattern of colour, none alike. One leg braced on the loom frame, the figure leans in with fierce concentration. Three-quarter side view. Rich crimson, burnt orange and black, warm flickering light, deep shadows, simple monumental shapes."
+  ]
+}

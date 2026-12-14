@@ -1,67 +1,77 @@
 edition:
-  id: 029
+  id: '029'
   theme: 'Software factories: building and running systems of coding agents'
 articles:
 - id: clarifying-software-factories
   title: Clarifying Software Factories
   author: Logan Thorneloe
-  content_mode: article
+  content_mode: key_ideas
   source_ids:
   - clarifying-software-factories-d7b60e83
+  kind: think_piece
 - id: introducing-the-open-factory-spec-an-open-specif
   title: 'Introducing the Open Factory Spec: An open specification for software factories'
   author: Warp
-  content_mode: article
+  content_mode: brief
   source_ids:
   - introducing-the-open-factory-spec-an-open-specif-18fb9160
+  kind: news
 - id: how-to-build-a-software-factory-that-self-improv
   title: How to build a software factory that self-improves
   author: Ben Holmes
   content_mode: article
   source_ids:
   - how-to-build-a-software-factory-that-self-improv-90646b9a
+  kind: technique
 - id: unhobbling-agent-harnesses
   title: Unhobbling agent harnesses
   author: Lance Martin
   content_mode: article
   source_ids:
   - unhobbling-agent-harnesses-52c6ac1f
+  kind: technique
 - id: the-unreasonable-effectiveness-of-ticketing-syst
   title: The unreasonable effectiveness of ticketing systems for agents
   author: Harrison Chase
-  content_mode: article
+  content_mode: key_ideas
   source_ids:
   - the-unreasonable-effectiveness-of-ticketing-syst-55abc20e
+  kind: think_piece
 - id: the-political-economy-of-multi-agent-governance
   title: The political economy of multi-agent governance
   author: Andrew Hall, Helen Wang, Carolyn Zou, Miles McCain, and Deep Ganguli
-  content_mode: brief
+  content_mode: article
   source_ids:
   - the-political-economy-of-multi-agent-governance-42e3253e
+  kind: technique
 - id: building-persistent-agents
   title: Building Persistent Agents
   author: Sydney Runkle, Victor Moreira, Harrison Chase, Nathan Drezner
-  content_mode: article
+  content_mode: key_ideas
   source_ids:
   - building-persistent-agents-65af496f
+  kind: think_piece
 - id: how-anthropic-s-engineers-turn-ideas-into-ai-age
   title: How Anthropic's engineers turn ideas into AI agents
   author: Abby Sticha
   content_mode: article
   source_ids:
   - how-anthropic-s-engineers-turn-ideas-into-ai-age-ef0258c6
+  kind: technique
 - id: introducing-agent-tokenomics-framework-govern-an
   title: 'Introducing Agent Tokenomics Framework: govern and optimize agentic AI costs on Amazon Bedrock AgentCore'
   author: Dhammika Sriyananda, Rajdeep Banerjee, Ray Strickland
   content_mode: article
   source_ids:
   - introducing-agent-tokenomics-framework-govern-an-e602ba60
+  kind: technique
 - id: workload-authorization-grant-an-open-standard-fo
   title: 'Workload Authorization Grant: an open standard for secure agent access'
   author: Anthropic
   content_mode: article
   source_ids:
   - workload-authorization-grant-an-open-standard-fo-407ecc61
+  kind: technique
 - id: introducing-gpt-6-3-astra
   title: Introducing GPT‑6.3 Astra
   author: OpenAI
@@ -70,12 +80,14 @@ articles:
   - introducing-gpt-6-3-astra-1a6b30ba
   - paul-solt-paulsolt-on-x-89ec50e7
   - using-gpt-6-3-c787b995
+  kind: model_launch
 - id: the-big-five-ocean-framework-for-catching-silent
   title: The Big Five (OCEAN) framework for catching silent drift in agents
   author: Google Cloud Tech, Amanda Fitch
   content_mode: article
   source_ids:
   - the-big-five-ocean-framework-for-catching-silent-0b45fd9c
+  kind: technique
 - id: accurate-robust-transcription-for-real-world-aud
   title: Accurate, robust transcription for real-world audio
   author: Parisa Haghani, Anton Beckerman
@@ -83,21 +95,25 @@ articles:
   source_ids:
   - accurate-robust-transcription-for-real-world-aud-cb97825b
   - gemini-developer-api-pricing-gemini-transcribe-1-ca2b5839
+  kind: model_launch
 - id: a-web-app-for-running-live-transcription-through
   title: A web app for running live transcription through Cohere Transcribe 2
   author: Simon Willison
-  content_mode: article
+  content_mode: brief
   source_ids:
   - a-web-app-for-running-live-transcription-through-8968235e
+  kind: news
 - id: updating-the-alignment-and-ai-r-d-risk-assessmen
   title: Updating the alignment and AI R&D risk assessments from our August Risk Report
   author: Anthropic
   content_mode: brief
   source_ids:
   - updating-the-alignment-and-ai-r-d-risk-assessmen-88ab0d83
+  kind: news
 - id: your-thoughts-on-ai
   title: Your thoughts on AI
   author: ''
-  content_mode: article
+  content_mode: brief
   source_ids:
   - your-thoughts-on-ai-7faa9463
+  kind: news

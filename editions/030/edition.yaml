@@ -170,28 +170,13 @@ articles:
   opener_variant: stepped_title
   author: Jon Seager
   author_note: VP Engineering for Ubuntu at Canonical.
-  content_mode: article
+  content_mode: key_ideas
   source_ids:
   - better-testing-for-better-software-project-discu-1b4cc961
   manuscript: editions/030/articles/better-testing-for-better-software-project-discu.md
   # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
   # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
   # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
-  figures:
-  - id: figure-1
-    source_id: better-testing-for-better-software-project-discu-1b4cc961
-    path: media/001.png
-    caption: 'Unit, integration and E2E tests on axes of difficulty and reward, each a step harder and more rewarding than the last.'
-    alt_text: 'Unit, integration and E2E tests on axes of difficulty and reward, each a step harder and more rewarding than the last.'
-    anchor: Traditional testing
-    layout: evidence_band
-  - id: figure-2
-    source_id: better-testing-for-better-software-project-discu-1b4cc961
-    path: media/002.png
-    caption: 'The same difficulty and reward chart adds property tests, simulation tests, model tests and proofs above unit, integration and E2E tests, along a dotted line labelled Quality.'
-    alt_text: 'The same difficulty and reward chart adds property tests, simulation tests, model tests and proofs above unit, integration and E2E tests, along a dotted line labelled Quality.'
-    anchor: Properties, simulations, models and proofs
-    layout: evidence_band
   opener_art:
     path: editions/030/art/picks/opener-testing-plank-bridge-v2.jpg
     alt_text: 'Pedro sends an apple, a ball, a block and a toy car across a plank over a stream while Maro bounces on the far end and Flopaz watches it bend.'
@@ -204,21 +189,13 @@ articles:
   opener_variant: stepped_title
   author: Murat Demirbas
   author_note: Researcher at MongoDB; writes the Metadata blog; former University at Buffalo professor.
-  content_mode: article
+  content_mode: key_ideas
   source_ids:
   - tla-s-sudden-rise-to-stardom-3c37a7e7
   manuscript: editions/030/articles/tla-s-sudden-rise-to-stardom.md
   # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
   # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
   # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
-  figures:
-  - id: figure-1
-    source_id: tla-s-sudden-rise-to-stardom-3c37a7e7
-    path: media/001.png
-    caption: 'Over time the value of formal methods rises (code you didn''t design, write, or understand) and their cost falls (LLMs write the TLA+; even proofs got cheap), and the two curves cross at 2026.'
-    alt_text: 'Over time the value of formal methods rises (code you didn''t design, write, or understand) and their cost falls (LLMs write the TLA+; even proofs got cheap), and the two curves cross at 2026.'
-    anchor: All of this changed in 2026
-    layout: evidence_band
   opener_art:
     path: editions/030/art/picks/opener-tla-paper-dancers-v2.jpg
     alt_text: 'Maro slides two paper cut-out dancers across a shoebox stage and stops at the step where they collide, while Pedro and Flopaz freeze mid-rehearsal to look.'
@@ -231,28 +208,13 @@ articles:
   opener_variant: stepped_title
   author: Luke Champine, Harshikaa Agrawal, Aditya Tewari, Liam DeVoe, Archana Burra, Isabella Hampton, Rajashree Agrawal, Jason Gross
   author_note: Researchers and engineers at Theorem.
-  content_mode: article
+  content_mode: key_ideas
   source_ids:
   - why-simple-theorems-are-enough-for-real-software-39e11e7d
   manuscript: editions/030/articles/why-simple-theorems-are-enough-for-real-software.md
   # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
   # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
   # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
-  figures:
-  - id: figure-1
-    source_id: why-simple-theorems-are-enough-for-real-software-39e11e7d
-    path: media/002.png
-    caption: A buffer of byte cells.
-    alt_text: A buffer of byte cells. Each step reads one 3-byte token and writes 5 bytes of output, so the write head gains 2 bytes per step, passes the read head, and overwrites part of a token that has not been read yet.
-    anchor: The Huffman lemma
-    layout: evidence_band
-  - id: figure-2
-    source_id: why-simple-theorems-are-enough-for-real-software-39e11e7d
-    path: media/003.png
-    caption: Three versions of Go code that sort a into s and copy s back into a.
-    alt_text: 'Three versions of Go code that sort a into s and copy s back into a. Left: an if statement inside the loop aborts if i is at least len(a). Middle: one comparison of len(s) with len(a) before the loop. Right: no check at all, because sorting adds no elements.'
-    anchor: Why safety gets entangled with correctness
-    layout: evidence_band
   opener_art:
     path: editions/030/art/picks/opener-theorems-gap-ruler-v2.jpg
     alt_text: 'Pedro paints stepping stones red while Maro measures the gap to the next stone with a long rod and Flopaz hops onto it.'
@@ -281,21 +243,13 @@ articles:
   opener_variant: stepped_title
   author: Bruce Li
   author_note: Cofounder of NKN, the New Kind of Network project.
-  content_mode: article
+  content_mode: key_ideas
   source_ids:
   - the-last-human-release-of-sqlite-f64db417
   manuscript: editions/030/articles/the-last-human-release-of-sqlite.md
   # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
   # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
   # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
-  figures:
-  - id: figure-1
-    source_id: the-last-human-release-of-sqlite-f64db417
-    path: media/003.png
-    caption: 'The layered architecture of SQLite: from SQL text down through the virtual machine to the B-tree and the file system'
-    alt_text: 'The layered architecture of SQLite: from SQL text down through the virtual machine to the B-tree and the file system'
-    anchor: Built not to break
-    layout: evidence_band
   opener_art:
     path: editions/030/art/picks/opener-sqlite-slip-slide-v1.jpg
     alt_text: 'Maro catches a flood of paper slips pouring down a slide in a dustpan while Pedro frowns at one slip and Flopaz holds up the single marked one.'
@@ -308,56 +262,13 @@ articles:
   opener_variant: stepped_title
   author: Priyanshu Priyank
   author_note: Founder of Quant Memo; fund manager and quant portfolio manager at 16 Alpha.
-  content_mode: article
+  content_mode: key_ideas
   source_ids:
   - fpga-based-hft-simulator-part-3-software-benchma-696df131
   manuscript: editions/030/articles/fpga-based-hft-simulator-part-3-software-benchma.md
   # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
   # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
   # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
-  figures:
-  - id: figure-1
-    source_id: fpga-based-hft-simulator-part-3-software-benchma-696df131
-    path: media/001.jpg
-    caption: 'With busy-polling over 14,400 orders per language, typical latency inside the program was 7.3 µs in Rust, 7.4 in C, 7.5 in C++ and 16.2 in Python, and the worst one in 1,000 was 20.8, 22.6, 20.9 and 37.1 µs.'
-    alt_text: 'Bar chart titled The same trading system in four languages. Busy-polling, typical and worst one in 1,000 latency: Rust 7.3 and 20.8 microseconds, C 7.4 and 22.6, C++ 7.5 and 20.9, Python 16.2 and 37.1. Typical latency when blocking: Rust 9.0, C 9.2, C++ 9.2, Python 21.3 microseconds.'
-    anchor: Results
-    layout: evidence_band
-  - id: figure-2
-    source_id: fpga-based-hft-simulator-part-3-software-benchma-696df131
-    path: media/002.jpg
-    caption: 'Trading logic takes 100 ns of Rust''s 7.3 µs median, 200 ns of C''s 7.4 µs and C++''s 7.5 µs, and 7.1 µs of Python''s 16.2 µs; the rest is mostly the operating system''s network path.'
-    alt_text: 'Trading logic takes 100 ns of Rust''s 7.3 µs median, 200 ns of C''s 7.4 µs and C++''s 7.5 µs, and 7.1 µs of Python''s 16.2 µs; the rest is mostly the operating system''s network path.'
-    anchor: Results
-    layout: evidence_band
-  - id: figure-3
-    source_id: fpga-based-hft-simulator-part-3-software-benchma-696df131
-    path: media/003.jpg
-    caption: 'Busy-polling against blocking in the compiled languages: typical latency falls from 9.0 to 7.3 µs in Rust and from 9.2 to 7.4 and 7.5 µs in C and C++, and the worst one in 1,000 falls from 35.6, 41.8 and 40.0 µs to 20.8, 22.6 and 20.9 µs.'
-    alt_text: 'Busy-polling against blocking in the compiled languages: typical latency falls from 9.0 to 7.3 µs in Rust and from 9.2 to 7.4 and 7.5 µs in C and C++, and the worst one in 1,000 falls from 35.6, 41.8 and 40.0 µs to 20.8, 22.6 and 20.9 µs.'
-    anchor: Results
-    layout: evidence_band
-  # - id: figure-4
-  #   source_id: fpga-based-hft-simulator-part-3-software-benchma-696df131
-  #   path: media/004.png
-  #   caption: TODO
-  #   alt_text: TODO
-  #   anchor: 4. Hardware and software side by side
-  #   layout: evidence_band
-  # - id: figure-5
-  #   source_id: fpga-based-hft-simulator-part-3-software-benchma-696df131
-  #   path: media/005.jpg
-  #   caption: TODO
-  #   alt_text: TODO
-  #   anchor: 5. How to make trading software faster
-  #   layout: evidence_band
-  # - id: figure-6
-  #   source_id: fpga-based-hft-simulator-part-3-software-benchma-696df131
-  #   path: media/006.jpg
-  #   caption: TODO
-  #   alt_text: TODO
-  #   anchor: 6. From a lab bench to a real exchange
-  #   layout: evidence_band
   opener_art:
     path: editions/030/art/picks/opener-hft-bell-race-v1.jpg
     alt_text: 'Pedro sprints with a laptop under his arm as Maro leaps ahead to ring the bell first and Flopaz times them on a stopwatch.'
@@ -370,7 +281,7 @@ articles:
   opener_variant: stepped_title
   author: Addy Osmani
   author_note: Engineer at Anthropic working on Claude Code; previously led developer experience at Google.
-  content_mode: article
+  content_mode: key_ideas
   source_ids:
   - good-writing-with-or-without-an-agent-e4c1c3dc
   manuscript: editions/030/articles/good-writing-with-or-without-an-agent.md
@@ -386,21 +297,13 @@ articles:
   opener_variant: stepped_title
   author: Nick Alexander
   author_note: Cofounder and general partner at Friale; went through Y Combinator three times as a founder.
-  content_mode: article
+  content_mode: key_ideas
   source_ids:
   - attention-really-is-all-you-need-0bc83528
   manuscript: editions/030/articles/attention-really-is-all-you-need.md
   # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
   # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
   # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
-  figures:
-  - id: figure-1
-    source_id: attention-really-is-all-you-need-0bc83528
-    path: media/001.png
-    caption: Line chart of messages landing on a person's pocket device per day, 2005 to 2025.
-    alt_text: Line chart of messages landing on a person's pocket device per day, 2005 to 2025. The US line rises from near zero to about 78 a day; the world line rises to about 57.
-    anchor: __opener__
-    layout: evidence_band
   opener_art:
     path: editions/030/art/picks/attention-opener-guarded-reading-v1.jpg
     alt_text: 'Pedro reads on a brick wall while Maro nets the paper planes flying at him and Flopaz hushes the scene beside an hourglass.'
@@ -446,7 +349,7 @@ articles:
   opener_variant: stepped_title
   author: Satya Nadella
   author_note: Chairman and CEO of Microsoft.
-  content_mode: article
+  content_mode: key_ideas
   source_ids:
   - the-two-frontiers-of-intelligence-bc7858bf
   manuscript: editions/030/articles/the-two-frontiers-of-intelligence.md
@@ -462,7 +365,7 @@ articles:
   opener_variant: stepped_title
   author: Thinking Machines Lab
   author_note: Builds the Inkling model family and Tinker, a platform for fine-tuning open-weight models.
-  content_mode: article
+  content_mode: model_card
   source_ids:
   - inkling-2-mini-base-948589d0
   manuscript: editions/030/articles/inkling-2-mini-base.md
@@ -471,6 +374,9 @@ articles:
     alt_text: 'Maro presents a big plain ball of dough on a floured board while Pedro shapes a little dough bird and Flopaz holds up a dough star.'
     credit: Illustration generated for this edition.
   tail_art_path: editions/030/art/picks/tail-inkling-windowsill-shapes-v2.jpg
+  cards:
+  - path: editions/030/articles/inkling-2-mini-base.card.json
+    art_path: editions/030/art/picks/card-inkling-2-mini-base-1-v1.jpg
 - id: introducing-theta
   title: Introducing Theta
   short_title: Theta
@@ -478,40 +384,14 @@ articles:
   opener_variant: stepped_title
   author: Boris Knyazev, Urban Lutz, Damian Falk, David Jin, Aron Asefaw, Léo Meynent, Moritz Grävinghoff, Tobias Ettling, Konstantinos Tzevelekakis, Rico Städeli, Damian Borth
   author_note: Researchers at Weight Space Labs; one also leads the AIML Lab at the University of St. Gallen.
-  content_mode: article
+  content_mode: brief
   source_ids:
   - introducing-theta-b5c656f2
   manuscript: editions/030/articles/introducing-theta.md
   # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
   # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
   # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
-  figures:
-  - id: figure-1
-    source_id: introducing-theta-b5c656f2
-    path: media/001.png
-    caption: 'One ViT-S/16 MLP layer, a (1536, 384) weight matrix, becomes 3,072 tokens: each neuron''s 384 incoming weights fill one 256-weight token and half of a second, padded with zeros, and each token carries a [row, col] position code.'
-    alt_text: 'One ViT-S/16 MLP layer, a (1536, 384) weight matrix, becomes 3,072 tokens: each neuron''s 384 incoming weights fill one 256-weight token and half of a second, padded with zeros, and each token carries a [row, col] position code.'
-    anchor: Turning weights into tokens
-    layout: compact_band
-  # - id: figure-2
-  #   source_id: introducing-theta-b5c656f2
-  #   path: media/002.png
-  #   caption: 'Memory to train Theta-200M, Theta-1B and Theta-3B falls as token size k grows from 32 to 1,024 weights; dashed lines mark one H100 (80 GB) and one B300 (288 GB), and k = 256 is highlighted.'
-  #   alt_text: 'Memory to train Theta-200M, Theta-1B and Theta-3B falls as token size k grows from 32 to 1,024 weights; dashed lines mark one H100 (80 GB) and one B300 (288 GB), and k = 256 is highlighted.'
-  #   anchor: Turning weights into tokens
-  #   layout: compact_band
-  - id: figure-3
-    source_id: introducing-theta-b5c656f2
-    path: media/003.png
-    caption: 'Theta: a transformer encoder compresses each 256-weight token into a 128-d latent and a transformer decoder rebuilds it, conditioned on a text description of the model (AdaLN in every block) and a position code; the loss is batch-normalized MSE plus a KL term.'
-    alt_text: 'Theta: a transformer encoder compresses each 256-weight token into a 128-d latent and a transformer decoder rebuilds it, conditioned on a text description of the model (AdaLN in every block) and a position code; the loss is batch-normalized MSE plus a KL term.'
-    anchor: Architecture
-    layout: compact_band
-  opener_art:
-    path: editions/030/art/picks/opener-theta-reading-dumbbell-v2.jpg
-    alt_text: 'Maro sits cross-legged on an exercise mat studying a dumbbell up close like a book, while Pedro, mid-lift, and Flopaz stare in surprise.'
-    credit: Illustration generated for this edition.
-  tail_art_path: editions/030/art/picks/tail-theta-dumbbell-newspaper-v2.jpg
+  cards:
 - id: swe-pretrain-solving-swe-bench-tasks-with-a-22-8
   title: 'SWE-PreTrain: Solving SWE-bench Tasks with a 22.8M Model'
   short_title: SWE-PreTrain
