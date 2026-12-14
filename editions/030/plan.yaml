@@ -96,7 +96,7 @@ articles:
 - id: inkling-2-mini-base
   title: Inkling 2 Mini Base
   author: Thinking Machines Lab
-  content_mode: model_card
+  content_mode: article
   source_ids:
   - inkling-2-mini-base-948589d0
   kind: model_launch

@@ -1,7 +1,7 @@
 piece: inkling-2-mini-base
-mode: model_card
-words: 442
-draft_words: 442
+mode: article
+words: 439
+draft_words: 439
 trim_passes: 0
 em_dash_fixes: 0
 code_blocks: 0

@@ -365,7 +365,7 @@ articles:
   opener_variant: stepped_title
   author: Thinking Machines Lab
   author_note: Builds the Inkling model family and Tinker, a platform for fine-tuning open-weight models.
-  content_mode: model_card
+  content_mode: article
   source_ids:
   - inkling-2-mini-base-948589d0
   manuscript: editions/030/articles/inkling-2-mini-base.md
@@ -374,9 +374,6 @@ articles:
     alt_text: 'Maro presents a big plain ball of dough on a floured board while Pedro shapes a little dough bird and Flopaz holds up a dough star.'
     credit: Illustration generated for this edition.
   tail_art_path: editions/030/art/picks/tail-inkling-windowsill-shapes-v2.jpg
-  cards:
-  - path: editions/030/articles/inkling-2-mini-base.card.json
-    art_path: editions/030/art/picks/card-inkling-2-mini-base-1-v1.jpg
 - id: introducing-theta
   title: Introducing Theta
   short_title: Theta
@@ -433,8 +430,8 @@ closing_plates:
   art_path: editions/030/art/picks/closing-finished-before-the-flag-v1.jpg
 - title: 'Exactly as Drawn'
   art_path: editions/030/art/picks/closing-exactly-as-drawn-v1.jpg
-- title: 'Busy Breakfast'
-  art_path: editions/030/art/picks/closing-busy-polling-breakfast-v1.jpg
+- title: 'Not a Crack'
+  art_path: editions/030/art/picks/closing-egg-crash-test-v1.jpg
 - title: 'Inside the Lines'
   art_path: editions/030/art/picks/closing-inside-the-lines-v1.jpg
 - title: 'Same Count, Sorted'
