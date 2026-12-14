@@ -1,3 +1,4 @@
+use crate::observe::CallOutcome;
 use anyhow::{bail, Context, Result};
 use std::fs;
 use std::io::{Read, Write};
@@ -185,10 +186,6 @@ fn civil_from_days(z: i64) -> (i64, u32, u32) {
     (y, m, d)
 }
 
-fn round1(x: f64) -> f64 {
-    (x * 10.0).round() / 10.0
-}
-
 fn round4(x: f64) -> f64 {
     (x * 10000.0).round() / 10000.0
 }
@@ -256,7 +253,7 @@ enum CallError {
     Timeout(String),
 }
 
-type Reply = (String, Option<f64>, f64);
+type Reply = (String, Option<f64>);
 
 pub struct Caller {
     sem: Semaphore,
@@ -343,16 +340,33 @@ impl Caller {
                      following the required output format exactly."
                 ),
             };
-            let (result_text, cost, seconds) = match run(&sent) {
+            let (reply, seconds) = {
+                let _permit = self.sem.acquire();
+                let start = Instant::now();
+                (run(&sent), start.elapsed().as_secs_f64())
+            };
+            let (result_text, cost) = match reply {
                 Ok(v) => v,
                 Err(CallError::Timeout(e)) => {
-                    let _ =
-                        self.log_attempt(label, spec, 0.0, None, attempt, ("timeout", Some(&e)));
+                    let _ = self.log_attempt(
+                        label,
+                        spec,
+                        seconds,
+                        None,
+                        attempt,
+                        (CallOutcome::Timeout, Some(&e)),
+                    );
                     bail!("{label}: model call timed out: {e}");
                 }
                 Err(CallError::Transport(e)) => {
-                    let _ =
-                        self.log_attempt(label, spec, 0.0, None, attempt, ("transport", Some(&e)));
+                    let _ = self.log_attempt(
+                        label,
+                        spec,
+                        seconds,
+                        None,
+                        attempt,
+                        (CallOutcome::Transport, Some(&e)),
+                    );
                     transport = Some(e);
                     if attempt < CALL_RETRIES {
                         thread::sleep(self.backoff * 2u32.pow(attempt));
@@ -370,7 +384,7 @@ impl Caller {
             self.calls.fetch_add(1, Ordering::SeqCst);
             match parse(&result_text) {
                 Ok(parsed) => {
-                    self.log_attempt(label, spec, seconds, cost, attempt, ("ok", None))?;
+                    self.log_attempt(label, spec, seconds, cost, attempt, (CallOutcome::Ok, None))?;
                     return Ok(parsed);
                 }
                 Err(e) => {
@@ -381,7 +395,7 @@ impl Caller {
                         seconds,
                         cost,
                         attempt,
-                        ("rejected", Some(&msg)),
+                        (CallOutcome::Rejected, Some(&msg)),
                     );
                     rejection = Some(msg);
                     last_reply = Some(result_text);
@@ -423,14 +437,14 @@ impl Caller {
         seconds: f64,
         cost: Option<f64>,
         attempt: u32,
-        (outcome, error): (&str, Option<&str>),
+        (outcome, error): (CallOutcome, Option<&str>),
     ) -> Result<()> {
         let short_err = error.map(crate::observe::first_line);
         let line = serde_json::json!({
             "ts": now_stamp(),
             "label": label,
             "model": spec.full,
-            "seconds": round1(seconds),
+            "seconds": round4(seconds),
             "usd": cost.map(round4),
             "attempt": attempt,
             "outcome": outcome,
@@ -454,12 +468,12 @@ impl Caller {
             outcome,
             short_err.as_deref(),
         );
-        if outcome == "ok" {
+        if outcome == CallOutcome::Ok {
             let shown = cost.map_or_else(|| "cost unknown".to_string(), |usd| format!("${usd:.2}"));
             println!("    {label} [{}] {seconds:.0}s {shown}", spec.full);
             std::io::stdout().flush().ok();
         } else if let Some(err) = &short_err {
-            eprintln!("    {label} attempt {attempt} {outcome} ({seconds:.0}s): {err}");
+            eprintln!("    {label} attempt {attempt} {outcome:?} ({seconds:.1}s): {err}");
         }
         Ok(())
     }
@@ -470,8 +484,6 @@ impl Caller {
         prompt: &str,
         images: &[PathBuf],
     ) -> Result<Reply, CallError> {
-        let _permit = self.sem.acquire();
-        let started = Instant::now();
         let scratch = match spec.backend {
             Backend::Codex => Some(CodexScratch::new().map_err(CallError::Transport)?),
             _ => None,
@@ -479,16 +491,14 @@ impl Caller {
         let cmd = self.backend_command(spec, images, scratch.as_ref());
         let timeout = Duration::from_secs(call_timeout_secs_for(Some(spec)));
         let (status, out, err) = run_child(cmd, stdin_payload(spec, prompt), timeout)?;
-        let seconds = started.elapsed().as_secs_f64();
-        let (result, cost) = match spec.backend {
+        match spec.backend {
             Backend::Claude => parse_claude(&out, &err, status),
             Backend::Codex => {
                 parse_codex(&scratch.as_ref().expect("codex scratch").out, &err, status)
             }
             Backend::Ollama => parse_ollama(&out, &err, status),
         }
-        .map_err(CallError::Transport)?;
-        Ok((result, cost, seconds))
+        .map_err(CallError::Transport)
     }
 
     fn backend_command(
@@ -836,7 +846,7 @@ mod tests {
             ("hola".to_string(), None)
         );
         let caller = Caller::new(&dir);
-        let reply = |cost| Ok(("x".to_string(), cost, 0.0));
+        let reply = |cost| Ok(("x".to_string(), cost));
         let spec = ModelSpec::parse("codex:gpt-5").unwrap();
         caller
             .retry("a", &spec, "p", |r| Ok(r.to_string()), |_| reply(None))
@@ -872,7 +882,7 @@ mod tests {
             if seen.len() < 3 {
                 Err(CallError::Transport("429".into()))
             } else {
-                Ok(("ok".to_string(), Some(0.0), 0.0))
+                Ok(("ok".to_string(), Some(0.0)))
             }
         };
         let got = caller.retry("t", &spec, "PROMPT", |r| Ok(r.to_string()), flaky);
@@ -881,11 +891,16 @@ mod tests {
         let calls = Mutex::new(0);
         let slow = |_: &str| {
             *calls.lock().unwrap() += 1;
+            thread::sleep(Duration::from_millis(110));
             Err(CallError::Timeout("1s".into()))
         };
         let got = caller.retry("t", &spec, "PROMPT", |r| Ok(r.to_string()), slow);
         assert!(got.is_err());
         assert_eq!(*calls.lock().unwrap(), 1);
+        let log = std::fs::read_to_string(&caller.log_path).unwrap();
+        let timeout: serde_json::Value = serde_json::from_str(log.lines().last().unwrap()).unwrap();
+        assert_eq!(timeout["outcome"], "timeout");
+        assert!(timeout["seconds"].as_f64().unwrap() >= 0.1);
     }
 
     #[test]
@@ -895,7 +910,7 @@ mod tests {
         let prompts = Mutex::new(Vec::new());
         let run = |sent: &str| {
             prompts.lock().unwrap().push(sent.to_string());
-            Ok(("reply".to_string(), Some(0.0), 0.0))
+            Ok(("reply".to_string(), Some(0.0)))
         };
         let parse = |_: &str| -> Result<()> { bail!("bad shape") };
         assert!(caller.retry("t", &spec, "PROMPT", parse, run).is_err());

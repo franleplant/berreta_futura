@@ -79,13 +79,24 @@ pub fn record_cmd(seconds: f64, exit: i32, error: Option<&str>) {
     }));
 }
 
-pub fn record_call(
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum CallOutcome {
+    Ok,
+    Rejected,
+    Timeout,
+    Transport,
+    #[serde(other)]
+    Other,
+}
+
+pub(crate) fn record_call(
     label: &str,
     model: &str,
     attempt: u32,
     seconds: f64,
     usd: Option<f64>,
-    outcome: &str,
+    outcome: CallOutcome,
     error: Option<&str>,
 ) {
     let Some(ctx) = CTX.get() else {
@@ -99,7 +110,7 @@ pub fn record_call(
         "label": label,
         "model": model,
         "attempt": attempt,
-        "seconds": round1(seconds),
+        "seconds": round4(seconds),
         "usd": usd.map(round4),
         "outcome": outcome,
         "error": error.map(first_line),
@@ -132,16 +143,47 @@ struct CallRow {
     seconds: f64,
     usd: f64,
     attempt: u32,
-    outcome: String,
+    outcome: CallOutcome,
     error: Option<String>,
+}
+
+#[derive(Default, Clone, Serialize)]
+struct Attempts {
+    calls: usize,
+    retries: usize,
+    replies: usize,
+    rejections: usize,
+    timeouts: usize,
+    transport_errors: usize,
+    unknown: usize,
+}
+
+impl Attempts {
+    fn record(&mut self, call: &CallRow) {
+        self.calls += 1;
+        self.retries += usize::from(call.attempt > 0);
+        match call.outcome {
+            CallOutcome::Ok => self.replies += 1,
+            CallOutcome::Rejected => {
+                self.replies += 1;
+                self.rejections += 1;
+            }
+            CallOutcome::Timeout => self.timeouts += 1,
+            CallOutcome::Transport => self.transport_errors += 1,
+            CallOutcome::Other => self.unknown += 1,
+        }
+    }
+
+    fn rejection_rate(&self) -> Option<f64> {
+        (self.replies > 0).then(|| 100.0 * self.rejections as f64 / self.replies as f64)
+    }
 }
 
 #[derive(Default, Clone, Serialize)]
 struct EditionSummary {
     edition: String,
-    calls: usize,
-    retries: usize,
-    rejections: usize,
+    #[serde(flatten)]
+    attempts: Attempts,
     usd: f64,
     model_seconds: f64,
     art_gen: usize,
@@ -155,9 +197,8 @@ struct EditionSummary {
 #[derive(Default, Clone, Serialize)]
 struct StageSummary {
     stage: String,
-    calls: usize,
-    retries: usize,
-    rejections: usize,
+    #[serde(flatten)]
+    attempts: Attempts,
     usd: f64,
     avg_seconds: f64,
     p95_seconds: f64,
@@ -244,11 +285,9 @@ fn parse_call_log(
             .and_then(|s| s.as_str())
             .unwrap_or("")
             .to_string();
-        let outcome = v
-            .get("outcome")
-            .and_then(|s| s.as_str())
-            .unwrap_or("ok")
-            .to_string();
+        let outcome = v.get("outcome").map_or(CallOutcome::Ok, |value| {
+            serde_json::from_value(value.clone()).unwrap_or(CallOutcome::Other)
+        });
         calls.push(CallRow {
             edition: edition.to_string(),
             source: source.to_string(),
@@ -341,13 +380,7 @@ fn scan_edition(ed_dir: &Path, ed_id: &str, calls: &mut Vec<CallRow>) -> Edition
     }
     sum.art_picks = count_files(&art_dir.join("picks"));
     for c in &calls[start_idx..] {
-        sum.calls += 1;
-        if c.attempt > 0 && c.outcome == "ok" {
-            sum.retries += usize::try_from(c.attempt).unwrap_or(0);
-        }
-        if c.outcome != "ok" {
-            sum.rejections += 1;
-        }
+        sum.attempts.record(c);
         sum.usd += c.usd;
         sum.model_seconds += c.seconds;
     }
@@ -423,18 +456,14 @@ fn build_stages(calls: &[CallRow]) -> Vec<StageSummary> {
         secs.sort_by(f64::total_cmp);
         let total_s: f64 = secs.iter().sum();
         let p95_idx = ((secs.len().saturating_sub(1)) * 95) / 100;
-        let retries = rows
-            .iter()
-            .filter(|r| r.outcome == "ok")
-            .map(|r| usize::try_from(r.attempt).unwrap_or(0))
-            .sum();
-        let rejections = rows.iter().filter(|r| r.outcome != "ok").count();
+        let mut attempts = Attempts::default();
+        for call in &rows {
+            attempts.record(call);
+        }
         let usd: f64 = rows.iter().map(|r| r.usd).sum();
         out.push(StageSummary {
             stage,
-            calls: rows.len(),
-            retries,
-            rejections,
+            attempts,
             usd: round4(usd),
             avg_seconds: round1(total_s / (rows.len().max(1) as f64)),
             p95_seconds: round1(secs.get(p95_idx).copied().unwrap_or(0.0)),
@@ -461,7 +490,7 @@ fn collect_report(root: &Path, filter: Option<&str>) -> StatsReport {
             }
         }
         let sum = scan_edition(&entry, &ed_id, &mut calls);
-        if sum.calls > 0 || sum.art_gen > 0 || sum.renders > 0 {
+        if sum.attempts.calls > 0 || sum.art_gen > 0 || sum.renders > 0 {
             editions.push(sum);
         }
     }
@@ -511,8 +540,8 @@ fn print_editions(editions: &[EditionSummary]) {
         println!(
             "{:<10} {:>6} {:>7} {:>8.2} {:>8.1} {:>6}({:>3}) {:>7} {:>6} {:>6}",
             e.edition,
-            e.calls,
-            e.retries,
+            e.attempts.calls,
+            e.attempts.retries,
             e.usd,
             e.model_seconds / 60.0,
             e.art_gen,
@@ -521,8 +550,8 @@ fn print_editions(editions: &[EditionSummary]) {
             e.failed_replies,
             e.renders
         );
-        tot.calls += e.calls;
-        tot.retries += e.retries;
+        tot.attempts.calls += e.attempts.calls;
+        tot.attempts.retries += e.attempts.retries;
         tot.usd += e.usd;
         tot.model_seconds += e.model_seconds;
         tot.art_gen += e.art_gen;
@@ -535,8 +564,8 @@ fn print_editions(editions: &[EditionSummary]) {
         println!(
             "{:<10} {:>6} {:>7} {:>8.2} {:>8.1} {:>6}({:>3}) {:>7} {:>6} {:>6}",
             tot.edition,
-            tot.calls,
-            tot.retries,
+            tot.attempts.calls,
+            tot.attempts.retries,
             tot.usd,
             tot.model_seconds / 60.0,
             tot.art_gen,
@@ -557,9 +586,9 @@ fn print_stages(stages: &[StageSummary]) {
         println!(
             "{:<18} {:>6} {:>7} {:>6} {:>8.2} {:>7.1} {:>7.1} {:>7.1}",
             s.stage,
-            s.calls,
-            s.retries,
-            s.rejections,
+            s.attempts.calls,
+            s.attempts.retries,
+            s.attempts.rejections,
             s.usd,
             s.avg_seconds,
             s.p95_seconds,
@@ -593,11 +622,19 @@ fn print_slow(report: &StatsReport) {
 fn print_gates(report: &StatsReport) {
     println!("\nGate retries & rejections by stage:");
     for s in &report.stages {
-        if s.retries > 0 || s.rejections > 0 {
-            let rate = 100.0 * (s.retries + s.rejections) as f64 / (s.calls.max(1) as f64);
+        let a = &s.attempts;
+        if a.retries > 0
+            || a.rejections > 0
+            || a.timeouts > 0
+            || a.transport_errors > 0
+            || a.unknown > 0
+        {
+            let rate = a
+                .rejection_rate()
+                .map_or_else(|| "n/a".to_string(), |pct| format!("{pct:.1}%"));
             println!(
-                "  {:<18} calls={:<4} retries={:<4} rejections={:<4} rate={:>5.1}%  ${:.2}",
-                s.stage, s.calls, s.retries, s.rejections, rate, s.usd
+                "  {:<18} attempts={} retries={} rejected={}/{} replies ({rate}) timeouts={} transport={} unknown={}  USD {:.2}",
+                s.stage,a.calls,a.retries,a.rejections,a.replies,a.timeouts,a.transport_errors,a.unknown,s.usd
             );
         }
     }
@@ -644,6 +681,29 @@ mod tests {
     }
 
     #[test]
+    fn retries_and_rejections_count_different_events() {
+        let dir = std::env::temp_dir().join(format!("mag-attempts-{}", std::process::id()));
+        let run = dir.join("editions/099/run-a");
+        fs::create_dir_all(&run).unwrap();
+        let log = [(0,"rejected"),(1,"rejected"),(2,"ok"),(0,"transport"),(1,"timeout")]
+            .iter().map(|(attempt,outcome)|serde_json::json!({"label":"a write","model":"opus","attempt":attempt,"outcome":outcome}).to_string())
+            .collect::<Vec<_>>().join("\n");
+        fs::write(run.join("log.jsonl"), log).unwrap();
+        let report = collect_report(&dir, Some("099"));
+        let ed = &report.editions[0];
+        let stage = &report.stages[0];
+        assert_eq!((ed.attempts.retries, ed.attempts.rejections), (3, 2));
+        assert_eq!((stage.attempts.retries, stage.attempts.rejections), (3, 2));
+        assert_eq!(
+            (stage.attempts.timeouts, stage.attempts.transport_errors),
+            (1, 1)
+        );
+        assert_eq!(stage.attempts.rejection_rate().map(round1), Some(66.7));
+        assert_eq!(Attempts::default().rejection_rate(), None);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn collect_report_reads_historical_logs_and_art_counts() {
         let dir = std::env::temp_dir().join(format!("mag-obs-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
@@ -671,9 +731,9 @@ mod tests {
         let report = collect_report(&dir, Some("099"));
         assert_eq!(report.editions.len(), 1);
         let ed = &report.editions[0];
-        assert_eq!(ed.calls, 3);
-        assert_eq!(ed.retries, 1);
-        assert_eq!(ed.rejections, 1);
+        assert_eq!(ed.attempts.calls, 3);
+        assert_eq!(ed.attempts.retries, 1);
+        assert_eq!(ed.attempts.rejections, 1);
         assert_eq!(ed.art_gen, 2);
         assert_eq!(ed.art_fail, 1);
         assert_eq!(ed.art_picks, 1);
