@@ -1,9 +1,0 @@
-piece: accurate-robust-transcription-for-real-world-aud
-mode: model_card
-words: 475
-draft_words: 475
-trim_passes: 0
-em_dash_fixes: 0
-code_blocks: 0
-invented_code_blocks: 0
-state: written
