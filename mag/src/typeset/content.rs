@@ -1097,7 +1097,7 @@ fn source_rows(article: &Article, url: &str) -> Result<Option<Vec<String>>> {
         .and_then(|rows| {
             rows.iter()
                 .rev()
-                .find(|row| row["payload"] == payload.as_str())
+                .find(|row| row["source"] == payload.as_str() || row["payload"] == payload.as_str())
         })
         .map(|row| &row["print"])
         .ok_or_else(|| refuse(&format!("codes.json has no code for {payload}")))?;

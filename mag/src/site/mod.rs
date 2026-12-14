@@ -289,7 +289,7 @@ fn build(args: &SiteArgs) -> Result<()> {
     let _scratch = Scratch;
     let root = std::env::current_dir()?.canonicalize()?;
     let cache = root.join(".magazine/site-cache");
-    let (site, about, mut issues, deck) = {
+    let (site, about, mut issues, deck, links) = {
         let (head, _at) = at_head(&root)?;
         let site = config(&head)?;
         let about = about::load(&head)?;
@@ -302,7 +302,7 @@ fn build(args: &SiteArgs) -> Result<()> {
             .trim_start_matches("http://")
             .trim_end_matches('/');
         let deck = cards::load(&head, &cache, host, &issues)?;
-        (site, about, issues, deck)
+        (site, about, issues, deck, short_links(&head)?)
     };
     issues.sort_by(|a, b| b.editions[0].id.cmp(&a.editions[0].id));
     prepare(&args.out)?;
@@ -333,6 +333,7 @@ fn build(args: &SiteArgs) -> Result<()> {
     fs::write(args.out.join("favicon.svg"), &logo.favicon)?;
     fs::write(args.out.join("apple-touch-icon.png"), &logo.touch)?;
     fs::write(args.out.join("og.png"), &logo.card)?;
+    fs::write(args.out.join("_redirects"), links)?;
     let fonts = args.out.join("fonts");
     fs::create_dir_all(&fonts)?;
     for font in FONTS {
@@ -350,6 +351,42 @@ fn build(args: &SiteArgs) -> Result<()> {
         args.out.display()
     );
     Ok(())
+}
+
+pub fn short_links(root: &Path) -> Result<String> {
+    let mut links: BTreeMap<String, String> = BTreeMap::new();
+    let mut indexes: Vec<PathBuf> = fs::read_dir(root.join("editions"))?
+        .flatten()
+        .map(|entry| entry.path().join("source-codes/codes.json"))
+        .filter(|path| path.is_file())
+        .collect();
+    indexes.sort();
+    for index in indexes {
+        let doc: serde_json::Value = serde_json::from_str(&fs::read_to_string(&index)?)
+            .with_context(|| format!("parsing {}", index.display()))?;
+        for row in doc["codes"].as_array().into_iter().flatten() {
+            let (Some(payload), Some(target)) = (row["payload"].as_str(), row["target"].as_str())
+            else {
+                continue;
+            };
+            let code = payload.rsplit_once("/s/").map_or(payload, |(_, code)| code);
+            ensure!(
+                !target.contains(char::is_whitespace),
+                "{}: short link target {target:?} holds whitespace",
+                index.display()
+            );
+            let previous = links.insert(format!("/s/{code}"), target.to_string());
+            ensure!(
+                previous.as_deref().is_none_or(|p| p == target),
+                "short link /s/{code} points at both {} and {target}",
+                previous.unwrap_or_default()
+            );
+        }
+    }
+    Ok(links
+        .iter()
+        .map(|(from, to)| format!("{from} {to} 302\n"))
+        .collect())
 }
 
 fn tree_bytes(dir: &Path) -> Result<u64> {
@@ -500,8 +537,9 @@ pub fn issue(root: &Path, id: &str) -> Result<Issue> {
 
 #[cfg(test)]
 mod tests {
-    use super::newest_tracked_run;
+    use super::{newest_tracked_run, short_links};
     use std::collections::BTreeSet;
+    use std::fs;
 
     fn set(paths: &[&str]) -> BTreeSet<String> {
         paths.iter().map(std::string::ToString::to_string).collect()
@@ -531,5 +569,37 @@ mod tests {
             newest_tracked_run(&set(&[]), "editions/011", &ids, false),
             None
         );
+    }
+
+    #[test]
+    fn short_links_redirect_each_code_once_and_refuse_a_clash() {
+        let root = std::env::temp_dir().join(format!("mag-short-links-{}", std::process::id()));
+        let write = |edition: &str, rows: &str| {
+            let dir = root.join("editions").join(edition).join("source-codes");
+            fs::create_dir_all(&dir).unwrap();
+            fs::write(dir.join("codes.json"), format!("{{\"codes\": [{rows}]}}")).unwrap();
+        };
+        let code = crate::sourcecodes::short_code("some-source");
+        assert_eq!(code.len(), 6);
+        assert_eq!(code, crate::sourcecodes::short_code("some-source"));
+        write("001", r#"{"payload": "example.com/direct"}"#);
+        write(
+            "002",
+            &format!(
+                r#"{{"payload": "b.example/s/{code}", "target": "https://example.com/a/very/long/article"}}"#
+            ),
+        );
+        assert_eq!(
+            short_links(&root).unwrap(),
+            format!("/s/{code} https://example.com/a/very/long/article 302\n")
+        );
+        write(
+            "003",
+            &format!(
+                r#"{{"payload": "b.example/s/{code}", "target": "https://example.com/other"}}"#
+            ),
+        );
+        assert!(short_links(&root).is_err());
+        fs::remove_dir_all(&root).ok();
     }
 }

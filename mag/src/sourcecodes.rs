@@ -25,6 +25,8 @@ const BRIEF_ROOM: f64 = 44.0;
 const PLAIN_ROOM: f64 = 55.5;
 const QUIET: usize = 4;
 const EPSILON: f64 = 1e-9;
+const SHORT_LEN: usize = 6;
+const SHORT_ALPHABET: &[u8] = b"23456789abcdefghjkmnpqrstuvwxyz";
 const LEVELS: [(&str, QrCodeEcc); 4] = [
     ("H", QrCodeEcc::High),
     ("Q", QrCodeEcc::Quartile),
@@ -305,16 +307,46 @@ fn ascii(text: &str) -> String {
         .collect()
 }
 
+pub fn short_code(source_id: &str) -> String {
+    use sha2::Digest;
+    let digest = sha2::Sha256::digest(source_id.as_bytes());
+    let mut n = u64::from_be_bytes(digest[..8].try_into().expect("eight bytes"));
+    (0..SHORT_LEN)
+        .map(|_| {
+            let c = SHORT_ALPHABET[(n % SHORT_ALPHABET.len() as u64) as usize];
+            n /= SHORT_ALPHABET.len() as u64;
+            char::from(c)
+        })
+        .collect()
+}
+
+fn short_host(root: &Path) -> Result<String> {
+    let host = crate::render::magazine_toml(root)?
+        .get("site")
+        .and_then(|s| s.get("base_url"))
+        .and_then(toml::Value::as_str)
+        .map(|url| payload(url).trim_end_matches('/').to_string())
+        .unwrap_or_default();
+    ensure!(
+        !host.is_empty(),
+        "magazine.toml [site] base_url is empty; source codes point at its /s/ short links"
+    );
+    Ok(host)
+}
+
 pub fn build(root: &Path, edition: &str) -> Result<(Files, usize)> {
     let (mut files, mut codes) = (Files::new(), Vec::new());
+    let host = short_host(root)?;
     for (source_id, url, room) in sources(root, edition)? {
-        let payload = payload(&url);
+        let source = payload(&url).to_string();
+        let payload = format!("{host}/s/{}", short_code(&source_id));
+        let payload = payload.as_str();
         let name = format!(
             "source-code-{}.svg",
             UNSAFE_FILENAME_CHAR.replace_all(&source_id, "-")
         );
         files.push((name.clone(), web_svg(payload)?.into_bytes()));
-        codes.push(json!({"payload": payload, "source_id": source_id, "svg": name, "print": fitted(payload, room)?}));
+        codes.push(json!({"payload": payload, "source": source, "target": url.trim(), "source_id": source_id, "svg": name, "print": fitted(payload, room)?}));
     }
     let declines = codes.iter().filter(|code| code["print"].is_null()).count();
     files.push((
