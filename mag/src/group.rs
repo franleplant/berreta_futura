@@ -92,6 +92,10 @@ fn describe(row: &Value) -> String {
     )
 }
 
+pub fn issue_count(pieces: usize) -> usize {
+    pieces.div_ceil(MAX_PIECES).max(1)
+}
+
 pub fn parse_grouping(
     reply: &str,
     ids: &[String],
@@ -126,6 +130,13 @@ pub fn parse_grouping(
         missing.is_empty(),
         "these pieces are in no issue: {}",
         missing.join(", ")
+    );
+    ensure!(
+        g.issues.len() == issue_count(ids.len()),
+        "{} issues; {} pieces make exactly {} (as few as fit {MAX_PIECES} pieces each)",
+        g.issues.len(),
+        ids.len(),
+        issue_count(ids.len())
     );
     let features = |list: &[String]| list.iter().filter(|a| !briefs.contains(*a)).count();
     let floor = MIN_PIECES.min(features(ids));
@@ -198,7 +209,8 @@ pub fn run(args: &GroupArgs) -> Result<i32> {
     );
     let template = read(&prompts_path("group.md"))?
         .replace("{min}", &MIN_PIECES.to_string())
-        .replace("{max}", &MAX_PIECES.to_string());
+        .replace("{max}", &MAX_PIECES.to_string())
+        .replace("{count}", &issue_count(ids.len()).to_string());
     let prompt = format!(
         "{template}\n{}",
         rows.iter().map(describe).collect::<String>()
@@ -239,7 +251,7 @@ mod tests {
 
     #[test]
     fn a_grouping_places_every_piece_once_in_issues_of_fair_size() {
-        let ids: Vec<String> = (1..=2 * MIN_PIECES).map(|n| format!("p{n}")).collect();
+        let ids: Vec<String> = (1..=MAX_PIECES + 1).map(|n| format!("p{n}")).collect();
         let none = HashSet::new();
         let json = |a: &[String], b: &[String]| {
             serde_json::json!({"issues": [{"theme": "A", "articles": a}, {"theme": "B", "articles": b}]}).to_string()
@@ -256,6 +268,12 @@ mod tests {
         assert!(parse_grouping(&json(a, &unknown), &ids, &none).is_err());
         let (small, big) = ids.split_at(MIN_PIECES - 1);
         assert!(parse_grouping(&json(small, big), &ids, &none).is_err());
+        let one = serde_json::json!({"issues": [{"theme": "A", "articles": ids}]}).to_string();
+        assert!(parse_grouping(&one, &ids, &none).is_err());
+        let (x, rest) = ids.split_at(MIN_PIECES);
+        let (y, z) = rest.split_at(1);
+        let three = serde_json::json!({"issues": [{"theme": "A", "articles": x}, {"theme": "B", "articles": y}, {"theme": "C", "articles": z}]}).to_string();
+        assert!(parse_grouping(&three, &ids, &none).is_err());
         let briefs: HashSet<String> = [a[0].clone()].into();
         assert!(parse_grouping(&json(a, b), &ids, &briefs).is_err());
     }

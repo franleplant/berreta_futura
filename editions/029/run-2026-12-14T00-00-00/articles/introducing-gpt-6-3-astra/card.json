@@ -1,0 +1,71 @@
+{
+  "name": "GPT‑6.3 Astra",
+  "model_id": "gpt-6.3-astra",
+  "lab": "OpenAI",
+  "cost": [
+    {
+      "label": "in",
+      "value": "$8"
+    },
+    {
+      "label": "cached",
+      "value": "$0.40"
+    },
+    {
+      "label": "out",
+      "value": "$40"
+    }
+  ],
+  "type_line": {
+    "kind": "Frontier Model",
+    "roles": [
+      "Coder",
+      "Designer"
+    ]
+  },
+  "traits": [
+    "Processes sound directly as tokens, much as it does text and images.",
+    "Communicates clearly, uses your context effectively, and better gets what you mean.",
+    "More likely to investigate and resolve a test that won't run on its own."
+  ],
+  "effort": [
+    "medium",
+    "max"
+  ],
+  "advice": [
+    {
+      "key": "Use it for",
+      "value": "coding, visual design, and professional work"
+    },
+    {
+      "key": "Tip",
+      "value": "enable persistent mode in your Codex settings"
+    }
+  ],
+  "strength": "Multi-step legal tasks and deal analysis",
+  "weakness": "Sometimes continues past warnings or exceeds the ask",
+  "resistance": "Rated Critical for cybersecurity, High for bio and chem",
+  "benchmark": {
+    "name": "Terminal-Bench 4.1",
+    "score": "67.3",
+    "unit": "%"
+  },
+  "eval": {
+    "index": "AA Index v5.0.2",
+    "score": "64.0",
+    "effort": "Max",
+    "slug": "gpt-6-3-astra",
+    "fetched": "2026-12-14"
+  },
+  "flavor": {
+    "quote": "OpenAI video perception performed best at spotting details that only show up in motion",
+    "who": "Toktar Akhmetov, Higgsfield"
+  },
+  "released": "2026-12-13",
+  "art_briefs": [
+    "A towering figure of translucent violet glass stands at the net of a floodlit tennis court at dusk, seen from a low angle at ground level. One arm is raised and its open hand traces a glowing lime-green arc, the ball's full three-dimensional flight frozen in light across the court. Its other hand rests near its head, where concentric rings of sound ripple outward from each racket strike. Its calm face is turned toward the far baseline. The court lines glow faintly beneath deep purple sky.",
+    "Seen from directly overhead, a figure with skin of liquid mercury kneels on the still surface of a black lake at night. In each hand it holds a shallow bowl of light, pouring a stream of rippling reflections from one into the other, and the poured light changes its pattern as it falls. Around its knees, the water mirrors a moonlit shoreline in perfect silver detail. Its face looks down into the reflections. The palette is cold teal, silver and ink black, with one bright moon.",
+    "From a high aerial view, a giant copper-skinned figure strides barefoot across a vast green circuit board that stretches to the horizon like a city grid. Bright orange traces unspool from its fingertips and settle into neat paths between towering components. Above its shoulders floats an exploded engine assembly, every gear and bolt hovering apart in precise order. Its face is focused and steady. Hard noon light casts sharp shadows across the board in burnt orange, deep green and gleaming copper.",
+    "In side view, a figure woven from amber dusk and indigo night sits cross-legged on a hilltop, its body tall as the clouds. Both arms reach forward to tilt an enormous lantern over a small glowing valley of moving hills, rivers and tiny rolling waves below. Behind it the sky splits in two, a setting sun on one side and a rising moon on the other, marking a whole day of patient work. Its face is lit warm gold from the lantern beneath."
+  ]
+}

@@ -11,7 +11,7 @@ issue_number: 30
 #   - Thirty Seconds (the length of a full test run, a held breath, or an unbroken thought, the small window every piece fights to protect)
 #   - Who Holds the Ruler? (asks who decides what counts as correct, fast, safe, or good, a question each article answers differently)
 title: Hold Still
-subtitle: Review policies that let changes land without a human, specs that agents enforce, TLA+ and Lean proofs in daily use, a verified gzip, SQLite against the bug flood, an FPGA versus four languages, and two essays on writing and attention
+subtitle: Review policies that let changes land without a human, specs that agents enforce, TLA+ and Lean proofs in daily use, a verified gzip, SQLite against the bug flood, an FPGA versus four languages, two essays on writing and attention, a subagent at half the price, a 22.8M-parameter coder, a model that reads other models' weights, a base model opened up, and misalignment traced to pretraining data
 publication_date: '2026-12-14'
 status: draft
 format:
@@ -21,7 +21,7 @@ art_direction_path: art-directions/story-led-boy-and-robot.yaml
 cover:
   layout: footer_caption
   headline: Hold Still
-  deck: Review policies that let changes land without a human, specs that agents enforce, TLA+ and Lean proofs in daily use, a verified gzip, SQLite against the bug flood, an FPGA versus four languages, and two essays on writing and attention
+  deck: Review policies that let changes land without a human, specs that agents enforce, TLA+ and Lean proofs in daily use, a verified gzip, SQLite against the bug flood, an FPGA versus four languages, two essays on writing and attention, a subagent at half the price, a 22.8M-parameter coder, a model that reads other models' weights, a base model opened up, and misalignment traced to pretraining data
   back_text: 'Fortune cookie, printed by a machine: "You will be very happy." Proof left as an exercise for the reader.'
   art_path: editions/030/art/picks/cover-hummingbird-posing-brace-v1.jpg
 articles:
@@ -406,6 +406,145 @@ articles:
     alt_text: 'Pedro reads on a brick wall while Maro nets the paper planes flying at him and Flopaz hushes the scene beside an hourglass.'
     credit: Illustration generated for this edition.
   tail_art_path: editions/030/art/picks/attention-tail-device-tucked-in-v2.jpg
+- id: muse-ember-1-1-pushing-the-intelligence-efficien
+  title: 'Muse Ember 1.1: Pushing the Intelligence-Efficiency Frontier'
+  short_title: Muse Ember 1.1
+  display_emphasis: Muse Ember
+  opener_variant: stepped_title
+  author: Meta AI Research
+  author_note: ''
+  content_mode: model_card
+  source_ids:
+  - muse-ember-1-1-pushing-the-intelligence-efficien-fa8309bb
+  manuscript: editions/030/articles/muse-ember-1-1-pushing-the-intelligence-efficien.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: muse-ember-1-1-pushing-the-intelligence-efficien-fa8309bb
+    path: media/001.png
+    caption: Intelligence vs.
+    alt_text: Intelligence vs. Cost Per Task
+    anchor: Results
+    layout: evidence_band
+  - id: figure-2
+    source_id: muse-ember-1-1-pushing-the-intelligence-efficien-fa8309bb
+    path: media/002.png
+    caption: Cost Per Token as Context Grows
+    alt_text: Cost Per Token as Context Grows
+    anchor: Efficiency
+    layout: evidence_band
+  cards:
+  - path: editions/030/articles/muse-ember-1-1-pushing-the-intelligence-efficien.card.json
+    art_path: editions/030/art/picks/card-muse-ember-1-1-pushing-the-intelligence-efficien-2-v1.jpg
+  tail_art_path: editions/030/art/picks/tail-muse-ember-small-fire-v2.jpg
+- id: the-two-frontiers-of-intelligence
+  title: The Two Frontiers of Intelligence
+  short_title: The Two Frontiers of Intelligence
+  display_emphasis: Two Frontiers
+  opener_variant: stepped_title
+  author: Satya Nadella
+  author_note: Chairman and CEO of Microsoft.
+  content_mode: article
+  source_ids:
+  - the-two-frontiers-of-intelligence-bc7858bf
+  manuscript: editions/030/articles/the-two-frontiers-of-intelligence.md
+  opener_art:
+    path: editions/030/art/picks/opener-two-frontiers-hilltop-fork-v2.jpg
+    alt_text: 'At a fork in a hilltop path, Pedro looks through a telescope toward a distant peak, Maro holds up two arrow signs pointing different ways, and Flopaz points toward a village down the other path.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/030/art/picks/tail-two-frontiers-seesaw-v2.jpg
+- id: inkling-2-mini-base
+  title: Inkling 2 Mini Base
+  short_title: Inkling 2 Mini Base
+  display_emphasis: Inkling 2 Mini
+  opener_variant: stepped_title
+  author: Thinking Machines Lab
+  author_note: Builds the Inkling model family and Tinker, a platform for fine-tuning open-weight models.
+  content_mode: article
+  source_ids:
+  - inkling-2-mini-base-948589d0
+  manuscript: editions/030/articles/inkling-2-mini-base.md
+  opener_art:
+    path: editions/030/art/picks/opener-inkling-base-dough-v1.jpg
+    alt_text: 'Maro presents a big plain ball of dough on a floured board while Pedro shapes a little dough bird and Flopaz holds up a dough star.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/030/art/picks/tail-inkling-windowsill-shapes-v2.jpg
+- id: introducing-theta
+  title: Introducing Theta
+  short_title: Theta
+  display_emphasis: Theta
+  opener_variant: stepped_title
+  author: Boris Knyazev, Urban Lutz, Damian Falk, David Jin, Aron Asefaw, Léo Meynent, Moritz Grävinghoff, Tobias Ettling, Konstantinos Tzevelekakis, Rico Städeli, Damian Borth
+  author_note: Researchers at Weight Space Labs; one also leads the AIML Lab at the University of St. Gallen.
+  content_mode: article
+  source_ids:
+  - introducing-theta-b5c656f2
+  manuscript: editions/030/articles/introducing-theta.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: introducing-theta-b5c656f2
+    path: media/001.png
+    caption: 'One ViT-S/16 MLP layer, a (1536, 384) weight matrix, becomes 3,072 tokens: each neuron''s 384 incoming weights fill one 256-weight token and half of a second, padded with zeros, and each token carries a [row, col] position code.'
+    alt_text: 'One ViT-S/16 MLP layer, a (1536, 384) weight matrix, becomes 3,072 tokens: each neuron''s 384 incoming weights fill one 256-weight token and half of a second, padded with zeros, and each token carries a [row, col] position code.'
+    anchor: Turning weights into tokens
+    layout: compact_band
+  # - id: figure-2
+  #   source_id: introducing-theta-b5c656f2
+  #   path: media/002.png
+  #   caption: 'Memory to train Theta-200M, Theta-1B and Theta-3B falls as token size k grows from 32 to 1,024 weights; dashed lines mark one H100 (80 GB) and one B300 (288 GB), and k = 256 is highlighted.'
+  #   alt_text: 'Memory to train Theta-200M, Theta-1B and Theta-3B falls as token size k grows from 32 to 1,024 weights; dashed lines mark one H100 (80 GB) and one B300 (288 GB), and k = 256 is highlighted.'
+  #   anchor: Turning weights into tokens
+  #   layout: compact_band
+  - id: figure-3
+    source_id: introducing-theta-b5c656f2
+    path: media/003.png
+    caption: 'Theta: a transformer encoder compresses each 256-weight token into a 128-d latent and a transformer decoder rebuilds it, conditioned on a text description of the model (AdaLN in every block) and a position code; the loss is batch-normalized MSE plus a KL term.'
+    alt_text: 'Theta: a transformer encoder compresses each 256-weight token into a 128-d latent and a transformer decoder rebuilds it, conditioned on a text description of the model (AdaLN in every block) and a position code; the loss is batch-normalized MSE plus a KL term.'
+    anchor: Architecture
+    layout: compact_band
+  opener_art:
+    path: editions/030/art/picks/opener-theta-reading-dumbbell-v2.jpg
+    alt_text: 'Maro sits cross-legged on an exercise mat studying a dumbbell up close like a book, while Pedro, mid-lift, and Flopaz stare in surprise.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/030/art/picks/tail-theta-dumbbell-newspaper-v2.jpg
+- id: swe-pretrain-solving-swe-bench-tasks-with-a-22-8
+  title: 'SWE-PreTrain: Solving SWE-bench Tasks with a 22.8M Model'
+  short_title: SWE-PreTrain
+  display_emphasis: SWE-PreTrain
+  opener_variant: stepped_title
+  author: Wenhao Chai
+  author_note: ''
+  content_mode: brief
+  source_ids:
+  - swe-pretrain-solving-swe-bench-tasks-with-a-22-8-d188f174
+  manuscript: editions/030/articles/swe-pretrain-solving-swe-bench-tasks-with-a-22-8.md
+- id: interpreting-inkling-2-mini
+  title: Interpreting Inkling 2 Mini
+  short_title: Interpreting Inkling 2 Mini
+  display_emphasis: Inkling 2 Mini
+  opener_variant: stepped_title
+  author: Andrew Lee, Kamesh Krishnamurthy, Jack Merullo, Dan Balsam, Ekdeep Singh Lubana
+  author_note: ''
+  content_mode: brief
+  source_ids:
+  - interpreting-inkling-2-mini-b6d3e80f
+  manuscript: editions/030/articles/interpreting-inkling-2-mini.md
+- id: pretraining-data-can-play-a-large-role-in-misali
+  title: Pretraining Data Can Play a Large Role in Misalignment
+  short_title: Pretraining Data
+  display_emphasis: Misalignment
+  opener_variant: stepped_title
+  author: Jacob Goldman-Wetzler, Eric Easley, Grace L, Neil Rathi, Matthew Jagielski, Yijin Hua, Jonathan Hayase, Aditya Singh, Monty Evans, Wes Gurnee, Harish Kamath, Daryl S, Thomas Steinke, Adam Jermyn, Zihan Wang, Arthur Conmy, Nina Panickssery
+  author_note: ''
+  content_mode: brief
+  source_ids:
+  - pretraining-data-can-play-a-large-role-in-misali-b63372ba
+  manuscript: editions/030/articles/pretraining-data-can-play-a-large-role-in-misali.md
 tail_art_fit: contain
 closing_plates:
 - title: 'Dough, Doubled'
@@ -420,3 +559,5 @@ closing_plates:
   art_path: editions/030/art/picks/closing-inside-the-lines-v1.jpg
 - title: 'Same Count, Sorted'
   art_path: editions/030/art/picks/closing-same-count-sorted-v1.jpg
+- title: 'Day Shift, Night Shift'
+  art_path: editions/030/art/picks/closing-split-sky-puzzle-v1.jpg

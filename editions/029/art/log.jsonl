@@ -52,3 +52,5 @@
 {"attempt":0,"error":null,"label":"style closing-brake-chute-v1.png","model":"haiku","outcome":"ok","seconds":7.2,"ts":"2026-12-14T10-53-28","usd":0.0064}
 {"attempt":0,"error":null,"label":"style closing-same-stamp-everywhere-v1.png","model":"haiku","outcome":"ok","seconds":6.7,"ts":"2026-12-14T10-54-42","usd":0.0064}
 {"attempt":0,"error":null,"label":"style closing-same-stamp-everywhere-v1.png","model":"haiku","outcome":"ok","seconds":7.6,"ts":"2026-12-14T10-54-49","usd":0.0065}
+{"attempt":0,"error":null,"label":"style tail-wag-show-band-at-gate-r2-v2.png","model":"haiku","outcome":"ok","seconds":5.9,"ts":"2026-12-14T11-51-04","usd":0.0082}
+{"attempt":0,"error":null,"label":"style tail-wag-show-band-at-gate-r2-v2.png","model":"haiku","outcome":"ok","seconds":5.3,"ts":"2026-12-14T11-51-10","usd":0.0082}
