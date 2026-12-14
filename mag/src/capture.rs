@@ -1775,14 +1775,21 @@ fn brief_mode(
     article: &str,
     sid: &str,
 ) -> Option<crate::model::kinds::ContentMode> {
-    match crate::brief::detect_brief(caller, &format!("brief {sid}"), article) {
-        Ok(Some(kind)) => {
-            println!("  {kind}, not practice: queued as a one-page brief; pass --mode article to keep it a feature");
-            Some(crate::model::kinds::ContentMode::Brief)
+    use crate::model::kinds::ContentMode;
+    match crate::kind::detect_kind(caller, &format!("kind {sid}"), article) {
+        Ok(kind) if kind == "think_piece" => {
+            println!(
+                "  think piece: queued as key ideas; pass --mode article to keep it a feature"
+            );
+            Some(ContentMode::KeyIdeas)
         }
-        Ok(None) => None,
+        Ok(kind) if kind == "news" => {
+            println!("  news, nothing to apply: queued as a one-page brief; pass --mode article to keep it a feature");
+            Some(ContentMode::Brief)
+        }
+        Ok(_) => None,
         Err(e) => {
-            println!("  brief check failed ({e:#}); queued as an article, pass --mode brief for a one-page brief");
+            println!("  kind check failed ({e:#}); queued as an article, pass --mode brief or key_ideas to change it");
             None
         }
     }

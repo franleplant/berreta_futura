@@ -66,6 +66,7 @@ fn writer_prompt_file(mode: ContentMode) -> Result<&'static str> {
     match mode {
         ContentMode::Article | ContentMode::ModelCard => Ok("article.md"),
         ContentMode::InANutshell => Ok("in-a-nutshell.md"),
+        ContentMode::KeyIdeas => Ok("key-ideas.md"),
         ContentMode::Explainer => Ok("explainer.md"),
         ContentMode::Guide => Ok("guide.md"),
         ContentMode::Map => Ok("map.md"),
@@ -1167,8 +1168,98 @@ fn article_scaffold(a: &serde_norway::Value, edition_id: &str) -> Result<String>
     Ok(y)
 }
 
+fn row_block(lines: &[String], id: &str) -> Option<(usize, usize)> {
+    let start = lines.iter().position(|l| l == &format!("- id: {id}"))?;
+    let end = lines[start + 1..]
+        .iter()
+        .position(|l| {
+            l.starts_with("- ") || l.chars().next().is_some_and(|c| c.is_ascii_alphabetic())
+        })
+        .map_or(lines.len(), |i| start + 1 + i);
+    Some((start, end))
+}
+
+fn drop_key(block: Vec<String>, key: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut skipping = false;
+    for line in block {
+        let top_key = line.starts_with("  ")
+            && line[2..]
+                .chars()
+                .next()
+                .is_some_and(|c| c.is_ascii_alphabetic());
+        if top_key {
+            skipping = line[2..].starts_with(&format!("{key}:"));
+        }
+        if !skipping {
+            out.push(line);
+        }
+    }
+    out
+}
+
+pub fn resync_modes(text: &str, modes: &[(String, String)]) -> (String, Vec<String>) {
+    let mut lines: Vec<String> = text.lines().map(String::from).collect();
+    let mut changed = Vec::new();
+    for (id, mode) in modes {
+        let Some((start, end)) = row_block(&lines, id) else {
+            continue;
+        };
+        let block = lines[start..end].to_vec();
+        let now = block
+            .iter()
+            .find_map(|l| l.strip_prefix("  content_mode: "))
+            .unwrap_or("article")
+            .to_string();
+        if now == *mode {
+            continue;
+        }
+        changed.push(format!("{id}: {now} -> {mode}"));
+        if now == "brief" {
+            lines.drain(start..end);
+            continue;
+        }
+        let mut block: Vec<String> = block
+            .into_iter()
+            .map(|l| {
+                if l.starts_with("  content_mode: ") {
+                    format!("  content_mode: {mode}")
+                } else {
+                    l
+                }
+            })
+            .collect();
+        if mode == "brief" || mode == "key_ideas" {
+            block = drop_key(block, "figures");
+        }
+        if mode == "brief" {
+            block = drop_key(drop_key(block, "opener_art"), "tail_art_path");
+        }
+        lines.splice(start..end, block);
+    }
+    (lines.join("\n") + "\n", changed)
+}
+
 fn append_missing_articles(path: &Path, edition_id: &str, plan: &Plan) -> Result<String> {
-    let text = read(path)?;
+    let modes: Vec<(String, String)> = plan
+        .articles
+        .iter()
+        .filter_map(|a| {
+            let id = a.get("id").and_then(value_to_string)?;
+            Some((id, content_mode(a).ok()?.as_str().to_string()))
+        })
+        .collect();
+    let (text, changed) = resync_modes(&read(path)?, &modes);
+    if !changed.is_empty() {
+        parse_yaml::<EditionFile>(&text)
+            .with_context(|| format!("{} no longer parses after changing modes", path.display()))?;
+        write_atomic(path, &text)?;
+        println!(
+            "changed modes in {}: {}",
+            path.display(),
+            changed.join("; ")
+        );
+    }
     let spec: EditionFile = parse_yaml(&text)?;
     let have: HashSet<&str> = spec.articles.iter().map(|a| a.id.as_str()).collect();
     let mut rows = String::new();
@@ -2165,6 +2256,23 @@ fn print_next_steps(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_changed_mode_rewrites_the_row_and_drops_what_the_new_mode_does_not_print() {
+        let text = "title: T\narticles:\n- id: a\n  content_mode: article\n  opener_art:\n    path: x.jpg\n  figures:\n  - id: figure-1\n    path: f.png\n  tail_art_path: t.jpg\n- id: b\n  content_mode: article\n  figures:\n  - id: figure-1\nclosing_plates: []\n";
+        let modes = [
+            ("a".to_string(), "brief".to_string()),
+            ("b".to_string(), "key_ideas".to_string()),
+        ];
+        let (out, changed) = resync_modes(text, &modes);
+        assert_eq!(changed.len(), 2);
+        assert_eq!(
+            out,
+            "title: T\narticles:\n- id: a\n  content_mode: brief\n- id: b\n  content_mode: key_ideas\nclosing_plates: []\n"
+        );
+        let (_, none) = resync_modes(&out, &modes);
+        assert!(none.is_empty());
+    }
 
     #[test]
     fn a_model_card_row_scaffolds_its_card_and_card_art() {
