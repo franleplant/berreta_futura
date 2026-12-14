@@ -19,6 +19,7 @@ format:
   typesetting: book
 art_direction_path: art-directions/story-led-boy-and-robot.yaml
 cover:
+  endpaper_path: editions/030/art/picks/endpaper-fortune-slip-trellis-v1.jpg
   layout: footer_caption
   headline: Hold Still
   deck: Review policies that let changes land without a human, specs that agents enforce, TLA+ and Lean proofs in daily use, a verified gzip, SQLite against the bug flood, an FPGA versus four languages, two essays on writing and attention, a subagent at half the price, a 22.8M-parameter coder, a model that reads other models' weights, a base model opened up, and misalignment traced to pretraining data

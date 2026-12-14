@@ -19,6 +19,7 @@ format:
   typesetting: book
 art_direction_path: art-directions/story-led-boy-and-robot.yaml
 cover:
+  endpaper_path: editions/029/art/picks/endpaper-apple-tenements-v1.jpg
   layout: footer_caption
   headline: Some Assembly Required
   deck: Factories written as YAML, scorers that open their own pull requests, harness rules worth deleting, ticket queues for agents, rulebooks that only grow, spend caps, per-agent keys, a thirteen-step road to production, a flagship built for long agent runs, two ways to transcribe live speech, a personality test for drifting agents, a lab pausing its next run, and 490,000 people on what they want from AI.
