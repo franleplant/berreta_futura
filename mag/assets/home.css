@@ -24,6 +24,7 @@ body{--ease:cubic-bezier(.18,.85,.24,1);--nav:82px;--edge:max(4.7vw,calc(50vw - 
 .kinetic{--seal:clamp(113px,10.2vw,166px);position:relative;isolation:isolate;display:flex;min-height:clamp(580px,calc(100svh - var(--nav) - 90px),min(820px,57vw));overflow:hidden;background:#24201d;color:#fff8e8}
 .pulse-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;position:relative;padding:clamp(30px,3vw,64px) 0 clamp(35px,3vw,62px) var(--edge);pointer-events:none}
 .pulse-copy a,.pulse-copy button{pointer-events:auto}
+.pulse-copy h1,.pulse-copy .intro,.pulse-copy .issue-meta{pointer-events:auto}
 .pulse-copy h1{font:700 clamp(155px,min(16.7vw,24.5vh),260px)/.78 Archivo;letter-spacing:-.057em;margin:clamp(24px,2.4vw,42px) 0 clamp(21px,1.75vw,35px) -.04em;text-transform:uppercase}
 .pulse-copy .intro{font:500 clamp(1.25rem,1.68vw,1.92rem)/1.14 Geist;letter-spacing:-.048em;max-width:32ch}
 .pulse-copy .actions{margin-top:clamp(20px,2vw,40px)}
@@ -139,7 +140,8 @@ h1[data-headline]{display:block;line-height:.89}
 #downloads form{float:right}
 #downloads form button{width:44px;height:44px;font-size:2rem}
 #downloads .getissue-title{font:700 2.1rem/1.1 Archivo;letter-spacing:-.02em;color:inherit;margin:.3rem 0 1.4rem;text-transform:none}
-.stream:focus-within .running{animation:none}
+.stream-mask:focus-within .running{animation:none}
+.stream-mask:focus-within{overflow-x:auto}
 @media(scripting:none){
  .stream button,.running [aria-hidden=true]:not(svg){display:none}
  .stream-mask{overflow:auto}

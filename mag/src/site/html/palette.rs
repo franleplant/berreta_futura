@@ -70,11 +70,12 @@ fn sample(image: &RgbImage, phone: bool) -> (Color, bool) {
             let color = image
                 .get_pixel((left + width * x) as u32, (top + height * y) as u32)
                 .0;
-            if if phone {
+            let seam = if phone {
                 (0.76..=0.94).contains(&y)
             } else {
                 x <= 0.09
-            } {
+            };
+            if seam {
                 edge.push(color);
             }
             if !(0.1..=0.9).contains(&x) || y < 0.08 {

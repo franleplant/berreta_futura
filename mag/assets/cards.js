@@ -156,6 +156,7 @@
 
     function fan() {
       const n = visible.length;
+      hand.style.setProperty("--intervals", String(Math.max(1, n - 1)));
       const spreadDeg = Math.min(16, Math.max(0, (n - 1) * 2.8));
       const arcDrop = Math.min(44, Math.max(0, (n - 1) * 7.5));
       visible.forEach((slot, i) => {

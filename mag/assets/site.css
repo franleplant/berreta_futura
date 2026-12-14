@@ -344,12 +344,15 @@ pre code .nf, pre code .fm, pre code .nc, pre code .nn, pre code .nd, pre code .
     min-height: 0;
   }
   body:has(.hand-stage) .hand-slot {
-    width: min(clamp(13rem, 23vw, 20.5rem), 45dvh);
-    margin-left: calc(min(clamp(13rem, 23vw, 20.5rem), 45dvh) * -0.46);
+    --card-width: min(23vw, 20.5rem, 39dvh);
+    --step: calc((100vw - var(--card-width) * 1.8 - 4rem) / var(--intervals, 1));
+    width: var(--card-width);
+    margin-left: min(calc(var(--card-width) * -0.46), calc(var(--step) - var(--card-width)));
   }
   body:has(.hand-stage) .hand-slot:first-child,
   body:has(.hand-stage) .hand-slot.is-first { margin-left: 0; }
   body:has(.hand-stage) .colophon {
+    min-height: 4rem;
     margin-top: 0;
     padding: var(--sp-2) var(--gutter) var(--sp-4);
   }

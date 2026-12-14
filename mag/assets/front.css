@@ -5,9 +5,7 @@
 :root{--paper:#faf8f0;--ink:#101117;--red:#ee4a2a;--rust:#b82c17;--steel:#5e605c;--gold:#ffdc56;--line:#c4c3ba;--muted:#5a5d64;--logo-ink:#0a0b0d;--on-red:white;color-scheme:light;scroll-padding-top:24px}
 body{font:16px/1.4 Geist,sans-serif;font-synthesis:none}
 main{max-width:none;padding:0;margin:0}
-main a:not(.btn){text-decoration:none}
-:where(main) a{color:inherit}
-main a:not(.btn,.action,.roundel){color:inherit}
+main a{color:inherit;text-decoration:none}
 main h1,main h2,main h3,main p{margin:0}
 main button{font:inherit;color:inherit;border:0;padding:0;background:transparent;cursor:pointer}
 main [hidden]{display:none!important}

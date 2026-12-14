@@ -136,8 +136,8 @@ fn stream(issue: &Issued, root: &str) -> String {
     let pause = label(lang, "Pause headlines", "Pausar titulares");
     let play = label(lang, "Play headlines", "Reproducir titulares");
     format!(
-        r#"<svg width="0" height="0" aria-hidden="true"><defs><g id="rays">{rays}</g></defs></svg>
-<div class="stream"><button data-pause="{pause}" data-play="{play}" aria-label="{pause}"><span></span></button>
+        r#"<div class="stream"><svg width="0" height="0" aria-hidden="true"><defs><g id="rays">{rays}</g></defs></svg>
+<button data-pause="{pause}" data-play="{play}" aria-label="{pause}"><span></span></button>
 <div class="stream-mask"><div class="running"><div>{strip}</div><div aria-hidden="true">{}</div></div></div></div>"#,
         strip.replace("<a ", r#"<a tabindex="-1" "#)
     )
@@ -289,16 +289,16 @@ fn binding(root: &str, issue: &Issued, index: usize) -> String {
     let fg = if dark { "#21190c" } else { "#fff2d9" };
     let title = prose(&e.title);
     let pressed = index == 0;
-    let pages = pages(issue).unwrap_or(1);
+    let thickness = pages(issue).map_or_else(String::new, |n| format!(";--pages:{n}"));
     let select = label(&e.language, "Select", "Elegir");
     let loading = if pressed { "eager" } else { "lazy" };
-    let tip = if pages == 1 {
+    let tip = if pages(issue).is_none() {
         title.clone()
     } else {
         format!("{title} · {}", page_label(issue))
     };
     format!(
-        r#"<button class="binding" title="{tip}" aria-label="{select} {tip}" aria-pressed="{pressed}" style="--bg:{bg};--fg:{fg};--pages:{pages}" data-url="{root}{}" data-meta="{}">
+        r#"<button class="binding" title="{tip}" aria-label="{select} {tip}" aria-pressed="{pressed}" style="--bg:{bg};--fg:{fg}{thickness}" data-url="{root}{}" data-meta="{}">
 <span class="spine"><b>{}</b><span>{title}</span><i>&#10035;</i></span><span class="book-front"><img alt="" src="{root}{}" loading="{loading}" draggable="false"></span></button>"#,
         issue.dir(),
         metadata(issue),

@@ -88,6 +88,13 @@ fn the_site_is_built_from_the_newest_tracked_run_with_every_page_and_the_same_by
     }
     for page in [
         "index.html",
+        "archive/index.html",
+        "front.css",
+        "home.css",
+        "home.js",
+        "archive.css",
+        "archive.js",
+        "menu.js",
         "011/index.html",
         "404.html",
         "search/index.html",
@@ -104,25 +111,14 @@ fn the_site_is_built_from_the_newest_tracked_run_with_every_page_and_the_same_by
     ] {
         assert!(a.contains_key(page), "missing {page}");
     }
-    let index: serde_json::Value = serde_json::from_slice(&a["search-index.json"]).unwrap();
-    let rows = index.as_array().unwrap();
-    assert!(rows.len() > 50, "the search index is short");
-    let row = rows
-        .iter()
-        .find(|r| r["u"].as_str().unwrap().starts_with("011/"))
-        .unwrap();
-    assert!(row["u"].as_str().unwrap().ends_with('/'));
-    assert!(!row["t"].as_str().unwrap().is_empty());
-    assert!(
-        row["x"].as_str().unwrap().split_whitespace().count() > 50,
-        "a piece carries no searchable text"
-    );
+    check_search(&a);
     let config = std::fs::read_to_string(repository().join("magazine.toml")).unwrap();
     let newest = config
         .lines()
         .find_map(|l| l.strip_prefix("editions = [\""))
         .and_then(|rest| rest.split('"').next())
         .unwrap();
+    check_archive(&a, &config);
     let publish =
         std::fs::read_to_string(repository().join(format!("editions/{newest}/publish.yaml")))
             .unwrap();
@@ -138,4 +134,44 @@ fn the_site_is_built_from_the_newest_tracked_run_with_every_page_and_the_same_by
     let body = &wordmark[wordmark.find("</title>").unwrap() + 8..wordmark.rfind("</svg>").unwrap()];
     assert!(String::from_utf8_lossy(&a["index.html"]).contains(body));
     std::fs::remove_dir_all(&base).unwrap();
+}
+
+fn check_archive(files: &BTreeMap<String, Vec<u8>>, config: &str) {
+    let settings: toml::Value = toml::from_str(config).unwrap();
+    let issues = settings["site"]["editions"].as_array().unwrap();
+    let home = String::from_utf8_lossy(&files["index.html"]);
+    assert!(home.contains("--desktop-fill:#") && home.contains("--phone-fill:#"));
+    assert!(home.contains("href=\"./archive/\""));
+    let xml = String::from_utf8_lossy(&files["sitemap.xml"]);
+    assert!(xml.contains("/archive/</loc>"));
+    let archive = String::from_utf8_lossy(&files["archive/index.html"]);
+    let (shelf, grid) = archive.split_once("id=\"issue-index\"").unwrap();
+    assert_eq!(shelf.matches("class=\"binding\"").count(), issues.len());
+    assert_eq!(grid.matches("class=\"archive-card\"").count(), issues.len());
+    for id in issues.iter().map(|v| v.as_str().unwrap()) {
+        let record =
+            std::fs::read_to_string(repository().join(format!("editions/{id}/publish.yaml")))
+                .unwrap();
+        let record: serde_norway::Value = serde_norway::from_str(&record).unwrap();
+        let pages = record["en"]["pdf"]["pages"].as_u64().unwrap();
+        assert!(shelf.contains(&format!(r#"--pages:{pages}" data-url="../{id}/""#)));
+        assert!(grid.contains(&format!(r#"href="../{id}/""#)));
+        assert!(files.contains_key(&format!("covers/{id}-en.jpg")));
+    }
+}
+
+fn check_search(files: &BTreeMap<String, Vec<u8>>) {
+    let index: serde_json::Value = serde_json::from_slice(&files["search-index.json"]).unwrap();
+    let rows = index.as_array().unwrap();
+    assert!(rows.len() > 50, "the search index is short");
+    let row = rows
+        .iter()
+        .find(|r| r["u"].as_str().unwrap().starts_with("011/"))
+        .unwrap();
+    assert!(row["u"].as_str().unwrap().ends_with('/'));
+    assert!(!row["t"].as_str().unwrap().is_empty());
+    assert!(
+        row["x"].as_str().unwrap().split_whitespace().count() > 50,
+        "a piece carries no searchable text"
+    );
 }
