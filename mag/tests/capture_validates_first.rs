@@ -134,3 +134,31 @@ fn refresh_replaces_one_source_and_touches_no_plan() {
     assert!(!root.join("library/release-state.yaml").exists());
     fs::remove_dir_all(&root).unwrap();
 }
+
+#[test]
+fn both_commands_validate_the_entire_plan_before_production() {
+    let root = std::env::temp_dir().join(format!("mag-plan-first-{}", std::process::id()));
+    fs::create_dir_all(root.join("prompts")).unwrap();
+    let dir = root.join("editions/099");
+    for (id, mode) in [("first", "article"), ("second", "articel")] {
+        let plan = format!("edition: {{id: '099'}}\narticles:\n- {{id: first, content_mode: article, source_ids: [a]}}\n- {{id: {id}, content_mode: {mode}, source_ids: [b]}}\n");
+        write(&dir.join("plan.yaml"), &plan);
+        for args in [
+            &["plan", "099"][..],
+            &["produce", "editions/099/plan.yaml", "--only", "first"],
+        ] {
+            let result = Command::new(env!("CARGO_BIN_EXE_mag"))
+                .current_dir(&root)
+                .args(args)
+                .output()
+                .unwrap();
+            let err = String::from_utf8_lossy(&result.stderr);
+            assert!(
+                !result.status.success() && err.contains("articles[1]"),
+                "{err}"
+            );
+            assert_eq!(fs::read_dir(&dir).unwrap().count(), 1);
+        }
+    }
+    fs::remove_dir_all(&root).unwrap();
+}

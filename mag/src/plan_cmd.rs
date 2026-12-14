@@ -46,27 +46,56 @@ fn article_row(
     serde_norway::Value::Mapping(row)
 }
 
-fn referenced_source_ids(plan_text: &str) -> Result<std::collections::HashSet<String>> {
-    let doc: serde_norway::Value =
-        serde_norway::from_str(plan_text).context("parsing existing plan.yaml")?;
-    let articles = doc
-        .get("articles")
-        .and_then(|v| v.as_sequence())
-        .ok_or_else(|| anyhow!("existing plan.yaml has no articles list"))?;
-    let mut out = std::collections::HashSet::new();
-    for article in articles {
-        let sids = article
-            .get("source_ids")
-            .and_then(|v| v.as_sequence())
-            .ok_or_else(|| anyhow!("an article row in plan.yaml has no source_ids"))?;
-        for sid in sids {
-            let sid = sid
-                .as_str()
-                .ok_or_else(|| anyhow!("non-string source id in plan.yaml"))?;
-            out.insert(sid.to_string());
+#[derive(serde::Deserialize)]
+pub(crate) struct Plan {
+    pub edition: serde_norway::Value,
+    pub articles: Vec<PlannedArticle>,
+}
+
+#[derive(serde::Deserialize)]
+pub(crate) struct PlannedArticle {
+    pub id: String,
+    pub content_mode: ContentMode,
+    #[serde(default)]
+    pub source_ids: Vec<String>,
+    pub title: Option<String>,
+    #[serde(default)]
+    pub author: String,
+    pub angle: Option<String>,
+    pub notes: Option<String>,
+    pub source_range: Option<serde_norway::Value>,
+    pub extracts: Option<serde_norway::Value>,
+}
+
+impl Plan {
+    pub fn parse(text: &str) -> Result<Self> {
+        let plan: Self = crate::model::shared::parse_yaml(text).context("parsing plan.yaml")?;
+        let mut seen = std::collections::HashSet::new();
+        for (i, row) in plan.articles.iter().enumerate() {
+            let id = &row.id;
+            crate::util::safe_slug(id, "article id")?;
+            ensure!(
+                seen.insert(id.to_lowercase()),
+                "plan.yaml articles[{i}]: duplicate article id '{id}'"
+            );
+            ensure!(
+                row.content_mode == ContentMode::Map || !row.source_ids.is_empty(),
+                "plan.yaml articles[{i}]: '{id}' needs source_ids"
+            );
+            for sid in &row.source_ids {
+                crate::util::safe_slug(sid, "source id")?;
+            }
         }
+        Ok(plan)
     }
-    Ok(out)
+}
+
+fn referenced_source_ids(plan_text: &str) -> Result<std::collections::HashSet<String>> {
+    Ok(Plan::parse(plan_text)?
+        .articles
+        .into_iter()
+        .flat_map(|a| a.source_ids)
+        .collect())
 }
 
 fn append_rows(plan_text: &str, rows: &[serde_norway::Value]) -> Result<String> {
@@ -384,6 +413,21 @@ articles:
   source_ids:
   - c-55556666
 ";
+
+    #[test]
+    fn plan_rejects_conflicts_before_selecting_articles() {
+        for bad in [
+            PLAN.replace("solo-article", "merged-nutshell"),
+            PLAN.replace("mode: article", "mode: articel"),
+            PLAN.replace("c-55556666", "123"),
+            PLAN.replace("solo-article", "../other"),
+            PLAN.replace("  source_ids:\n  - c-55556666", "  source_ids: []"),
+        ] {
+            assert!(referenced_source_ids(&bad).is_err(), "{bad}");
+        }
+        let map = PLAN.replace("article\n  source_ids:\n  - c-55556666", "map");
+        assert_eq!(referenced_source_ids(&map).unwrap().len(), 2);
+    }
 
     #[test]
     fn referenced_source_ids_walks_every_article_row() {

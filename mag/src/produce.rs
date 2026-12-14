@@ -1,8 +1,10 @@
 use crate::caller::{write_atomic, Caller, ModelSpec};
+use crate::model::doc::code_spans;
 use crate::model::kinds::ContentMode;
 use crate::model::records::MAX_ARTICLE_FIGURES;
 use crate::model::shared::{parse_yaml, read_spec};
 use crate::model::spec::{EditionFile, SourceRecord};
+use crate::plan_cmd::{Plan, PlannedArticle};
 use crate::util::{parallel, prompts_path, read};
 use anyhow::{anyhow, bail, Context, Result};
 use serde::{Deserialize, Serialize};
@@ -73,14 +75,6 @@ fn writer_prompt_file(mode: ContentMode) -> Result<&'static str> {
         ContentMode::Brief => Ok("brief.md"),
         ContentMode::Verbatim => bail!("content_mode 'verbatim' has no writer prompt"),
     }
-}
-
-fn content_mode(article: &serde_norway::Value) -> Result<ContentMode> {
-    let mode = article
-        .get("content_mode")
-        .and_then(|v| v.as_str())
-        .ok_or_else(|| anyhow!("article missing content_mode"))?;
-    ContentMode::parse(mode).map_err(|e| anyhow!("content_mode {e}"))
 }
 
 fn source_text(source_id: &str) -> Result<String> {
@@ -168,18 +162,13 @@ fn issue_articles_block(issue_articles: &[(usize, String, String)]) -> String {
     out
 }
 
-fn editorial_notes_block(edition_notes: Option<&str>, article: &serde_norway::Value) -> String {
+fn editorial_notes_block(edition_notes: Option<&str>, article: &PlannedArticle) -> String {
     let mut parts: Vec<String> = Vec::new();
     if let Some(n) = edition_notes.map(str::trim).filter(|s| !s.is_empty()) {
         parts.push(format!("Issue notes:\n{n}"));
     }
-    for key in ["angle", "notes"] {
-        if let Some(n) = article
-            .get(key)
-            .and_then(|v| v.as_str())
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-        {
+    for (key, field) in [("angle", &article.angle), ("notes", &article.notes)] {
+        if let Some(n) = field.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
             parts.push(format!("Article {key}:\n{n}"));
         }
     }
@@ -193,12 +182,12 @@ fn editorial_notes_block(edition_notes: Option<&str>, article: &serde_norway::Va
 }
 
 fn writer_prompt(
-    article: &serde_norway::Value,
+    article: &PlannedArticle,
     sources: &[(String, String)],
     edition_notes: Option<&str>,
     issue_articles: &[(usize, String, String)],
 ) -> Result<String> {
-    let file = writer_prompt_file(content_mode(article)?)?;
+    let file = writer_prompt_file(article.content_mode)?;
     fill_prompt(
         &read(&prompts_path(file))?,
         file,
@@ -212,13 +201,13 @@ fn writer_prompt(
 fn fill_prompt(
     template: &str,
     file: &str,
-    article: &serde_norway::Value,
+    article: &PlannedArticle,
     sources: &[(String, String)],
     edition_notes: Option<&str>,
     issue_articles: &[(usize, String, String)],
 ) -> Result<String> {
     let mut prompt = template.trim().to_string();
-    if let Some(title) = article.get("title").and_then(|v| v.as_str()) {
+    if let Some(title) = article.title.as_deref() {
         prompt = prompt.replace("{topic}", title);
     }
     if prompt.contains("{topic}") {
@@ -265,12 +254,20 @@ fn is_bold_label(line: &str) -> bool {
 }
 
 fn normalize_bold_labels(body: &str) -> String {
+    let code = code_spans(body);
     let lines: Vec<&str> = body.lines().collect();
     let mut out: Vec<String> = Vec::with_capacity(lines.len());
-    for (i, line) in lines.iter().enumerate() {
+    let starts = std::iter::once(0).chain(body.match_indices('\n').map(|(i, _)| i + 1));
+    for (i, (line, start)) in lines.iter().zip(starts).enumerate() {
         let alone = (i == 0 || lines[i - 1].trim().is_empty())
             && (i + 1 == lines.len() || lines[i + 1].trim().is_empty());
-        if alone && is_bold_label(line) {
+        if alone
+            && is_bold_label(line)
+            && !code.iter().any(|span| {
+                span.range
+                    .contains(&(start + line.len() - line.trim_start().len()))
+            })
+        {
             let inner = line
                 .trim()
                 .trim_start_matches("**")
@@ -285,15 +282,15 @@ fn normalize_bold_labels(body: &str) -> String {
 }
 
 fn extract_body(reply: &str, label: &str) -> Result<String> {
-    let normalized = normalize_bold_labels(reply.trim());
+    let normalized = normalize_bold_labels(reply.trim_matches(['\r', '\n']));
     let mut body = normalized.as_str();
     while body.starts_with('#') {
         body = body
             .split_once('\n')
             .map_or("", |(_, rest)| rest)
-            .trim_start();
+            .trim_start_matches(['\r', '\n']);
     }
-    if body.is_empty() {
+    if body.trim().is_empty() {
         bail!("{label}: reply was empty");
     }
     Ok(format!("{}\n", body.trim_end()))
@@ -312,48 +309,38 @@ fn validate_manuscript_rules(
     mode: ContentMode,
     label: &str,
 ) -> Result<(usize, usize)> {
-    let mut in_fence = false;
-    let mut fence_lines: Vec<&str> = Vec::new();
     let mut total_blocks = 0;
     let mut invented_blocks = 0;
     if mode == ContentMode::Brief && body.trim().contains("\n\n") {
         bail!("{label}: a brief is one paragraph; join it into a single paragraph with no blank lines");
     }
-    for line in body.lines() {
-        if line.starts_with("```") {
-            if in_fence {
-                let code = fence_lines.join("\n");
-                if !code.trim().is_empty() {
-                    total_blocks += 1;
-                    if !sources.iter().any(|(_, src)| src.contains(&code)) {
-                        invented_blocks += 1;
-                        if !allows_invented_code(mode) {
-                            bail!(
-                                "{label}: fenced code block is not a contiguous exact run of any captured source; copy code verbatim or drop the block whole"
-                            );
-                        }
-                    }
-                }
-                fence_lines.clear();
-            }
-            in_fence = !in_fence;
+    let mut cursor = 0;
+    for span in code_spans(body) {
+        check_footnotes(&body[cursor..span.range.start], label)?;
+        cursor = span.range.end;
+        let Some(code) = span.block.filter(|s| !s.trim().is_empty()) else {
             continue;
-        }
-        if in_fence {
-            fence_lines.push(line);
-        } else if line.contains("[^") {
-            bail!("{label}: CommonMark footnote syntax ([^...]) is forbidden in manuscripts");
+        };
+        total_blocks += 1;
+        if !sources.iter().any(|(_, src)| src.contains(&code)) {
+            invented_blocks += 1;
+            if !allows_invented_code(mode) {
+                bail!("{label}: code block is not a contiguous exact run of any captured source; copy code verbatim or drop the block whole");
+            }
         }
     }
+    check_footnotes(&body[cursor..], label)?;
     Ok((total_blocks, invented_blocks))
 }
 
-const TRIM_PASSES: usize = 3;
-
-fn weighted_words(body: &str, heading_cost: usize) -> usize {
-    let headings = body.lines().filter(|l| l.starts_with("## ")).count();
-    body.split_whitespace().count() + headings * heading_cost
+fn check_footnotes(prose: &str, label: &str) -> Result<()> {
+    if prose.contains("[^") {
+        bail!("{label}: CommonMark footnote syntax ([^...]) is forbidden in manuscripts");
+    }
+    Ok(())
 }
+
+const TRIM_PASSES: usize = 3;
 
 fn fit_to_budget(
     ctx: &WriteCtx<'_>,
@@ -365,11 +352,10 @@ fn fit_to_budget(
     sources: &[(String, String)],
 ) -> Result<(String, usize)> {
     for pass in 1..=TRIM_PASSES {
-        let weighted = weighted_words(&body, 0);
-        if weighted <= max {
+        let words = body.split_whitespace().count();
+        if words <= max {
             return Ok((body, pass - 1));
         }
-        let words = body.split_whitespace().count();
         let label = format!("{piece_id} trim{pass}");
 
         let ask = max - max / 8;
@@ -389,33 +375,33 @@ fn fit_to_budget(
                 Ok(parsed)
             })?;
     }
-    let weighted = weighted_words(&body, 0);
-    if weighted > max {
-        bail!("{piece_id}: still {weighted} weighted words after {TRIM_PASSES} trim passes (budget {max})");
+    let words = body.split_whitespace().count();
+    if words > max {
+        bail!("{piece_id}: still {words} words after {TRIM_PASSES} trim passes (budget {max})");
     }
     Ok((body, TRIM_PASSES))
 }
 
-fn em_dash_violations(body: &str, sources: &[(String, String)]) -> Vec<String> {
+fn em_dash_violations(body: &str, sources: &[(String, String)]) -> Vec<usize> {
+    if !body.contains('\u{2014}') {
+        return Vec::new();
+    }
+    let code = code_spans(body);
     let mut violations = Vec::new();
-    let mut in_fence = false;
-    for line in body.lines() {
-        if line.starts_with("```") {
-            in_fence = !in_fence;
-            continue;
+    let mut start = 0;
+    for line in body.split_inclusive('\n') {
+        if line.contains('\u{2014}') {
+            let chars: Vec<char> = line.trim_end_matches(['\r', '\n']).chars().collect();
+            for (i, (offset, c)) in line.char_indices().enumerate() {
+                if c == '\u{2014}'
+                    && !code.iter().any(|s| s.range.contains(&(start + offset)))
+                    && !em_dash_verbatim(&chars, i, sources)
+                {
+                    violations.push(start + offset);
+                }
+            }
         }
-        if in_fence || !line.contains('\u{2014}') {
-            continue;
-        }
-        let chars: Vec<char> = line.chars().collect();
-        let verbatim = chars
-            .iter()
-            .enumerate()
-            .filter(|(_, c)| **c == '\u{2014}')
-            .all(|(i, _)| em_dash_verbatim(&chars, i, sources));
-        if !verbatim {
-            violations.push(line.trim().to_string());
-        }
+        start += line.len();
     }
     violations
 }
@@ -435,57 +421,62 @@ fn em_dash_verbatim(chars: &[char], i: usize, sources: &[(String, String)]) -> b
     })
 }
 
-const EM_DASH_PASSES: usize = 2;
+#[derive(Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum Punctuation {
+    Comma,
+    Colon,
+    Semicolon,
+    Period,
+}
+
+fn repunctuate(body: &str, offsets: &[usize], reply: &str) -> Result<String> {
+    let choices: Vec<Punctuation> = serde_json::from_str(reply.trim())?;
+    anyhow::ensure!(
+        choices.len() == offsets.len(),
+        "expected {} punctuation choices",
+        offsets.len()
+    );
+    let mut out = String::with_capacity(body.len());
+    let mut start = 0;
+    for (&offset, choice) in offsets.iter().zip(choices) {
+        out.push_str(body[start..offset].trim_end_matches([' ', '\t']));
+        out.push(match choice {
+            Punctuation::Comma => ',',
+            Punctuation::Colon => ':',
+            Punctuation::Semicolon => ';',
+            Punctuation::Period => '.',
+        });
+        start = offset + '\u{2014}'.len_utf8();
+        if !body[start..].is_empty() && !body[start..].starts_with(char::is_whitespace) {
+            out.push(' ');
+        }
+    }
+    out.push_str(&body[start..]);
+    Ok(out)
+}
 
 fn fix_em_dashes(
     caller: &Caller,
     writer_model: &ModelSpec,
     piece_id: &str,
-    prompt: &str,
-    mut body: String,
+    body: String,
     sources: &[(String, String)],
 ) -> Result<(String, usize)> {
-    for pass in 1..=EM_DASH_PASSES {
-        let violations = em_dash_violations(&body, sources);
-        if violations.is_empty() {
-            return Ok((body, pass - 1));
-        }
-        let listed = violations
-            .iter()
-            .map(|l| format!("  {l}"))
-            .collect::<Vec<_>>()
-            .join("\n");
-        let label = format!("{piece_id} emdash{pass}");
-        let fix_prompt = format!(
-            "{prompt}\n\n========== your draft ==========\n\n{body}\n\
-             \nThe draft prints the em dash character (U+2014) in sentences of your own. \
-             This magazine never prints an em dash outside a verbatim quotation from the \
-             source. Rewrite the piece with those sentences repunctuated using a comma, \
-             colon, semicolon, or period, changing nothing else. The offending lines:\n\
-             {listed}\nReply with the piece only."
-        );
-        let parse_label = label.clone();
-        let floor = body.split_whitespace().count() * 9 / 10;
-        body = caller.call_with_parse(&label, writer_model, &fix_prompt, |r| {
-            keeps_words(extract_body(r, &parse_label)?, floor)
+    let offsets = em_dash_violations(&body, sources);
+    if offsets.is_empty() {
+        return Ok((body, 0));
+    }
+    let mut marked = body.clone();
+    for (i, &pos) in offsets.iter().enumerate().rev() {
+        marked.replace_range(pos..pos + '\u{2014}'.len_utf8(), &format!("[{}]", i + 1));
+    }
+    let prompt = format!("Choose punctuation for the {} numbered gaps in order. Keep all surrounding words and capitalization fixed. Reply only with a JSON array of strings, each one of: comma, colon, semicolon, period.\n\n{marked}",offsets.len());
+    let fixed =
+        caller.call_with_parse(&format!("{piece_id} emdash1"), writer_model, &prompt, |r| {
+            repunctuate(&body, &offsets, r)
         })?;
-    }
-    let violations = em_dash_violations(&body, sources);
-    if !violations.is_empty() {
-        bail!(
-            "{piece_id}: em dash outside verbatim source text after {EM_DASH_PASSES} fix passes:\n{}",
-            violations.join("\n")
-        );
-    }
-    Ok((body, EM_DASH_PASSES))
-}
-
-fn keeps_words(body: String, floor: usize) -> Result<String> {
-    let words = body.split_whitespace().count();
-    if words < floor {
-        bail!("the reply has {words} words where the repunctuated draft needs at least {floor}; reply with the whole piece");
-    }
-    Ok(body)
+    Ok((fixed, 1))
 }
 
 fn verbatim_body(sources: &[(String, String)]) -> Result<String> {
@@ -659,24 +650,22 @@ fn is_byline(line: &str) -> bool {
                 && !line.starts_with(['*', '#', '>', '-', '`', '!', '[', '|'])))
 }
 
-fn article_frontmatter(article: &serde_norway::Value) -> Result<String> {
-    let mode = content_mode(article)?.as_str();
-    let source_ids = article
-        .get("source_ids")
-        .and_then(|v| v.as_sequence())
-        .ok_or_else(|| anyhow!("article missing source_ids"))?;
-    let mut out = String::from("---\nsource_ids:\n");
-    for sid in source_ids {
-        let sid = sid
-            .as_str()
-            .ok_or_else(|| anyhow!("non-string source id"))?;
-        out += &format!("- {sid}\n");
+fn article_frontmatter(article: &PlannedArticle) -> String {
+    let mode = article.content_mode.as_str();
+    let mut out = String::from("---\n");
+    if article.source_ids.is_empty() {
+        out += "source_ids: []\n";
+    } else {
+        out += "source_ids:\n";
+        for sid in &article.source_ids {
+            out += &format!("- {sid}\n");
+        }
     }
     out += &format!(
         "content_mode: {mode}\nlabel: {}\n---\n\n",
         mode.to_uppercase().replace('_', " ")
     );
-    Ok(out)
+    out
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Default)]
@@ -711,11 +700,11 @@ struct WriteCtx<'a> {
 fn produce_piece(
     ctx: &WriteCtx<'_>,
     piece_id: &str,
-    article: &serde_norway::Value,
+    article: &PlannedArticle,
     sources: &[(String, String)],
 ) -> Result<PieceStatus> {
     let status = write_piece(ctx, piece_id, article, sources)?;
-    if content_mode(article)? == ContentMode::ModelCard {
+    if article.content_mode == ContentMode::ModelCard {
         model_card(
             ctx.caller,
             &ctx.run_dir.join("articles").join(piece_id),
@@ -884,35 +873,24 @@ fn fetch_missing(
             println!("  {piece_id}: could not capture {page}; skipped");
         }
     }
-    let plan: Plan = parse_yaml(&read(
+    let plan = Plan::parse(&read(
         &PathBuf::from("editions").join(&edition).join("plan.yaml"),
     )?)?;
     let known: HashSet<&str> = sources.iter().map(|(sid, _)| sid.as_str()).collect();
-    let added: Vec<String> = plan
+    let updated = plan
         .articles
         .iter()
-        .filter(|a| a.get("id").and_then(value_to_string).as_deref() == Some(piece_id))
-        .filter_map(|a| a.get("source_ids").and_then(|v| v.as_sequence()).cloned())
-        .flatten()
-        .filter_map(|v| value_to_string(&v))
-        .filter(|sid| !known.contains(sid.as_str()))
-        .collect();
-    if let Some(updated) = plan
-        .articles
-        .iter()
-        .find(|a| a.get("id").and_then(value_to_string).as_deref() == Some(piece_id))
-    {
-        let final_path = out.join("final.md");
-        if let Ok(existing) = read(&final_path) {
-            if let Ok((_, body)) = crate::model::doc::split_frontmatter(&existing) {
-                if let Ok(fm) = article_frontmatter(updated) {
-                    let _ = write_atomic(&final_path, fm + &body);
-                }
-            }
-        }
+        .find(|a| a.id == piece_id)
+        .with_context(|| format!("plan no longer contains {piece_id}"))?;
+    let final_path = out.join("final.md");
+    if final_path.exists() {
+        let (_, body) = crate::model::doc::split_frontmatter(&read(&final_path)?)?;
+        write_atomic(&final_path, article_frontmatter(updated) + &body)?;
     }
-    added
+    updated
+        .source_ids
         .iter()
+        .filter(|sid| !known.contains(sid.as_str()))
         .map(|sid| source_text(sid))
         .collect::<Result<Vec<_>>>()
         .map(|texts| texts.join("\n\n"))
@@ -921,13 +899,13 @@ fn fetch_missing(
 fn write_piece(
     ctx: &WriteCtx<'_>,
     piece_id: &str,
-    article: &serde_norway::Value,
+    article: &PlannedArticle,
     sources: &[(String, String)],
 ) -> Result<PieceStatus> {
     let out = ctx.run_dir.join("articles").join(piece_id);
     fs::create_dir_all(&out)?;
     let final_path = out.join("final.md");
-    let mode = content_mode(article)?;
+    let mode = article.content_mode;
     if final_path.exists() && !ctx.rewrite {
         println!("  {piece_id}: final.md exists, skipping (resume)");
         return Ok(
@@ -951,7 +929,7 @@ fn write_piece(
 
     if mode == ContentMode::Verbatim {
         let body = verbatim_cleanup(ctx.caller, piece_id, &verbatim_body(sources)?)?;
-        write_atomic(&final_path, article_frontmatter(article)? + &body)?;
+        write_atomic(&final_path, article_frontmatter(article) + &body)?;
         let words = body.split_whitespace().count();
         let status = PieceStatus {
             piece: piece_id.to_string(),
@@ -968,7 +946,7 @@ fn write_piece(
 
     let label = format!("{piece_id} write");
     let prompt = writer_prompt(article, sources, ctx.edition_notes, ctx.issue_articles)?;
-    let frontmatter = article_frontmatter(article)?;
+    let frontmatter = article_frontmatter(article);
     let max_words = max_words(mode);
     let parse_label = label.clone();
     let draft = ctx
@@ -981,16 +959,14 @@ fn write_piece(
     let draft_words = draft.split_whitespace().count();
     let (body, trim_passes) =
         fit_to_budget(ctx, piece_id, mode, &prompt, draft, max_words, sources)?;
-    let (body, em_dash_fixes) = fix_em_dashes(
-        ctx.caller,
-        ctx.writer_model,
-        piece_id,
-        &prompt,
-        body,
-        sources,
-    )?;
+    let (body, em_dash_fixes) =
+        fix_em_dashes(ctx.caller, ctx.writer_model, piece_id, body, sources)?;
     let (code_blocks, invented_code_blocks) =
         validate_manuscript_rules(&body, sources, mode, &label)?;
+    anyhow::ensure!(
+        body.split_whitespace().count() <= max_words,
+        "{piece_id}: punctuation edit exceeds the {max_words} word budget"
+    );
     write_atomic(&final_path, frontmatter + &body)?;
 
     let status = PieceStatus {
@@ -1007,12 +983,6 @@ fn write_piece(
     write_atomic(out.join("status.yaml"), serde_norway::to_string(&status)?)?;
     println!("  {piece_id}: written ({} words)", status.words);
     Ok(status)
-}
-
-#[derive(Serialize, Deserialize, Debug)]
-struct Plan {
-    edition: serde_norway::Value,
-    articles: Vec<serde_norway::Value>,
 }
 
 pub(crate) fn yq(s: &str) -> String {
@@ -1104,41 +1074,40 @@ fn figure_rows(sids: &[String], range: Option<&serde_norway::Value>, cap: usize)
     }
 }
 
-fn article_scaffold(a: &serde_norway::Value, edition_id: &str) -> Result<String> {
-    let mode = content_mode(a).ok();
-    let carded = mode == Some(ContentMode::ModelCard);
-    let brief = mode == Some(ContentMode::Brief);
-    let get = |k: &str| a.get(k).and_then(value_to_string).unwrap_or_default();
+fn article_scaffold(a: &PlannedArticle, edition_id: &str) -> Result<String> {
+    let mode = a.content_mode;
+    let carded = mode == ContentMode::ModelCard;
+    let brief = mode == ContentMode::Brief;
     let mut y = String::new();
-    let id = get("id");
-    let title = get("title");
+    let id = &a.id;
+    let title = a.title.as_deref().unwrap_or_default();
     y += &format!(
         "- id: {}\n  title: {}\n  short_title: {}\n",
-        yq(&id),
-        yq(&title),
-        yq(&title)
+        yq(id),
+        yq(title),
+        yq(title)
     );
     y += "  display_emphasis: TODO\n  opener_variant: stepped_title\n";
-    let sids: Vec<String> = a
-        .get("source_ids")
-        .and_then(|v| v.as_sequence())
-        .map(|s| s.iter().filter_map(value_to_string).collect())
-        .unwrap_or_default();
+    let sids = &a.source_ids;
     y += &format!(
         "  author: {}\n  author_note: {}\n  content_mode: {}\n",
-        yq(&get("author")),
-        match carded || brief || crate::model::manifest::is_house_byline(&get("author")) {
+        yq(&a.author),
+        match carded || brief || crate::model::manifest::is_house_byline(&a.author) {
             true => "''",
             false => "TODO",
         },
-        yq(&get("content_mode"))
+        yq(mode.as_str())
     );
-    y += "  source_ids:\n";
-    for sid in &sids {
+    y += if sids.is_empty() {
+        "  source_ids: []\n"
+    } else {
+        "  source_ids:\n"
+    };
+    for sid in sids {
         y += &format!("  - {sid}\n");
     }
     y += &format!("  manuscript: editions/{edition_id}/articles/{id}.md\n");
-    if let Some(ex) = a.get("extracts") {
+    if let Some(ex) = &a.extracts {
         let mut m = serde_norway::Mapping::new();
         m.insert(serde_norway::Value::String("extracts".into()), ex.clone());
         for line in serde_norway::to_string(&serde_norway::Value::Mapping(m))?.lines() {
@@ -1148,19 +1117,19 @@ fn article_scaffold(a: &serde_norway::Value, edition_id: &str) -> Result<String>
     if brief {
         return Ok(y);
     }
-    let verbatim = mode == Some(ContentMode::Verbatim);
+    let verbatim = mode == ContentMode::Verbatim;
     let cap = if verbatim {
         usize::MAX
     } else {
         MAX_ARTICLE_FIGURES
     };
-    let figures = figure_rows(&sids, a.get("source_range"), cap);
+    let figures = figure_rows(sids, a.source_range.as_ref(), cap);
     if !figures.is_empty() && !verbatim {
         y += "  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of\n  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;\n  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.\n";
     }
     y += &figures;
     if carded {
-        y += &format!("  cards:\n{}", card_row(edition_id, &id, 0));
+        y += &format!("  cards:\n{}", card_row(edition_id, id, 0));
     } else {
         y += "  opener_art:\n    path: TODO\n    alt_text: TODO\n    credit: Illustration generated for this edition.\n";
     }
@@ -1244,10 +1213,7 @@ fn append_missing_articles(path: &Path, edition_id: &str, plan: &Plan) -> Result
     let modes: Vec<(String, String)> = plan
         .articles
         .iter()
-        .filter_map(|a| {
-            let id = a.get("id").and_then(value_to_string)?;
-            Some((id, content_mode(a).ok()?.as_str().to_string()))
-        })
+        .map(|a| (a.id.clone(), a.content_mode.as_str().to_string()))
         .collect();
     let (text, changed) = resync_modes(&read(path)?, &modes);
     if !changed.is_empty() {
@@ -1265,10 +1231,10 @@ fn append_missing_articles(path: &Path, edition_id: &str, plan: &Plan) -> Result
     let mut rows = String::new();
     let mut added = Vec::new();
     for a in &plan.articles {
-        let id = a.get("id").and_then(value_to_string).unwrap_or_default();
+        let id = &a.id;
         if !have.contains(id.as_str()) {
             rows += &article_scaffold(a, edition_id)?;
-            added.push(id);
+            added.push(id.as_str());
         }
     }
     if added.is_empty() {
@@ -1414,7 +1380,7 @@ pub fn run(args: &ProduceArgs) -> Result<i32> {
     let only = only_set.as_ref();
     let writer_model = &ModelSpec::parse(&args.writer_model)?;
     let plan_text = read(plan_path)?;
-    let plan: Plan = serde_norway::from_str(&plan_text).context("parsing plan.yaml")?;
+    let plan = Plan::parse(&plan_text)?;
     let edition_id = plan
         .edition
         .get("id")
@@ -1437,7 +1403,7 @@ pub fn run(args: &ProduceArgs) -> Result<i32> {
     if args.redraft_bios {
         return redraft_bios(&run_dir, writer_model, &edition_dir.join("edition.yaml"));
     }
-    write_atomic(run_dir.join("plan.yaml"), serde_norway::to_string(&plan)?)?;
+    write_atomic(run_dir.join("plan.yaml"), plan_text)?;
     let caller = Arc::new(Caller::new(&run_dir));
     let started = Instant::now();
     println!("run dir: {}", run_dir.display());
@@ -1447,26 +1413,16 @@ pub fn run(args: &ProduceArgs) -> Result<i32> {
         .get("notes")
         .and_then(|v| v.as_str())
         .map(str::to_string);
-    let scaffold_plan = Plan {
-        edition: plan.edition.clone(),
-        articles: plan.articles.clone(),
-    };
-    let articles: Vec<serde_norway::Value> = plan
+    let articles: Vec<_> = plan
         .articles
-        .into_iter()
-        .filter(|a| match only {
-            None => true,
-            Some(ids) => a
-                .get("id")
-                .and_then(|v| v.as_str())
-                .is_some_and(|s| ids.contains(s)),
-        })
+        .iter()
+        .filter(|a| only.is_none_or(|ids| ids.contains(&a.id)))
         .collect();
 
     let (statuses, failures) = write_articles(
         &caller,
         &run_dir,
-        &scaffold_plan.articles,
+        &plan.articles,
         &articles,
         writer_model,
         edition_notes.as_deref(),
@@ -1487,7 +1443,7 @@ pub fn run(args: &ProduceArgs) -> Result<i32> {
     println!("{}", lines.join("\n"));
 
     if failures.is_empty() {
-        let refreshed_plan = parse_yaml::<Plan>(&read(plan_path)?).unwrap_or(scaffold_plan);
+        let refreshed_plan = Plan::parse(&read(plan_path)?)?;
         print_next_steps(
             &caller,
             writer_model,
@@ -1509,42 +1465,28 @@ pub fn run(args: &ProduceArgs) -> Result<i32> {
 
 type Failures = Vec<(String, String)>;
 
-fn article_sources(id: &str, article: &serde_norway::Value) -> Result<Vec<(String, String)>> {
-    let mode = content_mode(article)?;
-    let source_ids = match article.get("source_ids").and_then(|v| v.as_sequence()) {
-        Some(seq) => seq.as_slice(),
-        None if mode == ContentMode::Map => &[],
-        None => bail!("article '{id}' missing source_ids"),
-    };
-    let mut sources = Vec::new();
-    for sid_v in source_ids {
-        let sid = sid_v
-            .as_str()
-            .ok_or_else(|| anyhow!("non-string source id in article '{id}'"))?
-            .to_string();
-        let text = ranged_source(&sid, article.get("source_range"))?;
-        sources.push((sid, text));
-    }
-    Ok(sources)
+fn article_sources(article: &PlannedArticle) -> Result<Vec<(String, String)>> {
+    article
+        .source_ids
+        .iter()
+        .map(|sid| {
+            Ok((
+                sid.clone(),
+                ranged_source(sid, article.source_range.as_ref())?,
+            ))
+        })
+        .collect()
 }
 
-fn run_batch(ctx: &WriteCtx<'_>, batch: &[serde_norway::Value]) -> (Vec<PieceStatus>, Failures) {
+fn run_batch(ctx: &WriteCtx<'_>, batch: &[&PlannedArticle]) -> (Vec<PieceStatus>, Failures) {
     let results = parallel(batch, |article| {
-        let id = article
-            .get("id")
-            .and_then(|v| v.as_str())
-            .ok_or_else(|| anyhow!("article missing id"))?;
-        let sources = article_sources(id, article)?;
-        produce_piece(ctx, id, article, &sources)
+        let sources = article_sources(article)?;
+        produce_piece(ctx, &article.id, article, &sources)
     });
     let mut statuses = Vec::new();
     let mut failures = Vec::new();
     for (article, result) in batch.iter().zip(results) {
-        let id = article
-            .get("id")
-            .and_then(|v| v.as_str())
-            .unwrap_or("?")
-            .to_string();
+        let id = article.id.clone();
         match result {
             Ok(status) => statuses.push(status),
             Err(e) => {
@@ -1558,25 +1500,19 @@ fn run_batch(ctx: &WriteCtx<'_>, batch: &[serde_norway::Value]) -> (Vec<PieceSta
 
 fn collect_issue_articles(
     run_dir: &Path,
-    all_articles: &[serde_norway::Value],
+    all_articles: &[PlannedArticle],
 ) -> Vec<(usize, String, String)> {
     let mut out = Vec::new();
     for (idx, article) in all_articles.iter().enumerate() {
-        if content_mode(article).is_ok_and(|m| m == ContentMode::Map) {
+        if article.content_mode == ContentMode::Map {
             continue;
         }
-        let Some(id) = article.get("id").and_then(|v| v.as_str()) else {
-            continue;
-        };
+        let id = &article.id;
         let path = run_dir.join("articles").join(id).join("final.md");
         let Ok(raw) = read(&path) else {
             continue;
         };
-        let title = article
-            .get("title")
-            .and_then(|v| v.as_str())
-            .unwrap_or(id)
-            .to_string();
+        let title = article.title.as_ref().unwrap_or(id).clone();
         out.push((idx + 1, title, strip_frontmatter(&raw).trim().to_string()));
     }
     out
@@ -1585,16 +1521,16 @@ fn collect_issue_articles(
 fn write_articles(
     caller: &Arc<Caller>,
     run_dir: &Path,
-    all_articles: &[serde_norway::Value],
-    articles: &[serde_norway::Value],
+    all_articles: &[PlannedArticle],
+    articles: &[&PlannedArticle],
     writer_model: &ModelSpec,
     edition_notes: Option<&str>,
     rewrite: bool,
 ) -> (Vec<PieceStatus>, Failures) {
     let (maps, regular): (Vec<_>, Vec<_>) = articles
         .iter()
-        .cloned()
-        .partition(|a| content_mode(a).is_ok_and(|m| m == ContentMode::Map));
+        .copied()
+        .partition(|a| a.content_mode == ContentMode::Map);
     let reg_ctx = WriteCtx {
         caller,
         run_dir,
@@ -2246,7 +2182,7 @@ fn print_next_steps(
     if plan
         .articles
         .iter()
-        .any(|a| content_mode(a).is_ok_and(|m| m == ContentMode::ModelCard))
+        .any(|a| a.content_mode == ContentMode::ModelCard)
     {
         println!("  and for the model cards: mag art {edition_id} --only card   (pick in art/showcase.html, then --promote)");
     }
@@ -2276,7 +2212,7 @@ mod tests {
 
     #[test]
     fn a_model_card_row_scaffolds_its_card_and_card_art() {
-        let row: serde_norway::Value = serde_norway::from_str(
+        let row: PlannedArticle = serde_norway::from_str(
             "id: astra\ntitle: Astra\nauthor: OpenAI\ncontent_mode: model_card\nsource_ids: [a-1]\n",
         )
         .unwrap();
@@ -2325,10 +2261,45 @@ mod tests {
     }
 
     #[test]
+    fn check_code_as_rendered_in_every_block_form() {
+        let sources = vec![("id".into(), "let n = 1;".into())];
+        for bad in [
+            "~~~rust\nlet n = 9;\n~~~",
+            "    let n = 9;\n",
+            "> ```\n> let n = 9;\n> ```",
+            "```rs\nlet n = 9;",
+        ] {
+            assert!(
+                validate_manuscript_rules(bad, &sources, ContentMode::Article, "test").is_err(),
+                "{bad}"
+            );
+            assert_eq!(
+                validate_manuscript_rules(
+                    &bad.replace('9', "1"),
+                    &sources,
+                    ContentMode::Article,
+                    "test"
+                )
+                .unwrap(),
+                (1, 0)
+            );
+        }
+        let code = "~~~\n\n**Example**\n\n[^1] \u{2014}\n~~~";
+        assert_eq!(normalize_bold_labels(code), code);
+        assert!(em_dash_violations(code, &sources).is_empty());
+    }
+
+    #[test]
     fn a_repunctuation_reply_must_keep_the_draft() {
-        let draft = "word ".repeat(100);
-        assert!(keeps_words(draft.clone(), 90).is_ok());
-        assert!(keeps_words("My previous answer was cut off.".to_string(), 90).is_err());
+        let body = "Café \u{2014} 12 errors\u{2014}today. `a\u{2014}b`";
+        let offsets = em_dash_violations(body, &[]);
+        for reply in ["We saw 21 errors", "[]", r#"["comma","21"]"#] {
+            assert!(repunctuate(body, &offsets, reply).is_err());
+        }
+        assert_eq!(
+            repunctuate(body, &offsets, r#"["colon","comma"]"#).unwrap(),
+            "Café: 12 errors, today. `a\u{2014}b`"
+        );
     }
 
     #[test]
@@ -2490,7 +2461,7 @@ mod tests {
         )
         .unwrap();
         let plan: Plan = serde_norway::from_str(
-            "edition: {id: '099'}\narticles:\n- {id: old, title: Old, source_ids: []}\n- {id: new, title: New, content_mode: verbatim, source_ids: []}\n",
+            "edition: {id: '099'}\narticles:\n- {id: old, title: Old, content_mode: article, source_ids: []}\n- {id: new, title: New, content_mode: verbatim, source_ids: []}\n",
         )
         .unwrap();
         let msg = append_missing_articles(&path, "099", &plan).unwrap();
@@ -2554,22 +2525,22 @@ mod tests {
     }
 
     #[test]
-    fn em_dash_violation_reports_the_line() {
+    fn em_dash_violation_reports_the_byte_offset() {
         let sources: Vec<(String, String)> = vec![];
         let body = "Fine line.\nBad \u{2014} line.\nFine again.";
         let v = em_dash_violations(body, &sources);
-        assert_eq!(v, vec!["Bad \u{2014} line.".to_string()]);
+        assert_eq!(v, vec![body.find('\u{2014}').unwrap()]);
     }
 
-    fn test_prompt(article: &serde_norway::Value, sources: &[(String, String)]) -> String {
-        let file = writer_prompt_file(content_mode(article).unwrap()).unwrap();
+    fn test_prompt(article: &PlannedArticle, sources: &[(String, String)]) -> String {
+        let file = writer_prompt_file(article.content_mode).unwrap();
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../prompts")
             .join(file);
         fill_prompt(&read(&path).unwrap(), file, article, sources, None, &[]).unwrap()
     }
 
-    fn article_row() -> serde_norway::Value {
+    fn article_row() -> PlannedArticle {
         serde_norway::from_str(
             "id: mcp\ntitle: MCP in a Nutshell\ncontent_mode: in_a_nutshell\nsource_ids: [a-1, b-2]\n",
         )
@@ -2579,8 +2550,8 @@ mod tests {
     #[test]
     fn writer_prompt_opens_with_sources_block() {
         let sources = vec![("a-1".to_string(), "SOURCE TEXT".to_string())];
-        let row: serde_norway::Value =
-            serde_norway::from_str("content_mode: article\ntitle: T\n").unwrap();
+        let row: PlannedArticle =
+            serde_norway::from_str("id: a\ncontent_mode: article\ntitle: T\n").unwrap();
         let p = test_prompt(&row, &sources);
         assert!(p.starts_with("<sources>\n\nSOURCE TEXT\n\n</sources>\n\n"));
         assert!(p.contains("90% orwell"));
@@ -2596,7 +2567,7 @@ mod tests {
 
     #[test]
     fn article_frontmatter_is_deterministic() {
-        let fm = article_frontmatter(&article_row()).unwrap();
+        let fm = article_frontmatter(&article_row());
         assert_eq!(
             fm,
             "---\nsource_ids:\n- a-1\n- b-2\ncontent_mode: in_a_nutshell\nlabel: IN A NUTSHELL\n---\n\n"
@@ -2758,8 +2729,8 @@ mod tests {
 
     #[test]
     fn editorial_notes_and_issue_articles_wire_into_prompt() {
-        let row: serde_norway::Value = serde_norway::from_str(
-            "id: pbt\ntitle: Property-based testing\nangle: Cover shrinking.\nnotes: Keep it concrete.\n",
+        let row: PlannedArticle = serde_norway::from_str(
+            "id: pbt\ncontent_mode: article\ntitle: Property-based testing\nangle: Cover shrinking.\nnotes: Keep it concrete.\n",
         )
         .unwrap();
         let sources = vec![("s-1".to_string(), "Source body.".to_string())];
@@ -2784,7 +2755,8 @@ mod tests {
         assert!(prompt.contains("<editorial_notes>\nIssue notes:\nSpecial issue on verification.\n\nArticle angle:\nCover shrinking.\n\nArticle notes:\nKeep it concrete.\n</editorial_notes>"));
         assert!(prompt.ends_with("Write Property-based testing.\n"));
 
-        let plain: serde_norway::Value = serde_norway::from_str("id: a\ntitle: Plain\n").unwrap();
+        let plain: PlannedArticle =
+            serde_norway::from_str("id: a\ncontent_mode: article\ntitle: Plain\n").unwrap();
         let unchanged =
             fill_prompt("Write {topic}.", "article.md", &plain, &sources, None, &[]).unwrap();
         assert!(!unchanged.contains("<editorial_notes>"));
@@ -2817,8 +2789,8 @@ mod tests {
         assert!(max_words(ContentMode::Guide) > max_words(ContentMode::Article));
         assert_eq!(max_words(ContentMode::Map), max_words(ContentMode::Guide));
         assert_eq!(writer_prompt_file(ContentMode::Map).unwrap(), "map.md");
-        let row: serde_norway::Value =
+        let row: PlannedArticle =
             serde_norway::from_str("id: map\ntitle: Map\ncontent_mode: map\n").unwrap();
-        assert!(article_sources("map", &row).unwrap().is_empty());
+        assert!(article_sources(&row).unwrap().is_empty());
     }
 }

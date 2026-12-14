@@ -75,9 +75,47 @@ pub fn inline_text(inlines: &[Inline]) -> String {
         .collect()
 }
 
+fn markdown_events(markdown: &str) -> Parser<'_> {
+    Parser::new_ext(markdown, Options::ENABLE_TABLES)
+}
+
+pub(crate) struct CodeSpan {
+    pub range: std::ops::Range<usize>,
+    pub block: Option<String>,
+}
+
+pub(crate) fn code_spans(markdown: &str) -> Vec<CodeSpan> {
+    let mut spans = Vec::new();
+    let mut events = markdown_events(markdown).into_offset_iter();
+    while let Some((event, range)) = events.next() {
+        match event {
+            Event::Code(_) => spans.push(CodeSpan { range, block: None }),
+            Event::Start(Tag::CodeBlock(_)) => {
+                let mut code = String::new();
+                for (part, _) in events.by_ref() {
+                    match part {
+                        Event::End(TagEnd::CodeBlock) => break,
+                        Event::Text(text) => code.push_str(&text),
+                        _ => {}
+                    }
+                }
+                if code.ends_with('\n') {
+                    code.pop();
+                }
+                spans.push(CodeSpan {
+                    range,
+                    block: Some(code),
+                });
+            }
+            _ => {}
+        }
+    }
+    spans
+}
+
 pub fn parse_publication_document(markdown: &str) -> Result<Document> {
     let (metadata, body) = split_frontmatter(markdown)?;
-    let events: Vec<Event> = Parser::new_ext(&body, Options::ENABLE_TABLES).collect();
+    let events: Vec<Event> = markdown_events(&body).collect();
     let mut index = 0;
     let blocks = parse_blocks(&events, &mut index, None)?;
     if index != events.len() {
