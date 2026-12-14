@@ -135,6 +135,18 @@ impl Pdf {
         self.sizes.len()
     }
 
+    pub(crate) fn sheets(&self) -> usize {
+        self.page_count().div_ceil(2)
+    }
+
+    pub(crate) fn duplex_flip(&self) -> &'static str {
+        if self.page_count() == 1 {
+            "none (single-sided)"
+        } else {
+            "short edge"
+        }
+    }
+
     pub(crate) fn all_near(&self, expected: (f64, f64)) -> bool {
         self.sizes.iter().all(|size| near(*size, expected))
     }
@@ -152,7 +164,6 @@ fn booklet_section_facts(
         Vec::new()
     };
     let sides = document.page_count();
-    let single_sided = section == "cover" && sides == 1;
     let expected_sheets = if section == "cover" {
         1
     } else {
@@ -161,12 +172,12 @@ fn booklet_section_facts(
     Ok(json!({
         "reader_pages": expected,
         "sheet_sides": sides,
-        "sheets": if single_sided { sides } else { sides.div_ceil(2) },
+        "sheets": document.sheets(),
         "expected_sheets": expected_sheets,
         "all_pages_a4_landscape": document.all_near(A4_LANDSCAPE_POINTS),
         "encrypted": document.encrypted,
         "print_scale": "100%",
-        "duplex_flip": if single_sided { "none (single-sided)" } else { "short edge" },
+        "duplex_flip": document.duplex_flip(),
         "stock": stock,
     }))
 }
@@ -358,11 +369,32 @@ fn figure_geometry(
     (invalid, collisions)
 }
 
+#[derive(Clone, Copy)]
 pub struct PackagePdfs<'a> {
     pub reader: &'a Path,
     pub booklet: &'a Path,
     pub interior: &'a Path,
     pub cover: &'a Path,
+}
+
+pub(crate) struct MeasuredPackage<'a> {
+    pub paths: PackagePdfs<'a>,
+    pub reader: Pdf,
+    pub booklet: Pdf,
+    pub interior: Pdf,
+    pub cover: Pdf,
+}
+
+impl<'a> PackagePdfs<'a> {
+    pub(crate) fn measure(self) -> Result<MeasuredPackage<'a>> {
+        Ok(MeasuredPackage {
+            paths: self,
+            reader: Pdf::read(self.reader)?,
+            booklet: Pdf::read(self.booklet)?,
+            interior: Pdf::read(self.interior)?,
+            cover: Pdf::read(self.cover)?,
+        })
+    }
 }
 
 pub fn inspect_package(
@@ -372,10 +404,29 @@ pub fn inspect_package(
     figure_placements: &[FigurePlacement],
     language: &str,
 ) -> Result<Value> {
-    let reader = Pdf::read(pdfs.reader)?;
-    let booklet = Pdf::read(pdfs.booklet)?;
-    let interior = Pdf::read(pdfs.interior)?;
-    let cover = Pdf::read(pdfs.cover)?;
+    inspect_measured(
+        &pdfs.measure()?,
+        cover_art,
+        cover_art_size_points,
+        figure_placements,
+        language,
+    )
+}
+
+pub(crate) fn inspect_measured(
+    package: &MeasuredPackage,
+    cover_art: Option<&Path>,
+    cover_art_size_points: Option<(f64, f64)>,
+    figure_placements: &[FigurePlacement],
+    language: &str,
+) -> Result<Value> {
+    let MeasuredPackage {
+        paths: pdfs,
+        reader,
+        booklet,
+        interior,
+        cover,
+    } = package;
     let cover_info = cover_facts(cover_art, cover_art_size_points);
 
     let mut rows = Vec::with_capacity(figure_placements.len());
@@ -436,20 +487,20 @@ pub fn inspect_package(
         "result": if blockers.is_empty() { "ready" } else { "home_ready_studio_blocked" },
         "reader": {
             "page_count": reader_pages,
-            "page_count_multiple_of_four": reader_pages % 4 == 0,
+            "page_count_multiple_of_four": reader_pages.is_multiple_of(4),
             "all_pages_a5": reader.all_near(A5_POINTS),
             "encrypted": reader.encrypted,
         },
         "home_booklet": {
             "sheet_sides": booklet.page_count(),
-            "sheets": booklet.page_count() / 2,
+            "sheets": booklet.sheets(),
             "all_pages_a4_landscape": booklet.all_near(A4_LANDSCAPE_POINTS),
             "encrypted": booklet.encrypted,
             "print_scale": "100%",
-            "duplex_flip": "short edge",
+            "duplex_flip": booklet.duplex_flip(),
         },
-        "home_booklet_interior": booklet_section_facts(&interior, reader_pages, "interior", "text")?,
-        "home_booklet_cover": booklet_section_facts(&cover, reader_pages, "cover", "cover")?,
+        "home_booklet_interior": booklet_section_facts(interior, reader_pages, "interior", "text")?,
+        "home_booklet_cover": booklet_section_facts(cover, reader_pages, "cover", "cover")?,
         "cover_art": cover_info,
         "figures": rows.iter().map(|row| row.row.clone()).collect::<Vec<_>>(),
         "low_resolution_figures": low_resolution,

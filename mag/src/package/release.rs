@@ -9,7 +9,9 @@ use crate::critic::rules::{self, Critique, Inputs, PageAnnotation};
 use crate::critic::text::Run;
 use crate::impose::{cover_wrap_plan, imposed_reader_page_plan, LoadedPdf, A4_LANDSCAPE_POINTS};
 use crate::package::contact::write_contact_sheets;
-use crate::package::preflight::{inspect_package, FigurePlacement, PackagePdfs, Pdf};
+use crate::package::preflight::{
+    inspect_measured, FigurePlacement, MeasuredPackage, PackagePdfs, Pdf,
+};
 
 const REVIEW_INSTRUCTIONS: &str = "Inspect every page on the contact sheets, then reopen every crop from its exact file path at original resolution. Do not approve from a resized preview. Automated checks do not judge typographic rhythm, visual hierarchy, or aesthetic quality. For an illustrated opener, verify the orange rectangle begins down and right: white remains outside the black frame at the top-right before the shadow begins and at the bottom-left before it begins. The crops/ set enlarges every opener block, placed figure, printed tail band, and flagged region at 300 ppi so type quality and locked geometry are judged from source pixels rather than thumbnails.";
 const INTERIOR_RATIONALE: &str = "Interior sides re-impose reader pages that the reader pass already rasterizes and judges; imposition order is proven by exact left/right text pairing, so per-side rasters would only add build time.";
@@ -115,29 +117,26 @@ fn a4_landscape(pdf: &Pdf) -> bool {
     pdf.page_count() > 0 && pdf.all_near(A4_LANDSCAPE_POINTS)
 }
 
-struct Legs<'a> {
-    booklet: &'a Path,
-    interior: &'a Path,
-    cover: &'a Path,
-}
-
 fn paths(items: &[PathBuf], root: &Path) -> Vec<String> {
     items.iter().map(|path| relative(path, root)).collect()
 }
 
 fn booklet_sections(
     critique: &Critique,
-    legs: &Legs,
-    root: &Path,
-    page_count: usize,
+    package: &MeasuredPackage,
+    release: &Release,
 ) -> Result<serde_json::Map<String, Value>> {
-    let (booklet, interior, cover) = (
-        Pdf::read(legs.booklet)?,
-        Pdf::read(legs.interior)?,
-        Pdf::read(legs.cover)?,
-    );
+    let MeasuredPackage {
+        paths: legs,
+        reader,
+        booklet,
+        interior,
+        cover,
+    } = package;
+    let page_count = reader.page_count();
+    let root = release.destination;
     let cover_plan = if page_count >= 4 {
-        cover_wrap_plan(page_count)?.len()
+        cover_wrap_plan(page_count)?.len() + usize::from(release.endpaper.is_some())
     } else {
         0
     };
@@ -150,9 +149,10 @@ fn booklet_sections(
         "home_booklet": {
             "path": relative(legs.booklet, root),
             "sheet_sides": booklet.page_count(),
+            "sheets": booklet.sheets(),
             "raster_page_count_matches": critique.rasters.booklet.len() == booklet.page_count(),
             "binding": "saddle_stitch",
-            "duplex_flip": "short_edge",
+            "duplex_flip": booklet.duplex_flip(),
             "orientation": "upright",
             "spreads": critique.spreads,
             "pages": inspected(&critique.booklet_pages),
@@ -161,11 +161,11 @@ fn booklet_sections(
             "path": relative(legs.interior, root),
             "reader_pages": critique.interior_reader_pages,
             "sheet_sides": interior.page_count(),
-            "sheets": interior.page_count() / 2,
+            "sheets": interior.sheets(),
             "expected_sheet_sides": imposed_reader_page_plan(&critique.interior_reader_pages).len(),
-            "all_sides_a4_landscape": a4_landscape(&interior),
+            "all_sides_a4_landscape": a4_landscape(interior),
             "binding": "saddle_stitch",
-            "duplex_flip": "short_edge",
+            "duplex_flip": interior.duplex_flip(),
             "rasterized": false,
             "rasterization_rationale": INTERIOR_RATIONALE,
             "spreads": critique.interior_spreads,
@@ -174,11 +174,11 @@ fn booklet_sections(
             "path": relative(legs.cover, root),
             "reader_pages": critique.cover_reader_pages,
             "sheet_sides": cover.page_count(),
-            "sheets": cover.page_count(),
+            "sheets": cover.sheets(),
             "expected_sheet_sides": cover_plan,
-            "all_sides_a4_landscape": a4_landscape(&cover),
+            "all_sides_a4_landscape": a4_landscape(cover),
             "binding": "saddle_stitch_wrap",
-            "duplex_flip": "none (single-sided)",
+            "duplex_flip": cover.duplex_flip(),
             "rasterized": true,
             "raster_page_count_matches": critique.rasters.cover_booklet.len() == cover.page_count(),
             "inside_cover_sides": critique.cover_booklet_inside_sides,
@@ -192,11 +192,11 @@ fn booklet_sections(
 fn render_report(
     release: &Release,
     critique: &Critique,
-    legs: &Legs,
+    package: &MeasuredPackage,
     sheets: (&[PathBuf], &[PathBuf]),
 ) -> Result<Value> {
     let root = release.destination;
-    let page_count = Pdf::read(release.reader_pdf)?.page_count();
+    let page_count = package.reader.page_count();
     let shape = rules::geometry(page_count, release.toc);
     let illustrated = rules::manifest_opener_article_ids(root);
     let errors = critique
@@ -214,7 +214,7 @@ fn render_report(
         release.edition_id,
         release.language,
         release.reader_pdf,
-        legs.booklet,
+        package.paths.booklet,
     )?;
     let extra = json!({
         "reader_contact_sheets": paths(sheets.0, root),
@@ -237,7 +237,7 @@ fn render_report(
         "raster_dpi": RASTER_DPI,
         "checks": {
             "raster_page_count_matches": critique.rasters.reader.len() == page_count,
-            "page_count_multiple_of_four": page_count % 4 == 0,
+            "page_count_multiple_of_four": page_count.is_multiple_of(4),
             "contents_pages": critique.contents_pages,
             "maximum_contents_pages": critique.maximum_contents_pages,
             "inside_cover_pages": shape.inside_cover_pages,
@@ -258,17 +258,17 @@ fn render_report(
         "pages": critique.pages,
         "visual_review": review,
     });
-    for (key, value) in booklet_sections(critique, legs, root, page_count)? {
+    for (key, value) in booklet_sections(critique, package, release)? {
         report[key.as_str()] = value;
     }
     Ok(report)
 }
 
-fn inspect(release: &Release, legs: &Legs) -> Result<(PathBuf, Vec<PathBuf>)> {
+fn inspect(release: &Release, package: &MeasuredPackage) -> Result<(PathBuf, Vec<PathBuf>)> {
     let root = release.destination;
-    let reader = root.join("reader.pdf");
+    let legs = &package.paths;
     let critique = rules::inspect_render(&Inputs {
-        reader_pdf: &reader,
+        reader_pdf: legs.reader,
         wrap_pdf: release.wrap_pdf,
         booklet_pdf: legs.booklet,
         interior_booklet_pdf: legs.interior,
@@ -290,7 +290,12 @@ fn inspect(release: &Release, legs: &Legs) -> Result<(PathBuf, Vec<PathBuf>)> {
         &review_dir,
         "booklet-contact-sheet",
     )?;
-    let report = render_report(release, &critique, legs, (&reader_sheets, &booklet_sheets))?;
+    let report = render_report(
+        release,
+        &critique,
+        package,
+        (&reader_sheets, &booklet_sheets),
+    )?;
     let path = root.join("render-critic.json");
     write(&path, &json_text(&report))?;
     if critique.result == "fail" {
@@ -323,9 +328,9 @@ fn inspect(release: &Release, legs: &Legs) -> Result<(PathBuf, Vec<PathBuf>)> {
 }
 
 struct ImposedBundle {
-    booklet: (PathBuf, usize),
-    interior: (PathBuf, usize),
-    cover: (PathBuf, usize),
+    booklet: PathBuf,
+    interior: PathBuf,
+    cover: PathBuf,
     parts: Vec<(PathBuf, usize)>,
 }
 
@@ -336,19 +341,17 @@ fn impose_bundle(wrap: &Path, root: &Path, endpaper: Option<&Path>) -> Result<Im
         let b = scope.spawn(|| loaded.impose_section(&root.join("booklet-a4.pdf"), "all"));
         let i = scope.spawn(|| loaded.impose_section(&interior_path, "interior"));
         let c = scope.spawn(|| {
-            let (path, mut sides) =
-                loaded.impose_section(&root.join("booklet-a4-cover.pdf"), "cover")?;
+            let (path, _) = loaded.impose_section(&root.join("booklet-a4-cover.pdf"), "cover")?;
             if let Some(ep) = endpaper {
                 crate::impose::append_endpaper(&path, ep)?;
-                sides += 1;
             }
-            Ok::<_, anyhow::Error>((path, sides))
+            Ok::<_, anyhow::Error>(path)
         });
         let p = scope.spawn(|| loaded.impose_interior_parts(&interior_path));
         let join = |msg: &str| anyhow::anyhow!("{msg} thread panicked");
         Ok(ImposedBundle {
-            booklet: b.join().map_err(|_| join("booklet"))??,
-            interior: i.join().map_err(|_| join("interior"))??,
+            booklet: b.join().map_err(|_| join("booklet"))??.0,
+            interior: i.join().map_err(|_| join("interior"))??.0,
             cover: c.join().map_err(|_| join("cover"))??,
             parts: p.join().map_err(|_| join("parts"))??,
         })
@@ -362,34 +365,36 @@ pub fn package_release(release: Release) -> Result<Vec<PathBuf>> {
     std::fs::copy(release.reader_pdf, &reader)
         .with_context(|| format!("cannot copy {}", release.reader_pdf.display()))?;
     let bundle = impose_bundle(release.wrap_pdf, root, release.endpaper)?;
-    let (booklet, booklet_sides) = bundle.booklet;
-    let (interior, interior_sides) = bundle.interior;
-    let (cover, cover_sides) = bundle.cover;
+    let booklet = bundle.booklet;
+    let interior = bundle.interior;
+    let cover = bundle.cover;
     let part_sheets: Vec<usize> = bundle.parts.iter().map(|(_, sides)| sides / 2).collect();
     let parts: Vec<PathBuf> = bundle.parts.into_iter().map(|(path, _)| path).collect();
     let manifest = root.join("edition-manifest.json");
     write(&manifest, &json_text(&release.manifest))?;
-    let legs = Legs {
+    let package = PackagePdfs {
+        reader: &reader,
         booklet: &booklet,
         interior: &interior,
         cover: &cover,
-    };
+    }
+    .measure()?;
     let (report, artifacts) = inspect(
         &Release {
             reader_pdf: &reader,
             ..release
         },
-        &legs,
+        &package,
     )?;
     let instructions = root.join("booklet-a4-printing-instructions.md");
     write(
         &instructions,
         &printing_instructions(
             release.language,
-            Pdf::read(&reader)?.page_count(),
-            booklet_sides / 2,
-            interior_sides / 2,
-            cover_sides,
+            package.reader.page_count(),
+            package.booklet.sheets(),
+            package.interior.sheets(),
+            package.cover.page_count(),
             release.spine_mm,
             &part_sheets,
         ),
@@ -398,13 +403,8 @@ pub fn package_release(release: Release) -> Result<Vec<PathBuf>> {
     std::fs::create_dir_all(root.join("studio"))?;
     write(&studio, studio_note(release.language))?;
     let preflight = root.join("preflight.json");
-    let mut facts = inspect_package(
-        &PackagePdfs {
-            reader: &reader,
-            booklet: &booklet,
-            interior: &interior,
-            cover: &cover,
-        },
+    let mut facts = inspect_measured(
+        &package,
         release.cover_art,
         release.cover_art_size_points,
         release.figure_placements,

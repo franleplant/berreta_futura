@@ -123,6 +123,29 @@ fn blockers(report: &Value) -> Vec<String> {
 }
 
 #[test]
+fn one_cover_sheet_can_have_one_or_two_sides() {
+    let pdfs = bundle("endpaper", &a5_pages(12));
+    for (sides, flip) in [(1, "none (single-sided)"), (2, "short edge")] {
+        write_pdf(&pdfs.cover, &a4_pages(sides));
+        let facts = inspect(&pdfs, &[], "en");
+        let cover = &facts["home_booklet_cover"];
+        assert_eq!(cover["sheet_sides"], sides);
+        assert_eq!(cover["sheets"], 1);
+        assert_eq!(cover["duplex_flip"], flip);
+        let instructions =
+            mag::package::release::printing_instructions("en", 12, 3, 2, sides, None, &[]);
+        assert!(instructions.contains(&format!(
+            "1 A4 sheet, printed {}",
+            if sides == 1 {
+                "single-sided"
+            } else {
+                "duplex flipping on the short edge"
+            }
+        )));
+    }
+}
+
+#[test]
 fn reader_shape_branches_edition_010_cannot_reach() {
     let square = bundle("square", &[(400.0, 400.0); 6]);
     let report = inspect(&square, &[], "en");
