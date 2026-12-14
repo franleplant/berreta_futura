@@ -1,5 +1,5 @@
 use super::doc::{block_signature, parse_publication_document, Block};
-use super::kinds::{ContentMode, TailArtFit};
+use super::kinds::{ArtPurpose, ContentMode, TailArtFit};
 use super::records::{
     blanks, localize_extracts, localize_figures, resolve_extracts, resolve_figures, Extract,
     ExtractRequest, Figure, FigureRequest,
@@ -786,24 +786,55 @@ fn art_variant_stem(path: &str) -> String {
     }
 }
 
-pub fn art_slots(spec: &EditionFile) -> Vec<(String, String)> {
-    let mut slots: Vec<(String, String)> = Vec::new();
-    let mut push = |label: String, path: Option<&str>| {
+pub struct ArtSlot {
+    pub purpose: ArtPurpose,
+    pub article_id: Option<String>,
+    pub label: String,
+    pub path: String,
+}
+
+pub fn art_slots(spec: &EditionFile) -> Vec<ArtSlot> {
+    let mut slots = Vec::new();
+    let mut push = |purpose, article_id, label, path: Option<&str>| {
         if let Some(path) = path.filter(|path| !path.trim().is_empty()) {
-            slots.push((label, path.to_string()));
+            slots.push(ArtSlot {
+                purpose,
+                article_id,
+                label,
+                path: path.to_string(),
+            });
         }
     };
-    push("cover".to_string(), spec.cover.art_path.as_deref());
-    push("endpaper".to_string(), spec.cover.endpaper_path.as_deref());
+    push(
+        ArtPurpose::Cover,
+        None,
+        "cover".to_string(),
+        spec.cover.art_path.as_deref(),
+    );
+    push(
+        ArtPurpose::Endpaper,
+        None,
+        "endpaper".to_string(),
+        spec.cover.endpaper_path.as_deref(),
+    );
     for row in &spec.articles {
         let opener = row.opener_art.as_ref().map(|art| art.path.as_str());
-        push(format!("article {} opener", row.id), opener);
         push(
+            ArtPurpose::Opener,
+            Some(row.id.clone()),
+            format!("article {} opener", row.id),
+            opener,
+        );
+        push(
+            ArtPurpose::Tail,
+            Some(row.id.clone()),
             format!("article {} tail", row.id),
             row.tail_art_path.as_deref(),
         );
         for (n, card) in row.cards.iter().enumerate() {
             push(
+                ArtPurpose::Card,
+                Some(crate::modelcard::card_stem(&row.id, n)),
                 format!("article {} card {}", row.id, n + 1),
                 card.art_path.as_deref(),
             );
@@ -811,14 +842,14 @@ pub fn art_slots(spec: &EditionFile) -> Vec<(String, String)> {
     }
     for plate in &spec.closing_plates {
         let label = format!("closing plate {}", quoted(&plate.title));
-        push(label, Some(&plate.art_path));
+        push(ArtPurpose::Closing, None, label, Some(&plate.art_path));
     }
     slots
 }
 
 fn check_unique_art(spec: &EditionFile, errors: &mut Vec<String>) {
     let mut seen: BTreeMap<String, String> = BTreeMap::new();
-    for (label, path) in art_slots(spec) {
+    for ArtSlot { label, path, .. } in art_slots(spec) {
         for key in [path.clone(), art_variant_stem(&path)] {
             if let Some(owner) = seen.get(&key) {
                 if owner != &label {

@@ -675,8 +675,8 @@ fn stage_source_codes(staging: &mut Staging, edition_dir: &Path, repo_root: &Pat
 }
 
 fn stage_art(staging: &mut Staging, edition_yaml: &EditionFile, edition_dir: &Path) {
-    for (_, path) in art_slots(edition_yaml) {
-        staging.add(&resolve_field(&path, edition_dir));
+    for slot in art_slots(edition_yaml) {
+        staging.add(&resolve_field(&slot.path, edition_dir));
     }
 }
 

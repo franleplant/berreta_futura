@@ -9,7 +9,7 @@ const ROUNDS: &str = "art/rounds/";
 pub fn round_paths(edition: &EditionFile) -> Vec<String> {
     art_slots(edition)
         .into_iter()
-        .map(|(_, path)| path)
+        .map(|slot| slot.path)
         .filter(|path| path.contains(ROUNDS))
         .collect()
 }
@@ -20,7 +20,7 @@ pub fn pick_path(path: &str) -> String {
     format!("{head}art/picks/{}.jpg", stem.to_string_lossy())
 }
 
-fn resolve(raw: &str, edition_dir: &Path) -> PathBuf {
+pub(crate) fn resolve(raw: &str, edition_dir: &Path) -> PathBuf {
     match raw.starts_with("editions/") {
         true => PathBuf::from(raw),
         false => edition_dir.join(raw),

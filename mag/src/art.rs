@@ -1,6 +1,6 @@
 use crate::caller::{write_atomic, Caller, ModelSpec};
 use crate::model::kinds::ArtPurpose;
-use crate::model::manifest::{art_slots, Article, Edition};
+use crate::model::manifest::{art_slots, ArtSlot, Article, Edition};
 use crate::model::shared::parse_yaml;
 use crate::model::spec::EditionFile;
 use crate::produce::{self, INLINE_PREAMBLE};
@@ -1199,7 +1199,7 @@ fn collect_showcase_items(edition_dir: &Path, selected: &[String]) -> Result<Vec
                 picked: false,
                 verdicts: checks.get(file).cloned().unwrap_or_default(),
                 off_style: style.results.get(file).cloned().unwrap_or_default(),
-                broken: integrity_verdict(&round_dir.join(file)),
+                broken: crate::gate::integrity_verdict(&round_dir.join(file)),
             });
         }
     }
@@ -1220,34 +1220,41 @@ fn pick_items(edition_dir: &Path, items: &[ShowcaseItem]) -> Result<Vec<Showcase
         .collect();
     Ok(edition_picks(edition_dir)?
         .into_iter()
-        .filter(|(_, _, path)| !shown.contains(path))
-        .filter_map(|(purpose, article_id, path)| {
-            let file =
-                path.strip_prefix(&format!("{}/art/picks/", edition_dir.to_string_lossy()))?;
-            let stem = Path::new(file).file_stem()?.to_string_lossy().to_string();
-            let brief_id = stem
-                .rsplit_once("-v")
-                .filter(|(_, n)| n.parse::<u32>().is_ok())
-                .map_or(stem.clone(), |(brief, _)| brief.to_string());
-            edition_dir
-                .join("art/picks")
-                .join(file)
-                .is_file()
-                .then(|| ShowcaseItem {
-                    round: "picks".to_string(),
-                    file: file.to_string(),
-                    brief_id,
-                    purpose: Some(purpose),
-                    article_id,
-                    prompt: String::new(),
-                    variant: 0,
-                    selected: true,
-                    picked: true,
-                    verdicts: Vec::new(),
-                    off_style: Vec::new(),
-                    broken: None,
-                })
-        })
+        .filter(|slot| !shown.contains(&slot.path))
+        .filter_map(
+            |ArtSlot {
+                 purpose,
+                 article_id,
+                 path,
+                 ..
+             }| {
+                let file =
+                    path.strip_prefix(&format!("{}/art/picks/", edition_dir.to_string_lossy()))?;
+                let stem = Path::new(file).file_stem()?.to_string_lossy().to_string();
+                let brief_id = stem
+                    .rsplit_once("-v")
+                    .filter(|(_, n)| n.parse::<u32>().is_ok())
+                    .map_or(stem.clone(), |(brief, _)| brief.to_string());
+                edition_dir
+                    .join("art/picks")
+                    .join(file)
+                    .is_file()
+                    .then(|| ShowcaseItem {
+                        round: "picks".to_string(),
+                        file: file.to_string(),
+                        brief_id,
+                        purpose: Some(purpose),
+                        article_id,
+                        prompt: String::new(),
+                        variant: 0,
+                        selected: true,
+                        picked: true,
+                        verdicts: Vec::new(),
+                        off_style: Vec::new(),
+                        broken: None,
+                    })
+            },
+        )
         .collect())
 }
 
@@ -1292,42 +1299,20 @@ const PROOF_SHEET_CSS: &str = "<style>\n\
 fn showcase_selected(edition_dir: &Path) -> Result<Vec<String>> {
     Ok(edition_picks(edition_dir)?
         .into_iter()
-        .map(|(_, _, path)| path)
+        .map(|slot| slot.path)
         .collect())
 }
 
-fn edition_picks(edition_dir: &Path) -> Result<Vec<(ArtPurpose, Option<String>, String)>> {
+fn edition_picks(edition_dir: &Path) -> Result<Vec<ArtSlot>> {
     let path = edition_dir.join("edition.yaml");
     if !path.exists() {
         return Ok(Vec::new());
     }
     let doc: EditionFile =
         parse_yaml(&read(&path)?).with_context(|| format!("parsing {}", path.display()))?;
-    let mut picks = vec![
-        (ArtPurpose::Cover, None, doc.cover.art_path.clone()),
-        (ArtPurpose::Endpaper, None, doc.cover.endpaper_path.clone()),
-    ];
-    for row in &doc.articles {
-        let id = Some(row.id.clone());
-        let opener = row.opener_art.as_ref().map(|art| art.path.clone());
-        picks.push((ArtPurpose::Opener, id.clone(), opener));
-        picks.push((ArtPurpose::Tail, id, row.tail_art_path.clone()));
-        picks.extend(row.cards.iter().enumerate().map(|(n, card)| {
-            let stem = crate::modelcard::card_stem(&row.id, n);
-            (ArtPurpose::Card, Some(stem), card.art_path.clone())
-        }));
-    }
-    picks.extend(
-        doc.closing_plates
-            .iter()
-            .map(|plate| (ArtPurpose::Closing, None, Some(plate.art_path.clone()))),
-    );
-    Ok(picks
+    Ok(art_slots(&doc)
         .into_iter()
-        .filter_map(|(purpose, id, path)| {
-            path.filter(|p| !p.trim().is_empty() && p != "TODO")
-                .map(|p| (purpose, id, p))
-        })
+        .filter(|slot| slot.path != "TODO")
         .collect())
 }
 
@@ -3202,13 +3187,8 @@ fn anatomy_gate(edition_dir: &Path) -> Result<()> {
     let text = read(&edition_dir.join("edition.yaml"))?;
     let picks: Vec<PathBuf> = art_slots(&serde_norway::from_str(&text)?)
         .into_iter()
-        .filter(|(slot, path)| {
-            path.contains("art/rounds/")
-                && slot != "cover"
-                && slot != "endpaper"
-                && !slot.ends_with(" card")
-        })
-        .map(|(_, p)| Path::new(&p).canonicalize())
+        .filter(|slot| slot.purpose.is_scene() && slot.path.contains("art/rounds/"))
+        .map(|slot| crate::picks::resolve(&slot.path, edition_dir).canonicalize())
         .collect::<std::io::Result<_>>()?;
     match art_direction_section(&text)? {
         Some((_, direction)) if !picks.is_empty() => {
@@ -3274,12 +3254,7 @@ fn check_scenes(round_dir: &Path, cast: &[CastMember], direction: &str) -> Resul
 fn scene_files(round_dir: &Path, cast: &[CastMember]) -> Result<Vec<String>> {
     Ok(check_targets(round_dir, cast)?
         .into_iter()
-        .filter(|t| {
-            matches!(
-                t.purpose,
-                ArtPurpose::Opener | ArtPurpose::Tail | ArtPurpose::Closing
-            )
-        })
+        .filter(|t| t.purpose.is_scene())
         .map(|t| t.file)
         .collect())
 }
@@ -3302,14 +3277,6 @@ fn check_integrity(round_dir: &Path, files: &[String]) {
     }
 }
 
-fn integrity_verdict(image: &Path) -> Option<String> {
-    let cache = image
-        .canonicalize()
-        .ok()?
-        .with_extension(format!("{}.yaml", crate::gate::integrity_key()));
-    serde_norway::from_str::<Option<String>>(&read(&cache).ok()?).ok()?
-}
-
 const REROLLS: u32 = 2;
 
 static REROLL_SUFFIX: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"-r\d+$").unwrap());
@@ -3323,7 +3290,7 @@ fn rejection(
         .get(file)
         .filter(|failed| !failed.is_empty())
         .map(|failed| failed.join("; "));
-    integrity_verdict(&round_dir.join(file)).or(off_style)
+    crate::gate::integrity_verdict(&round_dir.join(file)).or(off_style)
 }
 
 fn rerolls(
@@ -3335,7 +3302,7 @@ fn rerolls(
     let style = crate::gate::read_style_round(round_dir)?.results;
     Ok(briefs
         .iter()
-        .filter(|b| matches!(b.purpose, ArtPurpose::Opener | ArtPurpose::Tail | ArtPurpose::Closing))
+        .filter(|b| b.purpose.is_scene())
         .filter_map(|b| {
             let made: Vec<&GeneratedItem> = generated.iter().filter(|g| g.brief == b.id && g.ok).collect();
             let reasons: Vec<String> = made.iter().map(|g| rejection(round_dir, &g.file, &style)).collect::<Option<_>>()?;
@@ -3955,6 +3922,18 @@ mod tests {
         let targets = check_targets(&dir, &cast).unwrap();
         let files: Vec<&str> = targets.iter().map(|t| t.file.as_str()).collect();
         assert_eq!(files, ["opener-a-v1.png", "cover-directed-v1.png"]);
+    }
+
+    #[test]
+    fn promotion_only_resolves_scene_images() {
+        let dir = std::env::temp_dir().join(format!("mag-scene-{}", std::process::id()));
+        fs::create_dir_all(dir.join("art/rounds/r")).unwrap();
+        let edition = "cover:\n  art_path: art/rounds/r/cover.png\n  endpaper_path: art/rounds/r/paper.png\narticles:\n- id: a\n  opener_art: {path: art/rounds/r/opener.png}\n  cards:\n  - {art_path: art/rounds/r/card-one.png}\n  - {art_path: art/rounds/r/card-two.png}\n";
+        fs::write(dir.join("edition.yaml"), edition).unwrap();
+        assert!(anatomy_gate(&dir).is_err());
+        fs::write(dir.join("art/rounds/r/opener.png"), b"ok").unwrap();
+        anatomy_gate(&dir).unwrap();
+        fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

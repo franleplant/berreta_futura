@@ -68,3 +68,9 @@ kinds! {
     ExtractStyle { Code = "code", Quote = "quote" }
     TailArtFit { Cover = "cover", Contain = "contain" }
 }
+
+impl ArtPurpose {
+    pub(crate) fn is_scene(self) -> bool {
+        matches!(self, Self::Opener | Self::Tail | Self::Closing)
+    }
+}

@@ -1,9 +1,8 @@
 use crate::caller::{write_atomic, Caller, ModelSpec};
-use crate::util::{parallel, prompts_path, read};
+use crate::util::{parallel, prompts_path, read, sha256_hex};
 use anyhow::{anyhow, bail, Context, Result};
 use serde::Deserialize;
 use std::collections::BTreeMap;
-use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::{Path, PathBuf};
 
 #[derive(clap::Args)]
@@ -99,6 +98,15 @@ impl StyleGuide {
             .replace("{checks}", &checks.join("\n")))
     }
 
+    fn cache(&self, model: &ModelSpec) -> Result<ReviewCache> {
+        ReviewCache::new(
+            "style",
+            &model.full,
+            &self.prompt(Path::new(""))?,
+            &self.references,
+        )
+    }
+
     fn images(&self, image: &Path) -> Vec<PathBuf> {
         self.references
             .iter()
@@ -175,6 +183,8 @@ pub(crate) fn judge_style(
     )
 }
 
+const INTEGRITY_JUDGE: &str = "opus";
+
 const INTEGRITY_PROMPT: &str = "You inspect a generated illustration for defects a careful \
      editor would reject before print. Look at the attached image (if it is not attached, view it \
      with the Read tool at the path below) and work through three lists.\n\n\
@@ -204,22 +214,28 @@ const INTEGRITY_PROMPT: &str = "You inspect a generated illustration for defects
      impossible or wrong) or minor (only on close study, or it still reads clearly). A flaw the \
      scene shows on purpose, such as a crack someone points at, is not a defect. Do not list \
      cartoon proportions or stylistic simplifications.\n\n\
-     Reply with exactly one fenced yaml block:\n```yaml\nfigures:\n- who: short description\n  \
+     Include all three lists, using [] for empty lists. Reply with exactly one fenced yaml block:\n```yaml\nfigures:\n- who: short description\n  \
      count: 1\nhands:\n- owner: <character>\n  traced: true | false\n  note: where the arm runs, \
-     or what breaks\ndefects:\n- what: where and what is wrong\n  severity: breaks | minor\n\
-     verdict: clean | broken\nreason: one short sentence\n```";
+     or what breaks\ndefects:\n- what: where and what is wrong\n  severity: breaks | minor\n```";
 
 #[derive(Deserialize)]
 struct IntegrityReply {
-    figures: Option<Vec<Figure>>,
-    hands: Option<Vec<HandTrace>>,
-    defects: Option<Vec<Defect>>,
+    figures: Vec<Figure>,
+    hands: Vec<HandTrace>,
+    defects: Vec<Defect>,
 }
 
 #[derive(Deserialize)]
 struct Defect {
     what: String,
-    severity: String,
+    severity: Severity,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum Severity {
+    Breaks,
+    Minor,
 }
 
 #[derive(Deserialize)]
@@ -239,28 +255,21 @@ pub(crate) fn parse_integrity(reply: &str) -> Result<Option<String>> {
         .context("integrity reply is not the yaml asked for")?;
     let duplicated = doc
         .figures
-        .unwrap_or_default()
         .into_iter()
         .filter(|f| f.count > 1)
         .map(|f| format!("{} appears {} times", f.who, f.count));
-    let untraced = doc
-        .hands
-        .unwrap_or_default()
-        .into_iter()
-        .filter(|h| !h.traced)
-        .map(|h| h.note);
+    let untraced = doc.hands.into_iter().filter(|h| !h.traced).map(|h| h.note);
     let defects = doc
         .defects
-        .unwrap_or_default()
         .into_iter()
-        .filter(|d| d.severity != "minor")
+        .filter(|d| matches!(d.severity, Severity::Breaks))
         .map(|d| d.what);
     let failed: Vec<String> = duplicated.chain(untraced).chain(defects).collect();
     Ok(joined(&failed))
 }
 
 fn judge_integrity(caller: &Caller, image: &Path) -> Result<Vec<String>> {
-    let model = ModelSpec::parse("opus")?;
+    let model = ModelSpec::parse(INTEGRITY_JUDGE)?;
     let prompt = format!("{INTEGRITY_PROMPT}\n\nImage: {}", image.display());
     Ok(caller
         .call_with_parse_images(
@@ -285,15 +294,20 @@ fn either(judge: impl Fn() -> Result<Vec<String>>) -> Result<Vec<String>> {
     }
 }
 
-pub(crate) fn integrity_key() -> String {
-    format!("integrity-{:08x}", fingerprint(INTEGRITY_PROMPT) as u32)
+fn integrity_cache() -> Result<ReviewCache> {
+    ReviewCache::new("integrity", INTEGRITY_JUDGE, INTEGRITY_PROMPT, &[])
+}
+
+pub(crate) fn integrity_verdict(image: &Path) -> Option<String> {
+    let cache = integrity_cache().ok()?;
+    joined(&cache.lookup(image).ok()??)
 }
 
 pub(crate) fn integrity(caller: &Caller, image: &Path) -> Result<Option<String>> {
     let image = image.canonicalize()?;
-    cached(&image, &integrity_key(), || {
-        Ok(joined(&either(|| judge_integrity(caller, &image))?))
-    })
+    let failed =
+        integrity_cache()?.review(&image, || either(|| judge_integrity(caller, &image)))?;
+    Ok(joined(&failed))
 }
 
 fn twice(image: &Path, judge: impl Fn() -> Result<Vec<String>>) -> Result<Vec<String>> {
@@ -320,48 +334,93 @@ fn joined(failed: &[String]) -> Option<String> {
     (!failed.is_empty()).then(|| failed.join("; "))
 }
 
-fn fingerprint(text: &str) -> u64 {
-    let mut h = DefaultHasher::new();
-    text.hash(&mut h);
-    h.finish()
+#[derive(serde::Serialize, Deserialize)]
+struct Verdict {
+    key: String,
+    failed: Vec<String>,
 }
 
-fn cached(
-    image: &Path,
-    key: &str,
-    run: impl Fn() -> Result<Option<String>>,
-) -> Result<Option<String>> {
-    let cache = image.with_extension(format!("{key}.yaml"));
-    if let Ok(text) = read(&cache) {
-        return Ok(serde_norway::from_str(&text)?);
+struct ReviewCache {
+    kind: &'static str,
+    key: String,
+}
+
+impl ReviewCache {
+    fn new(kind: &'static str, judge: &str, prompt: &str, references: &[PathBuf]) -> Result<Self> {
+        let sheets = references
+            .iter()
+            .map(|path| std::fs::read(path).map(sha256_hex))
+            .collect::<std::io::Result<Vec<_>>>()?;
+        let key = sha256_hex(serde_json::to_vec(&(kind, judge, prompt, sheets))?);
+        Ok(Self { kind, key })
     }
-    let verdict = run()?;
-    write_atomic(&cache, serde_norway::to_string(&verdict)?)?;
-    Ok(verdict)
+
+    fn key_for(&self, image: &Path) -> Result<String> {
+        Ok(sha256_hex(format!(
+            "{}{}",
+            self.key,
+            sha256_hex(std::fs::read(image)?)
+        )))
+    }
+
+    fn path(&self, image: &Path) -> PathBuf {
+        image.with_added_extension(format!("{}.yaml", self.kind))
+    }
+
+    fn load(&self, image: &Path, key: &str) -> Option<Vec<String>> {
+        let verdict: Verdict = serde_norway::from_str(&read(&self.path(image)).ok()?).ok()?;
+        (verdict.key == key).then_some(verdict.failed)
+    }
+
+    fn lookup(&self, image: &Path) -> Result<Option<Vec<String>>> {
+        let image = image.canonicalize()?;
+        Ok(self.load(&image, &self.key_for(&image)?))
+    }
+
+    fn review(
+        &self,
+        image: &Path,
+        run: impl FnOnce() -> Result<Vec<String>>,
+    ) -> Result<Vec<String>> {
+        let image = image.canonicalize()?;
+        let key = self.key_for(&image)?;
+        if let Some(failed) = self.load(&image, &key) {
+            return Ok(failed);
+        }
+        let verdict = Verdict {
+            key,
+            failed: run()?,
+        };
+        anyhow::ensure!(
+            self.key_for(&image)? == verdict.key,
+            "image changed during review: {}",
+            image.display()
+        );
+        write_atomic(self.path(&image), serde_norway::to_string(&verdict)?)?;
+        Ok(verdict.failed)
+    }
+
+    fn style(&self, image: &Path, judge: impl Fn() -> Result<Vec<String>>) -> Result<Vec<String>> {
+        self.review(image, || twice(image, judge))
+    }
 }
 
 pub(crate) fn gate_picks(edition_dir: &Path, picks: &[PathBuf], direction: &str) -> Result<()> {
     let guide = style_guide(direction)?;
-    let style_key = guide
-        .as_ref()
-        .map(|g| g.prompt(Path::new("")))
-        .transpose()?
-        .map(|p| format!("style-{:08x}", fingerprint(&p) as u32));
+    let judge = ModelSpec::parse(STYLE_JUDGE)?;
+    let cache = guide.as_ref().map(|g| g.cache(&judge)).transpose()?;
     println!(
         "checking {} pick(s) for broken anatomy, duplicated characters, and impossible scenes (opus, either of two judges rejects) and house style ({STYLE_JUDGE}, two judges)",
         picks.len()
     );
     let caller = Caller::new(&edition_dir.join("art"));
-    let judge = ModelSpec::parse(STYLE_JUDGE)?;
     let outcomes = parallel(picks, |pick| {
         let broken = integrity(&caller, pick)?.map(|r| format!("broken: {r}"));
-        let style = match (&guide, &style_key) {
-            (Some(g), Some(key)) => cached(pick, key, || {
-                Ok(joined(&twice(pick, || {
-                    judge_style(&caller, &judge, g, pick)
-                })?))
-            })?
-            .map(|r| format!("off style: {r}")),
+        let style = match (&guide, &cache) {
+            (Some(g), Some(cache)) => {
+                joined(&cache.style(pick, || judge_style(&caller, &judge, g, pick))?)
+                    .map(|r| format!("off style: {r}"))
+            }
             _ => None,
         };
         Ok(joined(&broken.into_iter().chain(style).collect::<Vec<_>>()))
@@ -441,29 +500,22 @@ pub(crate) fn style_round(
     let Some(guide) = style_guide(direction)? else {
         return Ok(());
     };
-    let key = format!("{:08x}", fingerprint(&guide.prompt(Path::new(""))?) as u32);
-    let mut doc = read_style_round(round_dir)?;
-    if doc.key != key {
-        doc = StyleRound {
-            key,
-            results: BTreeMap::new(),
-        };
-    }
-    let todo: Vec<&String> = files
-        .iter()
-        .filter(|f| !doc.results.contains_key(*f))
-        .collect();
+    let cache = guide.cache(model)?;
+    let mut doc = StyleRound {
+        key: cache.key.clone(),
+        results: BTreeMap::new(),
+    };
     println!(
-        "style-check: judging {} image(s) against the model sheet, two {} judges each",
-        todo.len(),
+        "style-check: checking {} image(s), reusing matching pairs of {} votes",
+        files.len(),
         model.full
     );
     let caller = Caller::new(round_dir);
-    let outcomes = parallel(&todo, |f| {
+    let outcomes = parallel(files, |f| {
         let image = round_dir.join(f);
-        twice(&image, || judge_style(&caller, model, &guide, &image))
+        cache.style(&image, || judge_style(&caller, model, &guide, &image))
     });
-    for (f, outcome) in todo.into_iter().zip(outcomes) {
+    for (f, outcome) in files.iter().zip(outcomes) {
         match outcome {
             Ok(failed) => {
                 doc.results.insert(f.clone(), failed);
@@ -531,6 +583,61 @@ mod tests {
             "```yaml\nfigures:\n- who: Pedro\n  count: {count}\nhands:\n- owner: Pedro\n  \
              traced: {traced}\n  note: n\ndefects: {defects}\nverdict: clean\nreason: r\n```"
         )
+    }
+
+    #[test]
+    fn replacing_image_bytes_invalidates_a_cached_vote() {
+        let dir = std::env::temp_dir().join(format!("mag-cache-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let image = dir.join("a.png");
+        std::fs::write(&image, b"first").unwrap();
+        let sheet = dir.join("sheet.png");
+        std::fs::write(&sheet, b"ref").unwrap();
+        let cache = |model, prompt| {
+            ReviewCache::new("style", model, prompt, std::slice::from_ref(&sheet)).unwrap()
+        };
+        let count = std::cell::Cell::new(0);
+        let judge = || {
+            count.set(count.get() + 1);
+            Ok(vec!["bad".to_string()])
+        };
+        for _ in 0..2 {
+            assert_eq!(
+                cache("haiku", "first").style(&image, judge).unwrap(),
+                ["bad"]
+            );
+        }
+        assert_eq!(count.get(), 2);
+        std::fs::write(&image, b"second").unwrap();
+        cache("haiku", "first").style(&image, judge).unwrap();
+        assert_eq!(count.get(), 4);
+        std::fs::write(&sheet, b"new").unwrap();
+        cache("haiku", "first").style(&image, judge).unwrap();
+        cache("haiku", "changed").style(&image, judge).unwrap();
+        cache("opus", "changed").style(&image, judge).unwrap();
+        assert_eq!(count.get(), 10);
+        let fresh = cache("opus", "new");
+        assert!(fresh.style(&image, || bail!("invalid reply")).is_err());
+        assert_eq!(fresh.lookup(&image).unwrap(), None);
+        fresh.style(&image, || Ok(Vec::new())).unwrap();
+        assert_eq!(fresh.lookup(&image).unwrap(), Some(Vec::new()));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn integrity_requires_all_observations() {
+        for bad in [
+            "{}",
+            "verdict: broken",
+            "figures: []\nhands: []",
+            &integrity_reply(1, true, "[{what: arm, severity: bogus}]"),
+        ] {
+            assert!(parse_integrity(bad).is_err(), "{bad}");
+        }
+        assert_eq!(
+            parse_integrity("figures: []\nhands: []\ndefects: []").unwrap(),
+            None
+        );
     }
 
     #[test]
