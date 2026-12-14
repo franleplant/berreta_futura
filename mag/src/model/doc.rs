@@ -86,6 +86,73 @@ pub fn parse_publication_document(markdown: &str) -> Result<Document> {
     Ok(Document { metadata, blocks })
 }
 
+const SUPERSCRIPTS: [(char, char); 16] = [
+    ('0', '\u{2070}'),
+    ('1', '\u{b9}'),
+    ('2', '\u{b2}'),
+    ('3', '\u{b3}'),
+    ('4', '\u{2074}'),
+    ('5', '\u{2075}'),
+    ('6', '\u{2076}'),
+    ('7', '\u{2077}'),
+    ('8', '\u{2078}'),
+    ('9', '\u{2079}'),
+    ('+', '\u{207a}'),
+    ('-', '\u{207b}'),
+    ('\u{2212}', '\u{207b}'),
+    ('=', '\u{207c}'),
+    ('(', '\u{207d}'),
+    (')', '\u{207e}'),
+];
+const SUBSCRIPTS: [(char, char); 16] = [
+    ('0', '\u{2080}'),
+    ('1', '\u{2081}'),
+    ('2', '\u{2082}'),
+    ('3', '\u{2083}'),
+    ('4', '\u{2084}'),
+    ('5', '\u{2085}'),
+    ('6', '\u{2086}'),
+    ('7', '\u{2087}'),
+    ('8', '\u{2088}'),
+    ('9', '\u{2089}'),
+    ('+', '\u{208a}'),
+    ('-', '\u{208b}'),
+    ('\u{2212}', '\u{208b}'),
+    ('=', '\u{208c}'),
+    ('(', '\u{208d}'),
+    (')', '\u{208e}'),
+];
+
+type Script = (&'static str, &'static [(char, char)], char);
+
+fn script_close(tag: &str) -> Option<Script> {
+    match tag.trim().to_ascii_lowercase().as_str() {
+        "<sup>" => Some(("</sup>", &SUPERSCRIPTS, '^')),
+        "<sub>" => Some(("</sub>", &SUBSCRIPTS, '_')),
+        _ => None,
+    }
+}
+
+fn script(events: &[Event], index: &mut usize, tag: &str) -> String {
+    let (close, table, mark) = script_close(tag).expect("checked by the caller");
+    let mut inner = String::new();
+    while let Some(event) = events.get(*index) {
+        *index += 1;
+        match event {
+            Event::InlineHtml(end) if end.trim().eq_ignore_ascii_case(close) => break,
+            Event::Text(text) | Event::Code(text) | Event::InlineHtml(text) => inner.push_str(text),
+            _ => {}
+        }
+    }
+    let lookup = |c: char| table.iter().find(|(from, _)| *from == c).map(|(_, to)| *to);
+    inner
+        .trim()
+        .chars()
+        .map(lookup)
+        .collect::<Option<String>>()
+        .unwrap_or_else(|| format!("{mark}({})", inner.trim()))
+}
+
 fn fallback_glyphs(body: &str) -> String {
     body.chars()
         .filter(|c| *c != '\u{ad}')
@@ -342,6 +409,9 @@ fn parse_inline(events: &[Event], index: &mut usize) -> Result<Inline> {
     let event = &events[*index];
     *index += 1;
     match event {
+        Event::InlineHtml(tag) if script_close(tag).is_some() => {
+            Ok(Inline::Text(script(events, index, tag)))
+        }
         Event::Text(text) | Event::InlineHtml(text) => Ok(Inline::Text(fallback_glyphs(text))),
         Event::Code(text) => Ok(Inline::Code(text.to_string())),
         Event::SoftBreak => Ok(Inline::LineBreak { hard: false }),
@@ -614,6 +684,23 @@ mod tests {
         );
         assert_eq!(code_display("a\tb\nab\tc"), "a b\nab  c");
         assert_eq!(code_display("x\u{a0}y"), "x y");
+    }
+
+    #[test]
+    fn sup_and_sub_tags_print_as_script_characters() {
+        let doc = parse_publication_document(
+            "---\ntitle: T\n---\nUp to 2<sup>63</sup> − 2<sup>16</sup> − 1 bytes; d<sub>2027</sub> and x<sup>n+k</sup>.\n",
+        )
+        .unwrap();
+        let text = format!("{doc:?}");
+        assert!(text.contains("Text(\"\u{2076}\u{b3}\")"), "{text}");
+        assert!(
+            text.contains("Text(\"\u{2082}\u{2080}\u{2082}\u{2087}\")"),
+            "{text}"
+        );
+        assert!(text.contains("Text(\"^(n+k)\")"), "{text}");
+        assert!(text.contains("Text(\" - 2\")"), "{text}");
+        assert!(!text.contains("<su"), "{text}");
     }
 
     #[test]
