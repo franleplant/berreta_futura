@@ -378,12 +378,35 @@ impl Writer<'_> {
                 author: editorial.byline.clone(),
             });
         }
-        for article in &self.edition.articles {
+        let brief = |a: &&Article| a.content_mode == crate::model::kinds::ContentMode::Brief;
+        for article in self.edition.articles.iter().filter(|a| !brief(a)) {
             entries.push(ContentsEntry {
                 destination: format!("article-{}", article.id),
                 label: String::new(),
                 title: article.title.clone(),
                 author: article.author.clone(),
+            });
+        }
+        let briefs: Vec<&Article> = self.edition.articles.iter().filter(brief).collect();
+        if let Some(first) = briefs.first() {
+            let mut title = String::new();
+            for b in &briefs {
+                let next = if title.is_empty() {
+                    b.short_title.clone()
+                } else {
+                    format!("{title}, {}", b.short_title)
+                };
+                if next.chars().count() > CONTENTS_TITLE_LIMIT {
+                    title.push_str(", \u{2026}");
+                    break;
+                }
+                title = next;
+            }
+            entries.push(ContentsEntry {
+                destination: format!("article-{}", first.id),
+                label: self.ui("brief"),
+                title,
+                author: String::new(),
             });
         }
         for (index, section) in self.edition.sections.iter().enumerate() {

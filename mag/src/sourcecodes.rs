@@ -277,8 +277,9 @@ fn sources(root: &Path, edition: &str) -> Result<Vec<(String, String, f64)>> {
             (_, None) => PLAIN_ROOM,
             (_, Some(_)) => ILLUSTRATED_ROOM,
         };
-        let source_id = article.source_ids.first().unwrap_or(&article.id);
-        ensure!(!source_id.is_empty(), "article without an id");
+        let Some(source_id) = article.source_ids.first() else {
+            continue;
+        };
         let record: SourceRecord = read_spec(
             &root
                 .join("library/sources")
