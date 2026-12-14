@@ -11,6 +11,7 @@ const CONTRACT_VERSION: &str = "magazine-renderer/1";
 const STUDIO_BLOCKER: &str = "A named printer profile and preflight are required.";
 
 pub struct Publish<'a> {
+    pub cover: &'a str,
     pub request: &'a crate::render::Request,
     pub edition: &'a Edition,
     pub layout: Layout,
@@ -125,16 +126,14 @@ fn manifest(p: &Publish) -> Result<Value> {
 pub fn publish(p: &Publish) -> Result<(Vec<FileRow>, String)> {
     let work = p.work;
     std::fs::create_dir_all(p.out_dir)?;
-    let front = super::cover::screen_front(p.document, 300.0 / 72.0)?;
+    let digital = super::cover::reader_document(p.document, p.cover, work)?;
+    let front = super::cover::screen_front(&digital, 300.0 / 72.0)?;
     let cover = p.out_dir.join("cover.png");
     std::fs::write(&cover, front.encode_png()?)?;
     let wrap = work.join("wrap.pdf");
     std::fs::write(&wrap, super::template::pdf(p.document)?)?;
     let reader = work.join("reader.pdf");
-    std::fs::write(
-        &reader,
-        super::template::pdf(&super::cover::without_spine(p.document))?,
-    )?;
+    std::fs::write(&reader, super::template::pdf(&digital)?)?;
     let figures = placements(&p.layout, &p.staged.canonicalize()?);
     let cover_art = p
         .edition

@@ -152,6 +152,7 @@ fn render_language(
     );
     let mut one = layout::report(
         &layout::Request {
+            cover: &cover,
             article: request.article_id.as_deref(),
             edition,
             staged,

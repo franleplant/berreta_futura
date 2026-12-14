@@ -691,9 +691,9 @@
 
 #let COVER-LABELS = (tab: cover-tab, plate: cover-plate-label, sash: cover-sash, seal: cover-seal, banner: cover-banner, strip: cover-strip, stamp: cover-stamp)
 
-#let cover-front-page(spec) = {
+#let cover-front-page(spec, screen: false) = {
   let d = spec.design
-  d.spine.wrap = cover-spine-wrap(d)
+  d.spine.wrap = if screen { 0.0 } else { cover-spine-wrap(d) }
   cover-put(0, 0, cover-box(COVER-W, COVER-H, fill: rgb(d.color.paper)))
   let modes = (framed: cover-framed, footer_caption: cover-caption, honored_plate: cover-plate)
   assert(spec.layout in modes, message: "Unknown cover layout '" + spec.layout + "': expected framed, footer_caption, or honored_plate")
@@ -705,6 +705,7 @@
     assert(style in COVER-LABELS, message: "Unknown cover label_style '" + style + "': expected " + COVER-LABELS.keys().join(", "))
     (COVER-LABELS.at(style))(d, label)
   }
+  if screen { return }
   cover-spine-layer({
     cover-put(-1.5, -1.5, cover-box(d.spine.wrap + 1.5, COVER-H + 3, fill: rgb(d.color.at(d.spine.color))))
     cover-spine-ticks(d, cover-spine-mm(d) * 36 / 25.4, 1)
@@ -815,7 +816,7 @@
 
 #let bookmark(level, body) = place(hide(heading(level: level, bookmarked: true, outlined: false, numbering: none, body)))
 
-#let reader(body) = {
+#let reader(body, screen-front: false) = {
   set page(
     width: PAGE-WIDTH,
     height: PAGE-HEIGHT,
@@ -848,6 +849,11 @@
     linebreaks: "optimized",
     first-line-indent: 0pt,
   )
+  if screen-front {
+    cover-page("mag-cover-front", cover-front-page.with(screen: true))
+    body
+    return
+  }
   cover-page("mag-cover-front", cover-front-page)
   credits-page()
   body

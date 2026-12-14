@@ -31,18 +31,13 @@ pub fn screen_front(document: &PagedDocument, pixel_per_pt: f64) -> Result<tiny_
         .pages()
         .first()
         .context("the document has no cover page")?;
-    let full = typst_render::render(
+    Ok(typst_render::render(
         page,
         &RenderOptions {
             pixel_per_pt: Scalar::new(pixel_per_pt),
             render_bleed: false,
         },
-    );
-    let wrap = metadata_float(document, "mag-cover-wrap").unwrap_or(0.0);
-    let left = format!("{:.0}", wrap * pixel_per_pt).parse::<u32>()?;
-    tiny_skia::IntRect::from_xywh(i32::try_from(left)?, 0, full.width() - left, full.height())
-        .and_then(|rect| full.clone_rect(rect))
-        .context("the spine wrap is wider than the cover")
+    ))
 }
 
 fn unspined(frame: &mut typst::layout::Frame) {
@@ -62,16 +57,39 @@ fn unspined(frame: &mut typst::layout::Frame) {
     });
 }
 
-pub fn without_spine(document: &PagedDocument) -> PagedDocument {
-    let mut pages: typst::ecow::EcoVec<typst_layout::Page> =
-        document.pages().iter().cloned().collect();
-    let last = pages.len().saturating_sub(1);
-    for index in [0, last] {
-        if let Some(page) = pages.make_mut().get_mut(index) {
-            unspined(&mut page.frame);
-        }
+fn cover_preview_document(spec: &str, work: &Path) -> Result<PagedDocument> {
+    let tree = Tree {
+        files: vec![File {
+            path: "main.typ".into(),
+            source: format!("#import \"/template.typ\": *\n{spec}"),
+        }],
+        ..Tree::default()
+    };
+    let root = match super::style::current() {
+        super::style::Style::Classic => template::ROOT_TYP,
+        super::style::Style::Book => "#import \"/template.typ\": reader\n#show: reader.with(screen-front: true)\n#include \"/main.typ\"",
+    };
+    let world = super::world::Sources::new(&tree, template::template_typ(), root)?
+        .allowing(&[work.to_path_buf()])?;
+    let covers = template::document(&world)?;
+    confine(&covers)?;
+    Ok(covers)
+}
+
+pub fn reader_document(print: &PagedDocument, spec: &str, work: &Path) -> Result<PagedDocument> {
+    if super::style::current() == super::style::Style::Classic {
+        return Ok(print.clone());
     }
-    PagedDocument::new(pages, document.clone().info_mut().clone())
+    let digital = cover_preview_document(spec, work)?;
+    let front = digital.pages().first().context("missing digital cover")?;
+    let mut pages: typst::ecow::EcoVec<typst_layout::Page> =
+        print.pages().iter().cloned().collect();
+    let [first, .., last] = pages.make_mut() else {
+        bail!("print document has fewer than two covers");
+    };
+    first.frame = front.frame.clone();
+    unspined(&mut last.frame);
+    Ok(PagedDocument::new(pages, print.clone().info_mut().clone()))
 }
 
 pub fn confine(document: &PagedDocument) -> Result<()> {
@@ -454,19 +472,7 @@ pub fn preview(root: &Path, edition: &Edition, work: &Path, width: f64) -> Resul
             edition.cover_art = Some(printed);
         }
     }
-    let main = format!(
-        "#import \"/template.typ\": *\n{}",
-        source(root, &edition, work)?
-    );
-    let tree = Tree {
-        files: vec![File {
-            path: "main.typ".into(),
-            source: main,
-        }],
-        ..Tree::default()
-    };
-    let document = template::document(&template::world_in(&tree, &[work.to_path_buf()])?)?;
-    confine(&document)?;
+    let document = cover_preview_document(&source(root, &edition, work)?, work)?;
     let page = document.pages().first().context("the cover has no page")?;
     let pixmap = screen_front(&document, width / page.frame.width().to_pt())?;
     let rgb: Vec<u8> = pixmap
@@ -574,6 +580,49 @@ mod tests {
         assert_eq!(layout["honored_plate"]["footer"], 60.0);
         assert_eq!(layout["honored_plate"]["margin"], 17.0);
         std::fs::remove_file(&partial).expect("clean up");
+    }
+
+    #[test]
+    fn digital_covers_use_the_full_page_and_leave_the_print_wrap_intact() -> Result<()> {
+        use crate::typeset::style::{scoped, Style};
+        let _style = scoped(Style::Book);
+        let work = scratch("screen");
+        std::fs::create_dir_all(&work)?;
+        let red = work.join("red.png");
+        image::RgbImage::from_pixel(480, 680, image::Rgb([220, 30, 25])).save(&red)?;
+        let mut issue = edition("en", Some("footer_caption"), Some(red));
+        issue.format.typesetting = Some("book".into());
+        let spec = source(&root(), &issue, &work)?;
+        let tree = Tree {
+            files: vec![File {
+                path: "main.typ".into(),
+                source: format!("#import \"/template.typ\": *\n{spec}"),
+            }],
+            ..Tree::default()
+        };
+        let print = template::document(&template::world_in(&tree, std::slice::from_ref(&work))?)?;
+        let before = template::pdf(&print)?;
+        let reader = reader_document(&print, &spec, &work)?;
+        assert_eq!(print.pages().len(), reader.pages().len());
+        let page = &reader.pages()[0];
+        let image = typst_render::render(
+            page,
+            &RenderOptions {
+                pixel_per_pt: Scalar::new(1.0),
+                render_bleed: false,
+            },
+        );
+        let pixel = image.pixel(1, image.height() / 2).unwrap();
+        assert!(
+            pixel.red() > 150 && pixel.green() < 100,
+            "left edge: {pixel:?}"
+        );
+        assert_eq!(screen_front(&reader, 1.0)?.width(), image.width());
+        let preview = image::load_from_memory(&preview(&root(), &issue, &work, 720.0)?)?;
+        assert_eq!(preview.width(), 720);
+        assert!(metadata_float(&print, "mag-cover-wrap").unwrap() > 0.0);
+        assert_eq!(before, template::pdf(&print)?);
+        Ok(())
     }
 
     #[test]

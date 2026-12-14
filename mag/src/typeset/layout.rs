@@ -549,6 +549,7 @@ pub fn manifest_layout(
 }
 
 pub struct Request<'a> {
+    pub cover: &'a str,
     pub article: Option<&'a str>,
     pub edition: &'a Edition,
     pub staged: &'a Path,
@@ -618,6 +619,7 @@ pub fn report(request: &Request, document: &PagedDocument, tree: &Tree) -> Resul
     }
     let (files, critic) = super::release::publish(&super::release::Publish {
         request: request.raw,
+        cover: request.cover,
         edition,
         layout,
         document,
