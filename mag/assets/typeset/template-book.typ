@@ -1988,11 +1988,12 @@
 #let mc-pips(p, cost, d) = stack(dir: ltr, spacing: d * 0.25, ..cost.map(c => mc-pip(p, c, d)))
 
 #let mc-type-plate(c, p) = mc-plate(p, height: 18pt, layout(sz => {
-  let id = if c.model_id != none { mc-fit-text(6.7pt, 4.5pt, sz.width * 0.42, text(font: MONO, fill: INK, c.model_id)) }
+  let id = if c.model_id != none { mc-fit-text(6.7pt, 4.5pt, sz.width * 0.42, text(font: MONO, fill: INK, top-edge: "x-height", bottom-edge: "baseline", c.model_id)) }
   let idw = if id != none { measure(id).width } else { 0pt }
-  let mark = if p.mark != none { box(height: 10.5pt, baseline: 20%, image(p.mark, height: 10.5pt)) }
-  grid(columns: (1fr, auto), column-gutter: 5pt, align: horizon,
-    [#mc-fit-text(9.6pt, 5.3pt, sz.width - idw - 28pt, text(font: SERIF, weight: 600, fill: INK)[#c.type_line.kind #sym.dash.en #c.type_line.roles.join(" · ")])#h(1fr)#id],
+  let mark = if p.mark != none { box(height: 10.5pt, image(p.mark, height: 10.5pt)) }
+  grid(columns: (1fr, auto, auto), column-gutter: 5pt, align: horizon,
+    mc-fit-text(9.6pt, 5.3pt, sz.width - idw - 28pt, text(font: SERIF, weight: 600, fill: INK, top-edge: "cap-height", bottom-edge: "baseline")[#c.type_line.kind #sym.dash.en #c.type_line.roles.join(" · ")]),
+    id,
     mark)
 }))
 
