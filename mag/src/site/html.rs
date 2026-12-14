@@ -1,3 +1,5 @@
+mod front;
+mod palette;
 use super::images::Image;
 use super::{Issue, SiteConfig};
 use crate::model::doc::{
@@ -21,7 +23,6 @@ const OPENER: &str = "__opener__";
 const BODY_SIZES: &str = "(min-width: 44rem) 40rem, calc(100vw - 2.5rem)";
 const WIDE_SIZES: &str = "(min-width: 44rem) 40rem, 100vw";
 const COVER_SIZES: &str = "(min-width: 52rem) 20rem, min(22rem, calc(100vw - 2.5rem))";
-const SHELF_SIZES: &str = "(min-width: 56rem) 15rem, (min-width: 40rem) 31vw, 46vw";
 
 pub(super) type Images = BTreeMap<PathBuf, Image>;
 
@@ -81,8 +82,8 @@ fn say(language: &str, key: &str) -> &'static str {
         "lost" => "This page does not exist.",
         "home" if spanish => "Volver a la portada",
         "home" => "Back to the front page",
-        "tagline" if spanish => "Impresa en una notebook, para leer en cualquier parte.",
-        "tagline" => "Printed on a laptop, read anywhere.",
+        "tagline" if spanish => "Una revista sobre software e IA",
+        "tagline" => "A magazine about software and AI",
         "name" if spanish => "Español",
         _ => "English",
     }
@@ -751,6 +752,57 @@ pub(super) fn depth_root(path: &str) -> String {
     "../".repeat(path.matches('/').count())
 }
 
+fn navigation(page: &Page, home: &str, logo: &str, switch: &str) -> String {
+    let lang = &page.language;
+    let route = page.path.strip_prefix(&prefix(lang)).unwrap_or(&page.path);
+    let links: String = [
+        ("", front::label(lang, "Home", "Inicio")),
+        ("archive/", say(lang, "issues")),
+        ("cards/", front::label(lang, "Model cards", "Model Cards")),
+        ("about/", super::about::label(lang)),
+    ]
+    .iter()
+    .map(|(url, title)| {
+        let active = if route == *url {
+            r#" class="active" aria-current="page""#
+        } else {
+            ""
+        };
+        format!(r#"<a href="{home}{url}"{active}>{title}</a>"#)
+    })
+    .collect();
+    let slogan = front::label(
+        lang,
+        "A magazine about<br>software and AI",
+        "Una revista sobre<br>software e IA",
+    );
+    let search = say(lang, "search");
+    let menu = front::label(lang, "Menu", "Menú");
+    format!(
+        r#"<header id="masthead"><a class="brand" href="{home}">{logo}<span class="slogan">{slogan}</span></a>
+<div class="tools"><nav id="pages">{links}{switch}</nav>
+<a class="search-link" href="{home}search/" aria-label="{search}"><svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M16 16l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0"/></svg><span>{search}</span></a>
+<button class="menu" aria-label="{menu}" aria-expanded="false" aria-controls="pages"><svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 7h20M2 16h20"/></svg></button></div></header>"#
+    )
+}
+
+fn front_assets(page: &Page, root: &str) -> String {
+    let route = page
+        .path
+        .strip_prefix(&prefix(&page.language))
+        .unwrap_or(&page.path);
+    let section = match route {
+        "" => "home",
+        "archive/" => "archive",
+        _ => return String::new(),
+    };
+    format!(
+        r#"<link rel="stylesheet" href="{root}front.css">
+<link rel="stylesheet" href="{root}{section}.css">
+<script defer src="{root}{section}.js"></script>"#
+    )
+}
+
 fn document(page: &Page, site: &SiteConfig, (name, logo): (&str, &str), root: &str) -> String {
     let base = site.base_url.trim_end_matches('/');
     let url = format!("{base}/{}", page.path);
@@ -807,16 +859,15 @@ fn document(page: &Page, site: &SiteConfig, (name, logo): (&str, &str), root: &s
 <link rel=\"icon\" href=\"{root}favicon.svg\" type=\"image/svg+xml\">\n\
 <link rel=\"apple-touch-icon\" href=\"{root}apple-touch-icon.png\">\n\
 <link rel=\"preload\" href=\"{root}fonts/Geist-Variable.woff2\" as=\"font\" type=\"font/woff2\" crossorigin>\n\
-<link rel=\"stylesheet\" href=\"{root}site.css\">\n</head>\n<body>\n{SPRITE}\
-<header class=\"masthead\"><a class=\"brand\" href=\"{home}\">{logo}</a>{crumb}<nav class=\"topnav\"><a href=\"{home}\">{issues}</a><a href=\"{home}cards/\">{cards}</a><a href=\"{home}search/\">{search}</a><a href=\"{home}about/\">{about}</a></nav>{switch}</header>\n\
-<main>\n{body}\n</main>\n\
-<footer class=\"colophon\"><a href=\"{home}\">{name}</a><span>{tagline}</span></footer>\n</body>\n</html>\n",
+<link rel=\"stylesheet\" href=\"{root}site.css\">\n<script defer src=\"{root}menu.js\"></script>\n{assets}\n</head>\n<body>\n{SPRITE}\
+{nav}\n\
+<main>\n{crumb}{body}\n</main>\n\
+<footer class=\"colophon\"><a href=\"{home}\"><img src=\"{root}favicon.svg\" alt=\"{name}\"></a><span>{tagline}</span><a class=\"mono\" href=\"{home}about/\">{about}</a><a class=\"mono\" href=\"{home}feed.xml\">RSS</a></footer>\n</body>\n</html>\n",
+        assets=front_assets(page,root),
+        nav=navigation(page,&home,logo,&switch),
         lang = escape_html(&page.language),
         head = head.join("\n"),
         name = escape_html(name),
-        issues = say(&page.language, "issues"),
-        cards = super::cards::label(&page.language),
-        search = say(&page.language, "search"),
         about = super::about::label(&page.language),
         tagline = say(&page.language, "tagline"),
         crumb = page.crumb,
@@ -1244,69 +1295,6 @@ pub fn title_page(edition: &Edition) -> String {
     )
 }
 
-fn index_page(language: &str, issued: &[&Issued], images: &Images, other: Option<&str>) -> Page {
-    let path = prefix(language);
-    let ctx = Ctx {
-        root: depth_root(&path),
-        images,
-        epub: false,
-    };
-    let latest = issued[0];
-    let rows: String = issued
-        .iter()
-        .map(|i| {
-            let cover = i
-                .edition
-                .cover_art
-                .as_deref()
-                .map_or(String::new(), |art| ctx.picture(art, "", SHELF_SIZES, false));
-            format!(
-                "<li><a href=\"{}/\">{cover}<span class=\"shelf-num\">{}</span><span class=\"shelf-title\">{}</span><span class=\"shelf-date\">{}</span></a></li>",
-                escape_html(&i.edition.id),
-                escape_html(&i.issue_label()),
-                prose(&i.edition.title),
-                date(language, &i.edition.publication_date)
-            )
-        })
-        .collect();
-    let candidates: Vec<_> = issued
-        .iter()
-        .map(|i| {
-            (
-                format!("{}, {}", i.issue_label(), i.edition.title),
-                i.assets,
-            )
-        })
-        .collect();
-    let pdf = front_download(language, &candidates);
-    let body = format!(
-        "<section class=\"issue front\">\n<a class=\"cover-link\" href=\"{id}/\">{cover}</a>\n<div class=\"issue-head\"><p class=\"kicker\">{label} · <time datetime=\"{iso}\">{when}</time></p>\n<h1><a href=\"{id}/\">{title}</a></h1>\n<p class=\"subtitle\">{subtitle}</p>\n<p class=\"read\"><a href=\"{id}/\">{read}</a></p>\n{pdf}</div>\n</section>\n<nav class=\"contents shelf\" aria-label=\"{issues}\"><h2>{issues}</h2><ol>{rows}</ol></nav>",
-        id = escape_html(&latest.edition.id),
-        cover = latest.cover(&ctx, true),
-        label = escape_html(&latest.issue_label()),
-        iso = escape_html(&latest.edition.publication_date),
-        when = date(language, &latest.edition.publication_date),
-        title = prose(&latest.edition.title),
-        subtitle = prose(&latest.subtitle()),
-        read = say(language, "read"),
-        issues = say(language, "issues"),
-    );
-    Page {
-        alternate: other.map(|o| (o.to_string(), prefix(o))),
-        title: latest.edition.publication_name.clone(),
-        description: format!(
-            "{}: {}",
-            latest.issue_label(),
-            educate_reader_quotes(&latest.edition.title)
-        ),
-        image: latest.cover_image(images),
-        crumb: String::new(),
-        language: language.to_string(),
-        path,
-        body,
-    }
-}
-
 fn lost_page(name: &str) -> Page {
     Page {
         path: "404.html".to_string(),
@@ -1359,7 +1347,8 @@ pub fn pages(
             .filter(|i| i.edition.language == *language)
             .collect();
         let other = languages.iter().copied().find(|l| l != language);
-        out.push(index_page(language, &own, images, other));
+        out.push(front::home(language, &own, images, other, site)?);
+        out.push(front::archive(language, &own, other));
         out.extend(super::cards::pages(
             language, deck, &own, images, name, other,
         )?);

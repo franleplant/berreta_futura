@@ -42,6 +42,15 @@ pub struct SiteConfig {
     pub base_url: String,
     pub editions: Vec<String>,
     pub repo: String,
+    pub home: Option<Home>,
+}
+
+#[derive(Deserialize)]
+pub struct Home {
+    edition: String,
+    language: String,
+    intro: String,
+    stories: Vec<String>,
 }
 
 #[derive(Deserialize, Serialize, Clone, Debug, PartialEq)]
@@ -73,7 +82,13 @@ pub struct Issue {
     pub assets: PublishRecord,
 }
 
-const FONTS: [&str; 11] = [
+const FONTS: [&str; 17] = [
+    "ebgaramond/EBGaramond-Italic.ttf",
+    "ebgaramond/EBGaramond-SemiBold.ttf",
+    "archivo/ArchivoCondensed-Bold.ttf",
+    "archivo/OFL.txt",
+    "ebgaramond/EBGaramond-Regular.ttf",
+    "ebgaramond/OFL.txt",
     "web/Geist-Variable.woff2",
     "web/Geist-Italic-Variable.woff2",
     "web/GeistMono-Regular.woff2",
@@ -291,7 +306,7 @@ fn build(args: &SiteArgs) -> Result<()> {
     let _scratch = Scratch;
     let root = std::env::current_dir()?.canonicalize()?;
     let cache = root.join(".magazine/site-cache");
-    let (site, about, mut issues, deck, links) = {
+    let (site, about, mut issues, deck, links, jackets) = {
         let (head, _at) = at_head(&root)?;
         let site = config(&head)?;
         let about = about::load(&head)?;
@@ -304,10 +319,23 @@ fn build(args: &SiteArgs) -> Result<()> {
             .trim_start_matches("http://")
             .trim_end_matches('/');
         let deck = cards::load(&head, &cache, host, &issues)?;
-        (site, about, issues, deck, short_links(&head)?)
+        let jackets = crate::util::parallel(&issues, |issue| {
+            issue
+                .editions
+                .iter()
+                .map(|edition| jacket(&head, &cache, edition))
+                .collect::<Result<Vec<_>>>()
+        })
+        .into_iter()
+        .collect::<Result<Vec<_>>>()?;
+        (site, about, issues, deck, short_links(&head)?, jackets)
     };
     issues.sort_by(|a, b| b.editions[0].id.cmp(&a.editions[0].id));
     prepare(&args.out)?;
+    fs::create_dir_all(args.out.join("covers"))?;
+    for (name, source) in jackets.into_iter().flatten() {
+        fs::copy(source, args.out.join(name))?;
+    }
     let mut paths = html::image_paths(&issues);
     paths.extend(cards::image_paths(&deck));
     paths.sort();
@@ -403,6 +431,32 @@ fn tree_bytes(dir: &Path) -> Result<u64> {
     Ok(total)
 }
 
+fn jacket_name(edition: &Edition) -> String {
+    format!("covers/{}-{}.jpg", edition.id, edition.language)
+}
+
+fn jacket(root: &Path, cache: &Path, edition: &Edition) -> Result<(String, PathBuf)> {
+    use crate::typeset::cover;
+    const WIDTH: f64 = 740.0;
+    let key = cover::preview_key(root, edition)?;
+    let art = edition
+        .cover_art
+        .as_ref()
+        .map(fs::read)
+        .transpose()?
+        .unwrap_or_default();
+    let digest = crate::util::sha256_hex([key.as_bytes(), &WIDTH.to_le_bytes(), &art].concat());
+    let path = cache.join(format!("jacket-{digest}.jpg"));
+    if !path.is_file() {
+        let work = scratch_root().join(&edition.id).join(&edition.language);
+        let jpeg = cover::preview(root, edition, &work, WIDTH)
+            .with_context(|| format!("typesetting the web cover of issue {}", edition.id))?;
+        fs::create_dir_all(cache)?;
+        crate::caller::write_atomic(&path, jpeg)?;
+    }
+    Ok((jacket_name(edition), path))
+}
+
 fn prepare(out: &Path) -> Result<()> {
     if out.exists() {
         let ours = out.join("site.css").is_file() || fs::read_dir(out)?.next().is_none();
@@ -415,6 +469,16 @@ fn prepare(out: &Path) -> Result<()> {
         fs::remove_dir_all(out)?;
     }
     fs::create_dir_all(out)?;
+    for (file, source) in [
+        ("front.css", include_str!("../../assets/front.css")),
+        ("home.css", include_str!("../../assets/home.css")),
+        ("archive.css", include_str!("../../assets/archive.css")),
+        ("menu.js", include_str!("../../assets/menu.js")),
+        ("home.js", include_str!("../../assets/home.js")),
+        ("archive.js", include_str!("../../assets/archive.js")),
+    ] {
+        fs::write(out.join(file), source)?;
+    }
     fs::write(out.join("share.js"), include_str!("../../assets/share.js"))?;
     fs::write(out.join("cards.js"), include_str!("../../assets/cards.js"))?;
     fs::write(

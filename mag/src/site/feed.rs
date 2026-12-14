@@ -220,6 +220,7 @@ mod tests {
         let site = SiteConfig {
             base_url: "https://berreta.franleplant.com/".into(),
             editions: Vec::new(),
+            home: None,
             repo: "franleplant/berreta_futura".into(),
         };
         let pages = vec![
