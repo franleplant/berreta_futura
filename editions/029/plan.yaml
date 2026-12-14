@@ -1,0 +1,64 @@
+edition:
+  id: '029'
+  theme: 'Software factories: building and running systems of coding agents'
+articles:
+- id: clarifying-software-factories
+  title: Clarifying Software Factories
+  author: Logan Thorneloe
+  content_mode: article
+  source_ids:
+  - clarifying-software-factories-d7b60e83
+- id: introducing-the-open-factory-spec-an-open-specif
+  title: 'Introducing the Open Factory Spec: An open specification for software factories'
+  author: Warp
+  content_mode: article
+  source_ids:
+  - introducing-the-open-factory-spec-an-open-specif-18fb9160
+- id: how-to-build-a-software-factory-that-self-improv
+  title: How to build a software factory that self-improves
+  author: Ben Holmes
+  content_mode: article
+  source_ids:
+  - how-to-build-a-software-factory-that-self-improv-90646b9a
+- id: unhobbling-agent-harnesses
+  title: Unhobbling agent harnesses
+  author: Lance Martin
+  content_mode: article
+  source_ids:
+  - unhobbling-agent-harnesses-52c6ac1f
+- id: the-unreasonable-effectiveness-of-ticketing-syst
+  title: The unreasonable effectiveness of ticketing systems for agents
+  author: Harrison Chase
+  content_mode: article
+  source_ids:
+  - the-unreasonable-effectiveness-of-ticketing-syst-55abc20e
+- id: the-political-economy-of-multi-agent-governance
+  title: The political economy of multi-agent governance
+  author: Andrew Hall, Helen Wang, Carolyn Zou, Miles McCain, and Deep Ganguli
+  content_mode: brief
+  source_ids:
+  - the-political-economy-of-multi-agent-governance-42e3253e
+- id: building-persistent-agents
+  title: Building Persistent Agents
+  author: Sydney Runkle, Victor Moreira, Harrison Chase, Nathan Drezner
+  content_mode: article
+  source_ids:
+  - building-persistent-agents-65af496f
+- id: how-anthropic-s-engineers-turn-ideas-into-ai-age
+  title: How Anthropic's engineers turn ideas into AI agents
+  author: Abby Sticha
+  content_mode: article
+  source_ids:
+  - how-anthropic-s-engineers-turn-ideas-into-ai-age-ef0258c6
+- id: introducing-agent-tokenomics-framework-govern-an
+  title: 'Introducing Agent Tokenomics Framework: govern and optimize agentic AI costs on Amazon Bedrock AgentCore'
+  author: Dhammika Sriyananda, Rajdeep Banerjee, Ray Strickland
+  content_mode: article
+  source_ids:
+  - introducing-agent-tokenomics-framework-govern-an-e602ba60
+- id: workload-authorization-grant-an-open-standard-fo
+  title: 'Workload Authorization Grant: an open standard for secure agent access'
+  author: Anthropic
+  content_mode: article
+  source_ids:
+  - workload-authorization-grant-an-open-standard-fo-407ecc61

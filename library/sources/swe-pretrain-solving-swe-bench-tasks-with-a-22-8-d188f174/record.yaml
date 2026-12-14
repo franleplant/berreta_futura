@@ -1,0 +1,9 @@
+id: swe-pretrain-solving-swe-bench-tasks-with-a-22-8-d188f174
+title: 'SWE-PreTrain: Solving SWE-bench Tasks with a 22.8M Model'
+author: 'Wenhao Chai'
+url: https://wenhaochai.com/blogs/swe-pretrain.html
+site: 'Wenhao Chai'
+captured_at: '2026-12-13T19:14:15Z'
+published_at: '2026-12-06'
+tags: []
+synopsis: 'The article reports that models trained from scratch only on coding agent traces at 32K context can solve real SWE-bench Verified tasks, from 3 of 91 at 22.8M non-embedding parameters to 34 of 91 at 905M, using a recipe developed by a 72-agent swarm and evaluated with the Dev AgenticBPB metric.'

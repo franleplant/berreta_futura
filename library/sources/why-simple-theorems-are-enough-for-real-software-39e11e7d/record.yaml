@@ -1,0 +1,9 @@
+id: why-simple-theorems-are-enough-for-real-software-39e11e7d
+title: 'Why simple theorems are enough for real software'
+author: 'Luke Champine, Harshikaa Agrawal, Aditya Tewari, Liam DeVoe, Archana Burra, Isabella Hampton, Rajashree Agrawal, Jason Gross'
+url: https://theorem.dev/blog/simple-theorems-are-enough
+site: 'theorem.dev'
+captured_at: '2026-12-13T19:37:42Z'
+published_at: '2026-12-10'
+tags: []
+synopsis: 'The article argues that short, program-agnostic "simple" theorems such as "this binary never crashes" are enough to capture what matters about optimized real-world software, because proving them (as in the zlib verification) entails deep program-specific lemmas like Huffman code optimality.'

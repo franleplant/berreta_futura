@@ -1,0 +1,9 @@
+id: how-to-build-a-software-factory-that-self-improv-90646b9a
+title: 'How to build a software factory that self-improves'
+author: 'Ben Holmes'
+url: https://x.com/BHolmesDev/article/2130735556640362575
+site: 'X'
+captured_at: '2026-12-13T19:43:24Z'
+published_at: '2026-12-09'
+tags: []
+synopsis: 'The article explains how to make a shared system of coding agents (a software factory) improve over time by tracking cost metrics, grading runs with LLM-as-a-judge scorers, and using a scheduled self-improvement agent that opens pull requests to fix recurring failure patterns.'

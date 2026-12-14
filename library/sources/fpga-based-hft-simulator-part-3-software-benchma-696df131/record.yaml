@@ -1,0 +1,9 @@
+id: fpga-based-hft-simulator-part-3-software-benchma-696df131
+title: 'FPGA Based HFT Simulator, Part 3: Software Benchmarks, Real Exchanges and Lessons'
+author: 'Priyanshu Priyank'
+url: https://x.com/PriyanshuP1405/article/2129615872977473876
+site: 'X'
+captured_at: '2026-12-13T19:46:09Z'
+published_at: '2026-12-06'
+tags: []
+synopsis: 'The author benchmarks the same trading system in C, C++, Rust and Python on two laptops, finding the operating system''s network path rather than the language dominates software latency, then explains what would change on a real exchange or broker and critiques the project''s limitations.'

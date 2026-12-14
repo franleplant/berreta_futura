@@ -1,0 +1,9 @@
+id: the-unreasonable-effectiveness-of-ticketing-syst-55abc20e
+title: 'The unreasonable effectiveness of ticketing systems for agents'
+author: 'Harrison Chase'
+url: https://x.com/hwchase17/article/2129260263098679585
+site: 'X'
+captured_at: '2026-12-13T19:45:15Z'
+published_at: '2026-12-05'
+tags: []
+synopsis: 'The article argues that ticketing systems work well for agent communication in three configurations (humans create and agents do tickets, agents create and humans do tickets, and agents create and do tickets), solving evals/specs, async human-in-the-loop, and long-horizon state respectively.'

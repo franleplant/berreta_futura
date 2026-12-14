@@ -1,0 +1,8 @@
+id: rust-djinn-you-should-specify-your-code-unambigu-631645b6
+title: 'rust-djinn: You Should Specify Your Code Unambiguously (and Prove That You Did)'
+author: 'Simon Henniger'
+url: https://henniger.dev/post/djinn/
+site: 'henniger.dev'
+captured_at: '2026-12-13T19:38:30Z'
+tags: []
+synopsis: 'The author presents rust-djinn, a tool where Rust functions are written as formal specs inside a `djinn!` macro, implemented and proven correct by LLM agents via Aeneas and Lean, with an unambiguity constraint guarding against underspecification, and shows a gzip decoder that narrowly outperforms other tested implementations.'

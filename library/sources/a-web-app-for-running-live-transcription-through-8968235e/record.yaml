@@ -1,0 +1,9 @@
+id: a-web-app-for-running-live-transcription-through-8968235e
+title: 'A web app for running live transcription through Cohere Transcribe 2'
+author: 'Simon Willison'
+url: https://simonwillison.net/2026/Dec/7/transcribe-2/
+site: 'Simon Willison’s Weblog'
+captured_at: '2026-12-13T19:08:34Z'
+published_at: '2026-12-07'
+tags: []
+synopsis: 'Simon Willison describes a web app built with Claude Opus 5.5 that runs Cohere''s new Transcribe 2 speech-to-text models locally and adds live transcription by repeatedly re-processing a growing audio clip up to 20 seconds.'

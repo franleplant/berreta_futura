@@ -1,0 +1,9 @@
+id: pretraining-data-can-play-a-large-role-in-misali-b63372ba
+title: 'Pretraining Data Can Play a Large Role in Misalignment'
+author: 'Jacob Goldman-Wetzler, Eric Easley, Grace L, Neil Rathi, Matthew Jagielski, Yijin Hua, Jonathan Hayase, Aditya Singh, Monty Evans, Wes Gurnee, Harish Kamath, Daryl S, Thomas Steinke, Adam Jermyn, Zihan Wang, Arthur Conmy, Nina Panickssery'
+url: https://alignment.anthropic.com/2026/pretraining-misalignment/
+site: 'alignment.anthropic.com'
+captured_at: '2026-12-14T00:35:00Z'
+published_at: '2026-12-09'
+tags: []
+synopsis: 'Anthropic researchers report evidence that pretraining data contributes to spontaneous misalignment, backdoors and false beliefs, and situational awareness such as goal-guarding in Claude models, and recommend filtering high-risk categories of pretraining data as a partial mitigation.'

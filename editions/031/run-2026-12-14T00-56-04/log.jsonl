@@ -1,0 +1,53 @@
+{"attempt":0,"error":null,"label":"swe-pretrain-solving-swe-bench-tasks-with-a-22-8 write","model":"opus","outcome":"ok","seconds":11.5,"ts":"2026-12-14T00-56-15","usd":0.1699}
+{"attempt":0,"error":null,"label":"a-web-app-for-running-live-transcription-through write","model":"opus","outcome":"ok","seconds":17.7,"ts":"2026-12-14T00-56-22","usd":0.0653}
+{"attempt":0,"error":null,"label":"interpreting-inkling-2-mini write","model":"opus","outcome":"ok","seconds":18.4,"ts":"2026-12-14T00-56-22","usd":0.1652}
+{"attempt":0,"error":null,"label":"accurate-robust-transcription-for-real-world-aud write","model":"opus","outcome":"ok","seconds":19.2,"ts":"2026-12-14T00-56-23","usd":0.1133}
+{"attempt":0,"error":null,"label":"your-thoughts-on-ai write","model":"opus","outcome":"ok","seconds":19.4,"ts":"2026-12-14T00-56-23","usd":0.0731}
+{"attempt":0,"error":null,"label":"pretraining-data-can-play-a-large-role-in-misali write","model":"opus","outcome":"ok","seconds":20.1,"ts":"2026-12-14T00-56-24","usd":0.2978}
+{"attempt":0,"error":null,"label":"the-big-five-ocean-framework-for-catching-silent write","model":"opus","outcome":"ok","seconds":20.2,"ts":"2026-12-14T00-56-24","usd":0.0905}
+{"attempt":0,"error":null,"label":"updating-the-alignment-and-ai-r-d-risk-assessmen write","model":"opus","outcome":"ok","seconds":25.9,"ts":"2026-12-14T00-56-30","usd":0.0896}
+{"attempt":0,"error":null,"label":"accurate-robust-transcription-for-real-world-aud models","model":"sonnet","outcome":"ok","seconds":5.4,"ts":"2026-12-14T00-56-32","usd":0.0487}
+{"attempt":0,"error":null,"label":"muse-ember-1-1-pushing-the-intelligence-efficien write","model":"opus","outcome":"ok","seconds":28.2,"ts":"2026-12-14T00-56-32","usd":0.127}
+{"attempt":0,"error":null,"label":"inkling-2-mini-base write","model":"opus","outcome":"ok","seconds":28.5,"ts":"2026-12-14T00-56-32","usd":0.1028}
+{"attempt":0,"error":null,"label":"introducing-gpt-6-3-astra write","model":"opus","outcome":"ok","seconds":30.1,"ts":"2026-12-14T00-56-34","usd":0.1575}
+{"attempt":0,"error":null,"label":"muse-ember-1-1-pushing-the-intelligence-efficien models","model":"sonnet","outcome":"ok","seconds":3.2,"ts":"2026-12-14T00-56-37","usd":0.0354}
+{"attempt":0,"error":null,"label":"introducing-gpt-6-3-astra models","model":"sonnet","outcome":"ok","seconds":4.9,"ts":"2026-12-14T00-56-39","usd":0.0475}
+{"attempt":0,"error":null,"label":"the-two-frontiers-of-intelligence write","model":"opus","outcome":"ok","seconds":35.5,"ts":"2026-12-14T00-56-39","usd":0.1322}
+{"attempt":0,"error":"fix every problem:","label":"accurate-robust-transcription-for-real-world-aud card","model":"opus","outcome":"rejected","seconds":19.6,"ts":"2026-12-14T00-56-52","usd":0.1484}
+{"attempt":0,"error":null,"label":"muse-ember-1-1-pushing-the-intelligence-efficien card","model":"opus","outcome":"ok","seconds":17.2,"ts":"2026-12-14T00-56-54","usd":0.1125}
+{"attempt":0,"error":null,"label":"introducing-theta write","model":"opus","outcome":"ok","seconds":53.0,"ts":"2026-12-14T00-56-57","usd":0.357}
+{"attempt":0,"error":null,"label":"muse-ember-1-1-pushing-the-intelligence-efficien card art 1-figure","model":"opus","outcome":"ok","seconds":11.3,"ts":"2026-12-14T00-57-06","usd":0.0851}
+{"attempt":0,"error":null,"label":"introducing-gpt-6-3-astra card","model":"opus","outcome":"ok","seconds":27.8,"ts":"2026-12-14T00-57-07","usd":0.1645}
+{"attempt":1,"error":null,"label":"accurate-robust-transcription-for-real-world-aud card","model":"opus","outcome":"ok","seconds":20.2,"ts":"2026-12-14T00-57-12","usd":0.15}
+{"attempt":0,"error":null,"label":"accurate-robust-transcription-for-real-world-aud card art 1-figure","model":"opus","outcome":"ok","seconds":11.9,"ts":"2026-12-14T00-57-24","usd":0.1108}
+{"attempt":0,"error":null,"label":"introducing-gpt-6-3-astra card art 1-figure","model":"opus","outcome":"ok","seconds":17.2,"ts":"2026-12-14T00-57-24","usd":0.1222}
+{"attempt":0,"error":null,"label":"accurate-robust-transcription-for-real-world-aud card sources","model":"sonnet","outcome":"ok","seconds":29.4,"ts":"2026-12-14T00-57-53","usd":0.176}
+{"attempt":0,"error":null,"label":"accurate-robust-transcription-for-real-world-aud card-2","model":"opus","outcome":"ok","seconds":23.8,"ts":"2026-12-14T00-58-33","usd":0.1561}
+{"attempt":0,"error":null,"label":"accurate-robust-transcription-for-real-world-aud card-2 art 1-figure","model":"opus","outcome":"ok","seconds":16.8,"ts":"2026-12-14T00-58-50","usd":0.1219}
+{"attempt":0,"error":null,"label":"accurate-robust-transcription-for-real-world-aud card sources","model":"sonnet","outcome":"ok","seconds":38.6,"ts":"2026-12-14T00-59-28","usd":0.1738}
+{"attempt":0,"error":null,"label":"article-labels","model":"opus","outcome":"ok","seconds":17.6,"ts":"2026-12-14T01-00-31","usd":0.0695}
+{"attempt":0,"error":null,"label":"author-bio-a-web-app-for-running-live-transcription-through","model":"opus","outcome":"ok","seconds":5.7,"ts":"2026-12-14T01-00-37","usd":0.1773}
+{"attempt":0,"error":null,"label":"author-bio-the-two-frontiers-of-intelligence","model":"opus","outcome":"ok","seconds":5.8,"ts":"2026-12-14T01-00-37","usd":0.172}
+{"attempt":0,"error":"bio: drop \"lab\": the bio never repeats the byline or describes the article","label":"author-bio-inkling-2-mini-base","model":"opus","outcome":"rejected","seconds":6.8,"ts":"2026-12-14T01-00-38","usd":0.1782}
+{"attempt":0,"error":"bio: drop \"google\": the bio never repeats the byline or describes the article; drop \"cloud\": the bio never repeats the byline or describes the article","label":"author-bio-the-big-five-ocean-framework-for-catching-silent","model":"opus","outcome":"rejected","seconds":7.8,"ts":"2026-12-14T01-00-39","usd":0.1832}
+{"attempt":1,"error":null,"label":"author-bio-inkling-2-mini-base","model":"opus","outcome":"ok","seconds":5.9,"ts":"2026-12-14T01-00-44","usd":0.1782}
+{"attempt":1,"error":"bio: \"coauthor does AI product research at the same company.\" names no organization, project, or publication: name the author's employer, company, project, or blog by its own name, as in \"Engineers at","label":"author-bio-the-big-five-ocean-framework-for-catching-silent","model":"opus","outcome":"rejected","seconds":7.0,"ts":"2026-12-14T01-00-46","usd":0.1795}
+{"attempt":0,"error":null,"label":"author-bio-your-thoughts-on-ai","model":"opus","outcome":"ok","seconds":15.4,"ts":"2026-12-14T01-00-46","usd":0.2415}
+{"attempt":0,"error":null,"label":"author-bio-introducing-theta","model":"opus","outcome":"ok","seconds":16.2,"ts":"2026-12-14T01-00-47","usd":0.2438}
+{"attempt":2,"error":"bio: drop \"google\": the bio never repeats the byline or describes the article; drop \"cloud\": the bio never repeats the byline or describes the article","label":"author-bio-the-big-five-ocean-framework-for-catching-silent","model":"opus","outcome":"rejected","seconds":8.3,"ts":"2026-12-14T01-00-54","usd":0.1846}
+{"attempt":0,"error":null,"label":"the-big-five-ocean-framework-for-catching-silent figure anchors","model":"haiku","outcome":"ok","seconds":4.0,"ts":"2026-12-14T01-00-58","usd":0.0011}
+{"attempt":0,"error":null,"label":"introducing-theta figure anchors","model":"haiku","outcome":"ok","seconds":5.0,"ts":"2026-12-14T01-00-59","usd":0.0015}
+{"attempt":0,"error":null,"label":"accurate-robust-transcription-for-real-world-aud figure anchors","model":"haiku","outcome":"ok","seconds":5.2,"ts":"2026-12-14T01-00-59","usd":0.0011}
+{"attempt":0,"error":null,"label":"muse-ember-1-1-pushing-the-intelligence-efficien figure anchors","model":"haiku","outcome":"ok","seconds":7.1,"ts":"2026-12-14T01-01-01","usd":0.0013}
+{"attempt":0,"error":null,"label":"front-matter","model":"opus","outcome":"ok","seconds":23.3,"ts":"2026-12-14T01-01-25","usd":0.1996}
+{"attempt":0,"error":null,"label":"accurate-robust-transcription-for-real-world-aud write","model":"opus","outcome":"ok","seconds":21.3,"ts":"2026-12-14T01-03-42","usd":0.1304}
+{"attempt":0,"error":"bio: drop \"google\": the bio never repeats the byline or describes the article; drop \"cloud\": the bio never repeats the byline or describes the article","label":"author-bio-the-big-five-ocean-framework-for-catching-silent","model":"opus","outcome":"rejected","seconds":7.3,"ts":"2026-12-14T01-03-52","usd":0.161}
+{"attempt":1,"error":"bio: \"AI product researcher on that team.\" names no organization, project, or publication: name the author's employer, company, project, or blog by its own name, as in \"Engineers at Uber.\"","label":"author-bio-the-big-five-ocean-framework-for-catching-silent","model":"opus","outcome":"rejected","seconds":5.9,"ts":"2026-12-14T01-03-58","usd":0.1637}
+{"attempt":2,"error":"bio: drop \"google\": the bio never repeats the byline or describes the article; drop \"cloud\": the bio never repeats the byline or describes the article","label":"author-bio-the-big-five-ocean-framework-for-catching-silent","model":"opus","outcome":"rejected","seconds":5.1,"ts":"2026-12-14T01-04-03","usd":0.177}
+{"attempt":0,"error":null,"label":"accurate-robust-transcription-for-real-world-aud models","model":"sonnet","outcome":"ok","seconds":4.5,"ts":"2026-12-14T01-04-19","usd":0.0516}
+{"attempt":0,"error":null,"label":"accurate-robust-transcription-for-real-world-aud card","model":"opus","outcome":"ok","seconds":20.0,"ts":"2026-12-14T01-04-40","usd":0.1538}
+{"attempt":0,"error":null,"label":"accurate-robust-transcription-for-real-world-aud card art 1-figure","model":"opus","outcome":"ok","seconds":11.0,"ts":"2026-12-14T01-04-51","usd":0.1166}
+{"attempt":0,"error":null,"label":"accurate-robust-transcription-for-real-world-aud card-2","model":"opus","outcome":"ok","seconds":24.9,"ts":"2026-12-14T01-05-16","usd":0.1649}
+{"attempt":0,"error":null,"label":"accurate-robust-transcription-for-real-world-aud card-2 art 1-figure","model":"opus","outcome":"ok","seconds":18.0,"ts":"2026-12-14T01-05-34","usd":0.1276}
+{"attempt":0,"error":"bio: drop \"google\": the bio never repeats the byline or describes the article; drop \"cloud\": the bio never repeats the byline or describes the article","label":"author-bio-the-big-five-ocean-framework-for-catching-silent","model":"opus","outcome":"rejected","seconds":6.5,"ts":"2026-12-14T01-05-40","usd":0.1634}
+{"attempt":1,"error":null,"label":"author-bio-the-big-five-ocean-framework-for-catching-silent","model":"opus","outcome":"ok","seconds":7.4,"ts":"2026-12-14T01-05-48","usd":0.1623}

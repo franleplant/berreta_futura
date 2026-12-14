@@ -1,0 +1,9 @@
+id: the-last-human-release-of-sqlite-f64db417
+title: 'The Last Human Release of SQLite'
+author: 'Bruce Li'
+url: https://hackernoon.com/the-last-human-release-of-sqlite
+site: 'hackernoon.com'
+captured_at: '2026-12-13T19:40:36Z'
+published_at: '2026-12-04'
+tags: []
+synopsis: 'In a December 3, 2026 interview, SQLite creator D. Richard Hipp explains that SQLite''s extreme testing discipline (100% MC/DC coverage), small size, small team and long-term support pledge let him withstand a flood of AI-generated bug reports, while he begins using supervised AI agents and notes that version 3.54.1 was the last entirely human-written release.'

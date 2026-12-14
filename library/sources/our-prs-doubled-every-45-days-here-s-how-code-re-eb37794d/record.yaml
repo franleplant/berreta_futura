@@ -1,0 +1,9 @@
+id: our-prs-doubled-every-45-days-here-s-how-code-re-eb37794d
+title: 'Our PRs doubled every 45 days. Here''s how code review kept up.'
+author: 'Mohamed Hegazy'
+url: https://claude.dev/blog/our-prs-doubled-every-45-days/
+site: 'claude.dev Blog'
+captured_at: '2026-12-13T19:30:03Z'
+published_at: '2026-12-08'
+tags: []
+synopsis: 'Anthropic engineers describe how they scaled code review as PR volume doubled every 45 days, using tunable approval policies, outcome-based evals, risk classifiers, and a daily outer loop, cutting the revert rate by about two thirds while landing more than seven times as many changes.'

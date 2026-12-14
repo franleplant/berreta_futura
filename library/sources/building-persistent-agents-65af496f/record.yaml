@@ -1,0 +1,9 @@
+id: building-persistent-agents-65af496f
+title: 'Building Persistent Agents'
+author: 'Sydney Runkle, Victor Moreira, Harrison Chase, Nathan Drezner'
+url: https://www.langchain.com/blog/building-persistent-agents
+site: 'langchain.com'
+captured_at: '2026-12-13T19:34:31Z'
+published_at: '2026-12-08'
+tags: []
+synopsis: 'The article defines persistent agents as goal-oriented, always-on, self-improving, multiplayer and multi-surface agents, and describes how LangSmith supports designing, observing, and governing their behavior.'

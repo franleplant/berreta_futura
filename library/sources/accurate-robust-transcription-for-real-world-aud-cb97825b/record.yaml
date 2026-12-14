@@ -1,0 +1,9 @@
+id: accurate-robust-transcription-for-real-world-aud-cb97825b
+title: 'Accurate, robust transcription for real-world audio'
+author: 'Parisa Haghani, Anton Beckerman'
+url: https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-transcribe-1/
+site: 'Google'
+captured_at: '2026-12-13T23:54:29Z'
+published_at: '2026-12-10'
+tags: []
+synopsis: 'Google announces Gemini Transcribe Live 1 for real-time streaming transcription and Gemini Transcribe 1 for batch transcription of audio up to 8 hours, both offering higher accuracy, custom vocabulary biasing for up to 1,000 terms, and availability via the Gemini API, Google AI Studio, Gemini for business, and consumer products.'

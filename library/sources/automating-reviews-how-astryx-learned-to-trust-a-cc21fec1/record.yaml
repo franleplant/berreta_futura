@@ -1,0 +1,9 @@
+id: automating-reviews-how-astryx-learned-to-trust-a-cc21fec1
+title: 'Automating reviews: how Astryx learned to trust agent PRs'
+author: 'Cindy'
+url: https://astryx.atmeta.com/blog/automating-reviews
+site: 'astryx.atmeta.com'
+captured_at: '2026-12-13T19:29:29Z'
+published_at: '2026-12-10'
+tags: []
+synopsis: 'The Astryx team describes how two AI reviewers built from watched human reviews and a checklist failed, and how a spec-driven reviewer that accepts, rejects, or escalates PRs to humans raised merged PRs per week from about 121 to about 454 and cut median time to merge to 3.3 to 5.5 hours.'

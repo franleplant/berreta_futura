@@ -1,0 +1,9 @@
+id: unhobbling-agent-harnesses-52c6ac1f
+title: 'Unhobbling agent harnesses'
+author: 'Lance Martin'
+url: https://claude.dev/blog/unhobbling-agent-harnesses/
+site: 'claude.dev Blog'
+captured_at: '2026-12-13T19:36:18Z'
+published_at: '2026-12-08'
+tags: []
+synopsis: 'The article identifies harness anti-patterns that hobble capable Claude models, such as verification rituals, fixed process guidance, narrow tools, hidden or undersized resource limits, and boosters, and gives guidance and audit commands for removing them.'

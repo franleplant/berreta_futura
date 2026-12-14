@@ -1,0 +1,56 @@
+{
+  "name": "Gemini Transcribe Live 1",
+  "model_id": "gemini-transcribe-live-1",
+  "lab": "Google",
+  "cost": [
+    {
+      "label": "in",
+      "value": "$2.50"
+    },
+    {
+      "label": "out",
+      "value": "$15.00"
+    }
+  ],
+  "type_line": {
+    "kind": "Specialist Model",
+    "roles": [
+      "Agent"
+    ]
+  },
+  "traits": [
+    "Low-latency streaming speech-to-text model for 8 kHz and 16 kHz audio.",
+    "Stronger recognition for short, noisy spoken replies and alphanumerics.",
+    "Automatically identifies and returns language tags of the spoken audio."
+  ],
+  "effort": null,
+  "advice": [
+    {
+      "key": "Use it for",
+      "value": "real-time streaming cascaded voice agents and live phone calls"
+    },
+    {
+      "key": "Tip",
+      "value": "pass up to 1,000 domain-specific terms in a single request"
+    }
+  ],
+  "strength": "Transcribing speech through background noise",
+  "weakness": "Ranks #3 overall on Artificial Analysis streaming WER",
+  "resistance": null,
+  "benchmark": {
+    "name": "Voice Arena Streaming",
+    "score": "6.8",
+    "unit": "%"
+  },
+  "flavor": {
+    "quote": "Gemini Transcribe Live 1 showed a buyer's first words about a second after they started speaking",
+    "who": "Davor Jerković, Lucius AI"
+  },
+  "released": "2026-12-10",
+  "art_briefs": [
+    "A towering figure woven from rippling indigo sound waves stands in the centre of a vast, dim contact-centre floor at night, rows of tiny glowing headsets stretching away below its knees. Its two arms reach outward, palms open, pulling thin golden threads of voice from the crowded murmur and spinning them into one clean bright strand. Low angle looking up, cool blue haze pierced by a single warm amber beam on its calm face.",
+    "A slender silver-skinned figure strides barefoot across a storm-lashed seawall at dusk, rain and spray swirling around it in grey-green sheets. One hand cups a crackling old telephone cord that runs back into the churning dark; from its other hand a single luminous ribbon of pure white light streams forward, untouched by the storm. Wide side view, the figure filling the frame against a bruised violet sky, bold diagonal composition.",
+    "Seen from high above, a giant figure of translucent amber glass kneels in a sunlit desert plaza of terracotta tiles, surrounded by dozens of small coloured sound ripples rising from the ground like expanding rings on water, each a different hue for a different tongue. The figure gently touches one ring with a fingertip, and that ring blooms into a clear tone of light. Harsh noon sun, saturated orange, turquoise and magenta.",
+    "A tall, lean figure made of polished obsidian veined with electric green light sprints through a narrow neon-lit alley in heavy fog, its body leaning forward, one arm outstretched catching a spark the instant it leaves the lips of a distant shadowy caller. Behind it, trailing echoes of its own silhouette show its speed. Three-quarter rear view, deep black and acid green with a single crimson glow ahead."
+  ]
+}

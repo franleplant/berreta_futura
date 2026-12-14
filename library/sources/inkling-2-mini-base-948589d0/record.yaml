@@ -1,0 +1,9 @@
+id: inkling-2-mini-base-948589d0
+title: 'Inkling 2 Mini Base'
+author: 'Thinking Machines Lab'
+url: https://thinkingmachines.ai/news/inkling-2-mini-base/
+site: 'Thinking Machines Lab'
+captured_at: '2026-12-13T19:03:35Z'
+published_at: '2026-12-11'
+tags: []
+synopsis: 'Thinking Machines announces the open-weights release of Inkling 2 Mini Base, the pretrained checkpoint behind Inkling 2 Mini, explaining what base models are, why they are useful for research on character and post-training, and how to access it on Hugging Face and Tinker.'

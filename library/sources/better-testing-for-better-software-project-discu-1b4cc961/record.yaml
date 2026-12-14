@@ -1,0 +1,9 @@
+id: better-testing-for-better-software-project-discu-1b4cc961
+title: 'Better testing for better software - Project Discussion'
+author: 'Jon Seager'
+url: https://discourse.ubuntu.com/t/better-testing-for-better-software/92889
+site: 'Ubuntu Discourse'
+captured_at: '2026-12-13T19:55:28Z'
+published_at: '2026-12-07'
+tags: []
+synopsis: 'Jon Seager argues that agents lower the barrier to rigorous testing techniques (property-based testing, deterministic simulation testing, model-based testing and formal proofs), which can help teams build better software than traditional unit, integration and end-to-end tests alone.'

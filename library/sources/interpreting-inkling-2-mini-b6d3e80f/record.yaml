@@ -1,0 +1,9 @@
+id: interpreting-inkling-2-mini-b6d3e80f
+title: 'Interpreting Inkling 2 Mini'
+author: 'Andrew Lee, Kamesh Krishnamurthy, Jack Merullo, Dan Balsam, Ekdeep Singh Lubana'
+url: https://www.goodfire.com/research/interpreting-inkling-2-mini/
+site: 'Goodfire'
+captured_at: '2026-12-13T19:05:05Z'
+published_at: '2026-11-20'
+tags: []
+synopsis: 'Goodfire researchers analyze Thinking Machines'' looped, attention-residual model Inkling 2 Mini, showing how layer inputs decompose into weighted sums of earlier layer outputs, how late layers and a massive outlier coordinate (d_2027) coordinate cross-block and cross-loop reads, and that tuned-lens and coda-lens decode intermediate loops well while plain logit-lens does not.'

@@ -1,0 +1,9 @@
+id: the-big-five-ocean-framework-for-catching-silent-0b45fd9c
+title: 'The Big Five (OCEAN) framework for catching silent drift in agents'
+author: 'Google Cloud Tech, Amanda Fitch'
+url: https://x.com/GoogleCloudTech/article/2131144509123678676
+site: 'X'
+captured_at: '2026-12-13T19:41:31Z'
+published_at: '2026-12-10'
+tags: []
+synopsis: 'The article argues that model providers can silently change model behavior without changing version identifiers, and recommends scoring agents daily against a Big Five (OCEAN) baseline, with alerting and rerouting, to catch drift before it breaks production security pipelines.'

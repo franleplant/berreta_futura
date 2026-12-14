@@ -1,0 +1,9 @@
+id: workload-authorization-grant-an-open-standard-fo-407ecc61
+title: 'Workload Authorization Grant: an open standard for secure agent access'
+author: 'Anthropic'
+url: https://claude.com/resources/articles/workload-authorization-grant
+site: 'Claude'
+captured_at: '2026-12-13T19:32:24Z'
+published_at: '2026-12-08'
+tags: []
+synopsis: 'Anthropic announces support for Workload Authorization Grant (WAG), an OAuth-based open standard that gives each agent its own short-lived, scoped credential, now in beta in Claude Tag and Claude Managed Agents.'

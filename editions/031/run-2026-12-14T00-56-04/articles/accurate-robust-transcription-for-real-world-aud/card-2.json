@@ -1,0 +1,56 @@
+{
+  "name": "Gemini Transcribe 1",
+  "model_id": "gemini-transcribe-1",
+  "lab": "Google",
+  "cost": [
+    {
+      "label": "in",
+      "value": "$1.25"
+    },
+    {
+      "label": "out",
+      "value": "$7.50"
+    }
+  ],
+  "type_line": {
+    "kind": "Specialist Model",
+    "roles": [
+      "Transcriber"
+    ]
+  },
+  "traits": [
+    "Batch speech-to-text model for pre-recorded audio up to 8 hours long.",
+    "Processes pre-recorded audio ~30% faster than Gemini 3.5 Transcribe.",
+    "Returns word-level timestamps and tags the spoken language automatically."
+  ],
+  "effort": null,
+  "advice": [
+    {
+      "key": "Use it for",
+      "value": "batch transcription of long pre-recorded audio"
+    },
+    {
+      "key": "Tip",
+      "value": "pass up to 1,000 domain-specific terms in a single request"
+    }
+  ],
+  "strength": "Long recordings: meetings, earnings calls, podcasts",
+  "weakness": "Speaker separation only for recordings under 15 minutes",
+  "resistance": "Post states no refusals or safety rating",
+  "benchmark": {
+    "name": "Artificial Analysis",
+    "score": "2.2",
+    "unit": "%"
+  },
+  "flavor": {
+    "quote": "Compared with our previous setup, accuracy improved by 30% and QC processing time dropped by more than half.",
+    "who": "Khoa Nguyen, Fonos"
+  },
+  "released": "2026-12-10",
+  "art_briefs": [
+    "A towering figure woven from shimmering dark ribbon stands in a vast midnight hall, arms spread wide as an endless ribbon of sound pours from a giant spinning reel behind it and loops around its body in great arcs. Along the ribbon, thousands of tiny amber sparks are pinned at precise intervals, each one glowing as it passes the figure's open hands. Seen from a low angle, the figure looms against deep indigo darkness, lit warmly from below by the trailing sparks.",
+    "A slender figure of translucent rose-tinted glass wades knee-deep through a wide river of rippling sound waves at dawn, seen from the side on a flat desert plain. With one hand it lifts glowing pebbles from the current, and with the other it drops each into one of many floating bowls, each bowl tinted a different hue. Pale teal sky, long soft shadows, mist rising off the shimmering water, the figure calm and enormous against the empty horizon.",
+    "Seen from directly above, a figure with skin of polished copper stands at the centre of a circular stone amphitheatre, arms outstretched. Eight braided streams of coloured light flow in from seated silhouettes around the rim, tangling as they reach the figure, then emerging behind its back combed into eight clean, parallel bands. Cool green moonlight floods the stone, while the copper figure and the bright untangled streams blaze at the heart of the composition.",
+    "A colossal figure cloaked in flowing crimson mist kneels on a mountain ridge at sunset, leaning over a vast golden river of spoken sound that winds into the distance. Held between thumb and finger is a single tiny glowing crystal it is placing precisely into the current, correcting one flaw. At its belt hangs a lantern packed with a thousand small luminous seeds. Three-quarter rear view, dramatic gold-and-scarlet sky, the river stretching to the horizon."
+  ]
+}

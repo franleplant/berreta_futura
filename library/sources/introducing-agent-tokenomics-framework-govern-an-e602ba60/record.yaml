@@ -1,0 +1,9 @@
+id: introducing-agent-tokenomics-framework-govern-an-e602ba60
+title: 'Introducing Agent Tokenomics Framework: govern and optimize agentic AI costs on Amazon Bedrock AgentCore'
+author: 'Dhammika Sriyananda, Rajdeep Banerjee, Ray Strickland'
+url: https://aws.amazon.com/blogs/opensource/introducing-agent-tokenomics-framework-govern-and-optimize-agentic-ai-costs-on-amazon-bedrock-agentcore/
+site: 'Amazon Web Services'
+captured_at: '2026-12-13T19:32:00Z'
+published_at: '2026-12-07'
+tags: []
+synopsis: 'AWS introduces the open source Agent Tokenomics Framework, a reference solution on Amazon Bedrock AgentCore with a sample application plane, control plane, Advisor agent, and Agent Skill for optimizing, governing, and observing the token cost of agentic AI workloads.'

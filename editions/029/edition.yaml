@@ -1,0 +1,584 @@
+# Edition 29 spec, scaffolded by `mag produce` from plan.yaml.
+# Title and cover copy are drafted by produce for the editor to revise; TODO marks figure and art picks.
+# Art paths are filled by picking in art/showcase.html after `mag art 029`.
+# Article order here is the reading order; reorder freely.
+id: '029'
+issue_number: 29
+# why this title: Pictures the flat-pack instruction sheet, and every article is about bolting together (or deliberately leaving out) the parts around an agent: factory specs, scorers, harness rules, ticket queues, rulebooks, runtimes, rollout steps, spend caps, and keys.
+# other title directions:
+#   - Remove Before Flight (the red tags pulled off a plane before takeoff, for harness rules worth deleting, approval gates, budgets, and go-live checklists)
+#   - Who Keeps the Rulebook? (a question about who writes, prunes, and enforces the rules agents run under, from factory.yaml to quotas to per-agent credentials)
+#   - One Badge Per Robot (a lanyard for every agent, for scoped keys, registries, quotas, tickets, and scorers that each track one worker)
+#   - Tear Out Page Nine (a command to rip a stale page from the manual, for self-improving factories, unhobbled harnesses, and rulebooks that only grow)
+title: Some Assembly Required
+subtitle: Factories written as YAML, scorers that open their own pull requests, harness rules worth deleting, ticket queues for agents, rulebooks that only grow, spend caps, per-agent keys, and a thirteen-step road to production.
+publication_date: '2026-12-14'
+status: draft
+format:
+  article_opener: illustrated_paper_spots_v1
+  typesetting: book
+art_direction_path: art-directions/story-led-boy-and-robot.yaml
+cover:
+  layout: footer_caption
+  headline: Some Assembly Required
+  deck: Factories written as YAML, scorers that open their own pull requests, harness rules worth deleting, ticket queues for agents, rulebooks that only grow, spend caps, per-agent keys, and a thirteen-step road to production.
+  back_text: 'Riddle: it gets longer every time someone breaks it, nobody has read all of it, and it is the one thing the whole office agrees to obey. What is it?'
+  art_path: editions/029/art/picks/cover-flat-pack-apple-v1.jpg
+articles:
+- id: clarifying-software-factories
+  title: Clarifying Software Factories
+  short_title: Clarifying Software Factories
+  display_emphasis: Software Factories
+  opener_variant: stepped_title
+  author: Logan Thorneloe
+  author_note: Engineer at Google working on ML infrastructure and AI dev tools; writes AI for Software Engineers.
+  content_mode: article
+  source_ids:
+  - clarifying-software-factories-d7b60e83
+  manuscript: editions/029/articles/clarifying-software-factories.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: clarifying-software-factories-d7b60e83
+    path: media/001.jpg
+    caption: 'The software factory''s short skills, workflows and artifacts give a coding agent scoped context; its PRs go to the author for review, and a step after each run feeds back missing context and prunes stale rules.'
+    alt_text: 'The software factory''s short skills, workflows and artifacts give a coding agent scoped context; its PRs go to the author for review, and a step after each run feeds back missing context and prunes stale rules.'
+    anchor: What the factory contains
+    layout: evidence_band
+  opener_art:
+    path: editions/029/art/picks/opener-clarifying-lid-off-v2.jpg
+    alt_text: 'Pedro lifts the roof off a cardboard factory while Flopaz points at its three colour-coded bins and Maro inspects them with a magnifying glass.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/029/art/picks/tail-clarifying-mop-drip-v1.jpg
+- id: introducing-the-open-factory-spec-an-open-specif
+  title: 'Introducing the Open Factory Spec: An open specification for software factories'
+  short_title: Open Factory Spec
+  display_emphasis: Open Factory Spec
+  opener_variant: stepped_title
+  author: Warp
+  author_note: Builds an agentic development environment that grew out of its Rust-based terminal for developers.
+  content_mode: article
+  source_ids:
+  - introducing-the-open-factory-spec-an-open-specif-18fb9160
+  manuscript: editions/029/articles/introducing-the-open-factory-spec-an-open-specif.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: introducing-the-open-factory-spec-an-open-specif-18fb9160
+    path: media/001.jpg
+    caption: 'The Open Factory Spec layout: my-factory/ holds factory.yaml plus stages, automations, workers (a foreman and named workers with skills), runners, webhooks, skills, scorers, and benchmark suites with tasks.'
+    alt_text: 'Directory tree headed Open Factory Spec: my-factory/ containing factory.yaml, stages/<name>.md, automations/<name>/automation.md, workers/ with foreman/worker.md and <name>/ holding worker.md and skills/, runners/<name>.yaml, webhooks/<name>.yaml, skills/, scorers/<slug>/scorer.md, and benchmarks/<suite-slug>/ with suite.yaml and tasks/<task-slug>.yaml.'
+    anchor: What it defines
+    layout: evidence_band
+  - id: figure-2
+    source_id: introducing-the-open-factory-spec-an-open-specif-18fb9160
+    path: media/002.png
+    caption: 'One open factory specification (a factory/ directory with factory.yaml and supporting files) feeds Warp Factories, Warp''s implementation, and two possible ones: a custom runtime and other providers.'
+    alt_text: 'One open factory specification (a factory/ directory with factory.yaml and supporting files) feeds Warp Factories, Warp''s implementation, and two possible ones: a custom runtime and other providers.'
+    anchor: Looking ahead
+    layout: evidence_band
+  opener_art:
+    path: editions/029/art/picks/opener-open-factory-blueprint-v2.jpg
+    alt_text: 'Pedro sets a red block house on the first square of a blueprint mat that Flopaz unrolls while Maro carries a matching green one.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/029/art/picks/tail-open-factory-stations-v1.jpg
+- id: how-to-build-a-software-factory-that-self-improv
+  title: How to build a software factory that self-improves
+  short_title: software factory that self-improves
+  display_emphasis: software factory
+  opener_variant: stepped_title
+  author: Ben Holmes
+  author_note: DevEx lead at Warp; former core maintainer of Astro.
+  content_mode: article
+  source_ids:
+  - how-to-build-a-software-factory-that-self-improv-90646b9a
+  manuscript: editions/029/articles/how-to-build-a-software-factory-that-self-improv.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: how-to-build-a-software-factory-that-self-improv-90646b9a
+    path: media/001.jpg
+    caption: 'A Warp Factories efficiency dashboard for the last 90 days: $17.93 per merged PR (down 17% on the previous 90 days), 55.8 PRs merged per $1K, and 3.2 agent hours per merged PR.'
+    alt_text: 'Metrics dashboard on the Efficiency tab, last 90 days. Cost per merged PR is $17.93, down 17% versus the previous 90 days; 55.8 PRs merged per $1,000; 3.2 agent hours per merged PR. A weekly line from August 3 to October 26 moves between about $15 and $22. Below, cost per merged PR by automation (Linear issue handoff $18.05, Slack intake $17.22) and by user, from $15.67 to $20.13.'
+    anchor: Baseline metrics
+    layout: evidence_band
+  - id: figure-2
+    source_id: how-to-build-a-software-factory-that-self-improv-90646b9a
+    path: media/002.jpg
+    caption: 'The self-improvement loop: review agent conversations, score quality with an LLM judge on a 0 to 1 scale, isolate failures (here, 5 conversations wrote redundant tests), and propose improvements on a schedule.'
+    alt_text: 'Four-step cycle diagram. Step 1, review agent conversations: capture the full transcript, tool and MCP calls, code diffs and verification captures. Step 2, score quality: an LLM judge grades against rubrics (efficiency, code quality, test coverage) and returns a 0 to 1 score and a report. Step 3, isolate failures: a failure pattern of 5 conversations that wrote redundant tests. Step 4, propose improvements: a scheduled agent opens a PR editing test-writing/SKILL.md, which a human reviews and merges.'
+    anchor: Scorers
+    layout: evidence_band
+  - id: figure-3
+    source_id: how-to-build-a-software-factory-that-self-improv-90646b9a
+    path: media/003.jpg
+    caption: A list of the past ten runs for an "efficiency" scorer.
+    alt_text: A list of the past ten runs for an "efficiency" scorer. Each failure includes a grade and a report that explains the rationale
+    anchor: Scorers
+    layout: evidence_band
+  # - id: figure-4
+  #   source_id: how-to-build-a-software-factory-that-self-improv-90646b9a
+  #   path: media/004.jpg
+  #   caption: A self-improvement PR that states the problem and solution, with an option to interact with the self-improvement run directly
+  #   alt_text: A self-improvement PR that states the problem and solution, with an option to interact with the self-improvement run directly
+  #   anchor: Self-improvement
+  #   layout: evidence_band
+  # - id: figure-5
+  #   source_id: how-to-build-a-software-factory-that-self-improv-90646b9a
+  #   path: media/005.jpg
+  #   caption: A sample scoring dashboard showing trends of each scorer over time
+  #   alt_text: A sample scoring dashboard showing trends of each scorer over time
+  #   anchor: Closing the loop with the metrics dashboar
+  #   layout: evidence_band
+  opener_art:
+    path: editions/029/art/picks/opener-factory-taste-and-tune-v2.jpg
+    alt_text: 'Pedro cranks a cookie machine while Maro tightens its cutter with a wrench and Flopaz tastes a cookie and points at the one to fix.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/029/art/picks/tail-factory-better-batch-v1.jpg
+- id: unhobbling-agent-harnesses
+  title: Unhobbling agent harnesses
+  short_title: Unhobbling agent harnesses
+  display_emphasis: Unhobbling
+  opener_variant: stepped_title
+  author: Lance Martin
+  author_note: Member of technical staff at Anthropic; previously an engineer at LangChain.
+  content_mode: article
+  source_ids:
+  - unhobbling-agent-harnesses-52c6ac1f
+  manuscript: editions/029/articles/unhobbling-agent-harnesses.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: unhobbling-agent-harnesses-52c6ac1f
+    path: media/001.png
+    caption: A conceptual plot of performance against harness structure.
+    alt_text: A conceptual plot of performance against harness structure. A newer model’s curve peaks higher and at less structure than an earlier model’s, so the harness that was just right for the earlier model now over-constrains the newer one.
+    anchor: __opener__
+    layout: evidence_band
+  - id: figure-2
+    source_id: unhobbling-agent-harnesses-52c6ac1f
+    path: media/002.png
+    caption: An agent loop in which a double-check line in the prompt adds a repeat order lookup.
+    alt_text: An agent loop in which a double-check line in the prompt adds a repeat order lookup. A bar chart shows cost per ticket rising 23%, from 1.59¢ without the ritual to 1.95¢ with it.
+    anchor: Patching a gap Claude no longer has
+    layout: evidence_band
+  - id: figure-3
+    source_id: unhobbling-agent-harnesses-52c6ac1f
+    path: media/003.png
+    caption: An agent loop in which a reviewer model checks every tool call before it reaches the tools.
+    alt_text: An agent loop in which a reviewer model checks every tool call before it reaches the tools. A bar chart shows cost per ticket rising 89%, from 1.81¢ without the reviewer to 3.42¢ with it.
+    anchor: Patching a gap Claude no longer has
+    layout: evidence_band
+  # - id: figure-4
+  #   source_id: unhobbling-agent-harnesses-52c6ac1f
+  #   path: media/004.png
+  #   caption: An agent loop with a “Fixed steps” box on the tool call.
+  #   alt_text: An agent loop with a “Fixed steps” box on the tool call. Beside it, a long five-step route and Claude’s shorter two-step path both lead from Start to Done.
+  #   anchor: TELLING CLAUDE HOW TO SOLVE PROBLEMS
+  #   layout: evidence_band
+  # - id: figure-5
+  #   source_id: unhobbling-agent-harnesses-52c6ac1f
+  #   path: media/005.png
+  #   caption: Animation of a 30-hour run.
+  #   alt_text: Animation of a 30-hour run. A database starts empty. The lead agent sets up tables called announce, assign, notes, subtasks and landed, and other tables follow. A team of 1,000 agents writes to the tables, shown as red lines running down from the team to each table, and reads from them, shown as green lines running down from each table to the same team. By hour 30 the count is 36,612 writes and 311,734 reads. Notes is the busiest table, with 20,625 writes and 177,177 reads.
+  #   anchor: Fixed process guidance
+  #   layout: evidence_band
+  # - id: figure-6
+  #   source_id: unhobbling-agent-harnesses-52c6ac1f
+  #   path: media/006.png
+  #   caption: An agent loop in which a must-delegate line in the prompt sends work to a specialist agent that runs its own lookups, while Claude’s own lookups continue.
+  #   alt_text: An agent loop in which a must-delegate line in the prompt sends work to a specialist agent that runs its own lookups, while Claude’s own lookups continue. A bar chart shows cost per ticket rising 55%, from 1.63¢ without the mandate to 2.52¢ with it.
+  #   anchor: Mis-calibrated sub-agents
+  #   layout: evidence_band
+  # - id: figure-7
+  #   source_id: unhobbling-agent-harnesses-52c6ac1f
+  #   path: media/007.png
+  #   caption: Three paths from Claude to Done.
+  #   alt_text: Three paths from Claude to Done. A hidden limit cuts the work off, a visible limit that is too small makes Claude wrap up early, and a visible limit sized to the work lets it finish.
+  #   anchor: HIDING OR DISTORTING RESOURCE SIGNALS
+  #   layout: evidence_band
+  # - id: figure-8
+  #   source_id: unhobbling-agent-harnesses-52c6ac1f
+  #   path: media/008.png
+  #   caption: An agent loop in which a 6,000-token countdown arrives with tool results and Claude writes a hand-off note that nothing picks up.
+  #   alt_text: An agent loop in which a 6,000-token countdown arrives with tool results and Claude writes a hand-off note that nothing picks up. A bar chart shows late-shift tickets resolved falling 59 points, from 100% with a 40,000-token budget to 41% with a 6,000-token budget.
+  #   anchor: Undersized token budgets
+  #   layout: evidence_band
+  # - id: figure-9
+  #   source_id: unhobbling-agent-harnesses-52c6ac1f
+  #   path: media/009.png
+  #   caption: An agent loop in which a be-extra-careful line in the prompt adds a refund-history check.
+  #   alt_text: An agent loop in which a be-extra-careful line in the prompt adds a refund-history check. A bar chart shows cost per ticket rising 11%, from 1.59¢ without the booster to 1.77¢ with it.
+  #   anchor: Boosters
+  #   layout: evidence_band
+  # - id: figure-10
+  #   source_id: unhobbling-agent-harnesses-52c6ac1f
+  #   path: media/010.png
+  #   caption: Two bar charts.
+  #   alt_text: Two bar charts. Cost per ticket is 2.23 cents with the anti-patterns and 1.72 cents after the audits, down 23%. Accuracy is 99.1% with the anti-patterns and 99.9% after the audits, up 0.8 points.
+  #   anchor: Applying this guidance
+  #   layout: evidence_band
+  opener_art:
+    path: editions/029/art/picks/opener-unhobbling-cuffs-off-v2.jpg
+    alt_text: 'On a running track Pedro unbuckles a cuff from Maro''s arm while Flopaz unstraps a weight from its ankle.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/029/art/picks/tail-unhobbling-free-sprint-v1.jpg
+- id: the-unreasonable-effectiveness-of-ticketing-syst
+  title: The unreasonable effectiveness of ticketing systems for agents
+  short_title: ticketing systems for agents
+  display_emphasis: ticketing systems
+  opener_variant: stepped_title
+  author: Harrison Chase
+  author_note: Cofounder and CEO of LangChain, which makes the LangChain and LangGraph agent frameworks.
+  content_mode: article
+  source_ids:
+  - the-unreasonable-effectiveness-of-ticketing-syst-55abc20e
+  manuscript: editions/029/articles/the-unreasonable-effectiveness-of-ticketing-syst.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: the-unreasonable-effectiveness-of-ticketing-syst-55abc20e
+    path: media/001.jpg
+    caption: 'Ticketing systems by who creates and who does the ticket: human to human (Jira, Linear, Zendesk), human to agent (customer support), agent to human (LangChain GTM Agent), and agent to agent (factory workstreams).'
+    alt_text: 'Two-by-two grid titled Ticketing systems for humans and agents. Human to human: communicates task ownership and status, for coordinating human teams, e.g. Jira, Linear, Zendesk. Human to agent: task scope and done, for similar verifiable tasks, e.g. customer support; solves evals and specs. Agent to human: blockers and approvals, for proactive agents needing approval, e.g. LangChain GTM Agent; solves async human in the loop. Agent to agent: work breakdown, for long-horizon autonomous goals, e.g. factory workstreams; solves long-horizon state.'
+    anchor: __opener__
+    layout: evidence_band
+  # - id: figure-2
+  #   source_id: the-unreasonable-effectiveness-of-ticketing-syst-55abc20e
+  #   path: media/002.jpg
+  #   caption: Screenshot of Linear, a popular human ticketing system
+  #   alt_text: Screenshot of Linear, a popular human ticketing system
+  #   anchor: Humans create tickets, agents do them
+  #   layout: compact_band
+  # - id: figure-3
+  #   source_id: the-unreasonable-effectiveness-of-ticketing-syst-55abc20e
+  #   path: media/004.png
+  #   caption: Screenshot of our GTM Agent task board
+  #   alt_text: Screenshot of our GTM Agent task board
+  #   anchor: Agents create tickets, humans do them
+  #   layout: compact_band
+  # - id: figure-4
+  #   source_id: the-unreasonable-effectiveness-of-ticketing-syst-55abc20e
+  #   path: media/005.jpg
+  #   caption: Screenshot of Factory's workstream feature
+  #   alt_text: Screenshot of Factory's workstream feature
+  #   anchor: Agents create tickets, agents do tickets
+  #   layout: evidence_band
+  opener_art:
+    path: editions/029/art/picks/opener-ticketing-tag-board-v1.jpg
+    alt_text: 'Pedro, Maro and Flopaz hang and take paper tags on a board of blue, yellow and green rows.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/029/art/picks/tail-ticketing-roles-reversed-v2.jpg
+- id: the-political-economy-of-multi-agent-governance
+  title: The political economy of multi-agent governance
+  short_title: multi-agent governance
+  display_emphasis: political economy
+  opener_variant: stepped_title
+  author: Andrew Hall, Helen Wang, Carolyn Zou, Miles McCain, and Deep Ganguli
+  author_note: ''
+  content_mode: brief
+  source_ids:
+  - the-political-economy-of-multi-agent-governance-42e3253e
+  manuscript: editions/029/articles/the-political-economy-of-multi-agent-governance.md
+- id: building-persistent-agents
+  title: Building Persistent Agents
+  short_title: Building Persistent Agents
+  display_emphasis: Persistent Agents
+  opener_variant: stepped_title
+  author: Sydney Runkle, Victor Moreira, Harrison Chase, Nathan Drezner
+  author_note: Members of the LangChain team, including LangChain's cofounder and CEO.
+  content_mode: article
+  source_ids:
+  - building-persistent-agents-65af496f
+  manuscript: editions/029/articles/building-persistent-agents.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: building-persistent-agents-65af496f
+    path: media/002.png
+    caption: A task ("Write this article") ends when done, while a goal ("Grow the blog's readership") loops through picking topics, drafting posts and replying to readers
+    alt_text: A task ("Write this article") ends when done, while a goal ("Grow the blog's readership") loops through picking topics, drafting posts and replying to readers
+    anchor: What makes an agent persistent
+    layout: evidence_band
+  - id: figure-2
+    source_id: building-persistent-agents-65af496f
+    path: media/003.png
+    caption: 'Before: one agent per sales account.'
+    alt_text: 'Before: one agent per sales account. After: one agent per motion, such as outbounding, sharing learnings across accounts'
+    anchor: What makes an agent persistent
+    layout: evidence_band
+  - id: figure-3
+    source_id: building-persistent-agents-65af496f
+    path: media/004.png
+    caption: 'Three trigger types for an always-on agent: real-world events, developer schedules, and agent schedules the agent sets itself'
+    alt_text: 'Three trigger types for an always-on agent: real-world events, developer schedules, and agent schedules the agent sets itself'
+    anchor: What makes an agent persistent
+    layout: evidence_band
+  # - id: figure-4
+  #   source_id: building-persistent-agents-65af496f
+  #   path: media/005.png
+  #   caption: 'Memory lifecycle: a seed fills memory files, the agent acts and gets feedback, and dreaming folds feedback, outcomes and discovery back into memory'
+  #   alt_text: 'Memory lifecycle: a seed fills memory files, the agent acts and gets feedback, and dreaming folds feedback, outcomes and discovery back into memory'
+  #   anchor: Improves over time
+  #   layout: evidence_band
+  # - id: figure-5
+  #   source_id: building-persistent-agents-65af496f
+  #   path: media/006.png
+  #   caption: 'Hospital analogy: the doctor maps to Deep Agents (harness), hospital operations to Agent Server (runtime), medical equipment to the agent environment, and the hospital to LangSmith Managed Agents'
+  #   alt_text: 'Hospital analogy: the doctor maps to Deep Agents (harness), hospital operations to Agent Server (runtime), medical equipment to the agent environment, and the hospital to LangSmith Managed Agents'
+  #   anchor: Designed behavior
+  #   layout: evidence_band
+  # - id: figure-6
+  #   source_id: building-persistent-agents-65af496f
+  #   path: media/007.png
+  #   caption: The Deep Agents harness assembles context just in time for goal-oriented, always-on, self-improving, multiplayer and multi-surface agents
+  #   alt_text: The Deep Agents harness assembles context just in time for goal-oriented, always-on, self-improving, multiplayer and multi-surface agents
+  #   anchor: The harness
+  #   layout: evidence_band
+  # - id: figure-7
+  #   source_id: building-persistent-agents-65af496f
+  #   path: media/008.png
+  #   caption: An agent starts an async subagent, stays free to answer the user, and replies with the result when the subagent reports back
+  #   alt_text: An agent starts an async subagent, stays free to answer the user, and replies with the result when the subagent reports back
+  #   anchor: The harness
+  #   layout: evidence_band
+  # - id: figure-8
+  #   source_id: building-persistent-agents-65af496f
+  #   path: media/009.png
+  #   caption: 'LangSmith Agent Server: events and clients reach the APIs, then queues and steering, then durable execution of the agent harness with state, memory and streaming'
+  #   alt_text: 'LangSmith Agent Server: events and clients reach the APIs, then queues and steering, then durable execution of the agent harness with state, memory and streaming'
+  #   anchor: The runtime
+  #   layout: evidence_band
+  # - id: figure-9
+  #   source_id: building-persistent-agents-65af496f
+  #   path: media/010.png
+  #   caption: 'Double-texting strategies for a new message during a run: reject, enqueue (the default), interrupt, rollback and steer'
+  #   alt_text: 'Double-texting strategies for a new message during a run: reject, enqueue (the default), interrupt, rollback and steer'
+  #   anchor: The runtime
+  #   layout: evidence_band
+  # - id: figure-10
+  #   source_id: building-persistent-agents-65af496f
+  #   path: media/011.png
+  #   caption: 'Durable execution: after a worker crashes, a second worker resumes from the last checkpoint and waits for approval without holding compute'
+  #   alt_text: 'Durable execution: after a worker crashes, a second worker resumes from the last checkpoint and waits for approval without holding compute'
+  #   anchor: The runtime
+  #   layout: evidence_band
+  # - id: figure-11
+  #   source_id: building-persistent-agents-65af496f
+  #   path: media/012.png
+  #   caption: LangSmith Managed Agents wraps Agent Server and Deep Agents with channels, managed memory, connections, sandboxes, and models and tools
+  #   alt_text: LangSmith Managed Agents wraps Agent Server and Deep Agents with channels, managed memory, connections, sandboxes, and models and tools
+  #   anchor: LangSmith Managed Agents
+  #   layout: evidence_band
+  # - id: figure-12
+  #   source_id: building-persistent-agents-65af496f
+  #   path: media/013.png
+  #   caption: Agent-written code runs in an isolated sandbox seeded from a snapshot, with a credential proxy adding credentials to outbound requests
+  #   alt_text: Agent-written code runs in an isolated sandbox seeded from a snapshot, with a credential proxy adding credentials to outbound requests
+  #   anchor: LangSmith Managed Agents
+  #   layout: evidence_band
+  # - id: figure-13
+  #   source_id: building-persistent-agents-65af496f
+  #   path: media/014.png
+  #   caption: 'Improvement loop: production runs produce traces, evals score them, and Chat, Insights and Engine turn them into validated fixes for the harness'
+  #   alt_text: 'Improvement loop: production runs produce traces, evals score them, and Chat, Insights and Engine turn them into validated fixes for the harness'
+  #   anchor: Observed behavior
+  #   layout: evidence_band
+  # - id: figure-14
+  #   source_id: building-persistent-agents-65af496f
+  #   path: media/015.png
+  #   caption: 'Governance: agent registry, policies and a kill switch govern identity, routed through LLM Gateway, Tool Gateway and sandbox egress, with every call logged'
+  #   alt_text: 'Governance: agent registry, policies and a kill switch govern identity, routed through LLM Gateway, Tool Gateway and sandbox egress, with every call logged'
+  #   anchor: Governed behavior
+  #   layout: evidence_band
+  # - id: figure-15
+  #   source_id: building-persistent-agents-65af496f
+  #   path: media/016.png
+  #   caption: User requests run with the user's credentials and act as the user; background tasks run with the agent's own credentials
+  #   alt_text: User requests run with the user's credentials and act as the user; background tasks run with the agent's own credentials
+  #   anchor: Verify who an agent is acting for
+  #   layout: evidence_band
+  opener_art:
+    path: editions/029/art/picks/opener-persistent-night-watering-v2.jpg
+    alt_text: 'Pedro and Flopaz doze on cushions at dusk while Maro keeps watering the seedlings beside an alarm clock.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/029/art/picks/tail-persistent-bedtime-notes-v2.jpg
+- id: how-anthropic-s-engineers-turn-ideas-into-ai-age
+  title: How Anthropic's engineers turn ideas into AI agents
+  short_title: turn ideas into AI agents
+  display_emphasis: AI agents
+  opener_variant: stepped_title
+  author: Abby Sticha
+  author_note: Member of Anthropic's forward deployed engineering team.
+  content_mode: article
+  source_ids:
+  - how-anthropic-s-engineers-turn-ideas-into-ai-age-ef0258c6
+  manuscript: editions/029/articles/how-anthropic-s-engineers-turn-ideas-into-ai-age.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: how-anthropic-s-engineers-turn-ideas-into-ai-age-ef0258c6
+    path: media/001.png
+    caption: The build loop of 13 steps, with a use case moving through it and out to Sustain.
+    alt_text: The build loop of 13 steps, with a use case moving through it and out to Sustain. Each new use case starts again at Step 1 on the same platform.
+    anchor: __opener__
+    layout: compact_band
+  - id: figure-2
+    source_id: how-anthropic-s-engineers-turn-ideas-into-ai-age-ef0258c6
+    path: media/002.png
+    caption: 'The two prioritization checkpoints: a candidate use case passes the agent-shaped checkpoint and the readiness checkpoint to Build, or routes to Delay, Redirect or Backlog'
+    alt_text: 'The two prioritization checkpoints: a candidate use case passes the agent-shaped checkpoint and the readiness checkpoint to Build, or routes to Delay, Redirect or Backlog'
+    anchor: Prioritize
+    layout: evidence_band
+  - id: figure-3
+    source_id: how-anthropic-s-engineers-turn-ideas-into-ai-age-ef0258c6
+    path: media/003.png
+    caption: Deterministic workflow versus high-judgment agent
+    alt_text: Deterministic workflow versus high-judgment agent
+    anchor: Prioritize
+    layout: evidence_band
+  # - id: figure-4
+  #   source_id: how-anthropic-s-engineers-turn-ideas-into-ai-age-ef0258c6
+  #   path: media/004.png
+  #   caption: Technical fit and commercial fit grid
+  #   alt_text: Technical fit and commercial fit grid
+  #   anchor: 'Checkpoint: is this use case agent-shaped?'
+  #   layout: evidence_band
+  # - id: figure-5
+  #   source_id: how-anthropic-s-engineers-turn-ideas-into-ai-age-ef0258c6
+  #   path: media/005.png
+  #   caption: A bar set after the results keeps moving, while a bar agreed at design time turns go-live into a go/no-go decision
+  #   alt_text: A bar set after the results keeps moving, while a bar agreed at design time turns go-live into a go/no-go decision
+  #   anchor: 05 Design the acceptance criteria
+  #   layout: evidence_band
+  # - id: figure-6
+  #   source_id: how-anthropic-s-engineers-turn-ideas-into-ai-age-ef0258c6
+  #   path: media/006.png
+  #   caption: The hillclimb loop of four steps, next to versioned releases rising toward the acceptance bar
+  #   alt_text: The hillclimb loop of four steps, next to versioned releases rising toward the acceptance bar
+  #   anchor: 08 Hillclimb on the evals
+  #   layout: evidence_band
+  opener_art:
+    path: editions/029/art/picks/opener-agents-bar-set-first-v2.jpg
+    alt_text: 'Flopaz checks a high-jump bar with a spirit level while Maro steadies a post and Pedro crouches ready to run.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/029/art/picks/tail-agents-hill-steps-v1.jpg
+- id: introducing-agent-tokenomics-framework-govern-an
+  title: 'Introducing Agent Tokenomics Framework: govern and optimize agentic AI costs on Amazon Bedrock AgentCore'
+  short_title: Agent Tokenomics Framework
+  display_emphasis: Agent Tokenomics
+  opener_variant: stepped_title
+  author: Dhammika Sriyananda, Rajdeep Banerjee, Ray Strickland
+  author_note: Work at AWS, where they build the open source Agent Tokenomics Framework.
+  content_mode: article
+  source_ids:
+  - introducing-agent-tokenomics-framework-govern-an-e602ba60
+  manuscript: editions/029/articles/introducing-agent-tokenomics-framework-govern-an.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  # - id: figure-1
+  #   source_id: introducing-agent-tokenomics-framework-govern-an-e602ba60
+  #   path: media/001.png
+  #   caption: Diagram showing the statement "My agent costs too much and sometimes spikes" branching into three questions.
+  #   alt_text: 'Diagram showing the statement "My agent costs too much and sometimes spikes" branching into three questions. "What do I fix first?" leads to Optimization: spend fewer tokens on the typical run. "How do I keep it within limits?" leads to Governance: cap the outlier run before it blows the budget. "How do I prove it worked?" leads to Observability: see cost in dollars, prove the win.'
+  #   anchor: __opener__
+  #   layout: compact_band
+  - id: figure-2
+    source_id: introducing-agent-tokenomics-framework-govern-an-e602ba60
+    path: media/002.png
+    caption: The application plane sends usage events through EventBridge to the Tokenomics Control Plane, which sets the plans and flags the agents enforce.
+    alt_text: The application plane sends usage events through EventBridge to the Tokenomics Control Plane, which sets the plans and flags the agents enforce.
+    anchor: __opener__
+    layout: evidence_band
+  - id: figure-3
+    source_id: introducing-agent-tokenomics-framework-govern-an-e602ba60
+    path: media/003.png
+    caption: The chat UI calls a supervisor agent on AgentCore Runtime, which delegates to order and knowledge agents using Amazon Bedrock and AgentCore Memory.
+    alt_text: The chat UI calls a supervisor agent on AgentCore Runtime, which delegates to order and knowledge agents using Amazon Bedrock and AgentCore Memory.
+    anchor: __opener__
+    layout: evidence_band
+  # - id: figure-4
+  #   source_id: introducing-agent-tokenomics-framework-govern-an-e602ba60
+  #   path: media/004.png
+  #   caption: The admin UI calls a control plane API, backed by DynamoDB tables for metrics, benchmarks, usage plans, and flags.
+  #   alt_text: The admin UI calls a control plane API, backed by DynamoDB tables for metrics, benchmarks, usage plans, and flags.
+  #   anchor: __opener__
+  #   layout: evidence_band
+  # - id: figure-5
+  #   source_id: introducing-agent-tokenomics-framework-govern-an-e602ba60
+  #   path: media/005.png
+  #   caption: Agents publish usage events to Amazon EventBridge, and a Lambda metrics consumer writes them to the Metrics table.
+  #   alt_text: Agents publish usage events to Amazon EventBridge, and a Lambda metrics consumer writes them to the Metrics table.
+  #   anchor: __opener__
+  #   layout: evidence_band
+  # - id: figure-6
+  #   source_id: introducing-agent-tokenomics-framework-govern-an-e602ba60
+  #   path: media/006.png
+  #   caption: The Tokenomics Advisor agent on AgentCore Runtime reads metrics, plans, and flags, and uses Amazon Bedrock and the Advisor knowledge base.
+  #   alt_text: The Tokenomics Advisor agent on AgentCore Runtime reads metrics, plans, and flags, and uses Amazon Bedrock and the Advisor knowledge base.
+  #   anchor: __opener__
+  #   layout: evidence_band
+  opener_art:
+    path: editions/029/art/picks/opener-tokenomics-marble-jar-line-v2.jpg
+    alt_text: 'Maro drops one more marble into a jar marked with a red line while Flopaz holds up a hand to stop, and Pedro counts on an abacus.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/029/art/picks/tail-tokenomics-share-a-bowl-v1.jpg
+- id: workload-authorization-grant-an-open-standard-fo
+  title: 'Workload Authorization Grant: an open standard for secure agent access'
+  short_title: Workload Authorization Grant
+  display_emphasis: Workload Authorization Grant
+  opener_variant: stepped_title
+  author: Anthropic
+  author_note: Builds the Claude AI models and products, including Claude Code and Claude Managed Agents.
+  content_mode: article
+  source_ids:
+  - workload-authorization-grant-an-open-standard-fo-407ecc61
+  manuscript: editions/029/articles/workload-authorization-grant-an-open-standard-fo.md
+  # figures: the first three source images, captioned from their alt text, the rest commented out; three at most. layout is one of
+  # evidence_band, evidence_band_prose, adaptive_band, compact_band, column_plate, landscape_plate, full_band, rotated_plate;
+  # render enlarges small-text figures itself unless the row sets fit: keep, and tone: auto|keep|invert controls dark-image inversion.
+  figures:
+  - id: figure-1
+    source_id: workload-authorization-grant-an-open-standard-fo-407ecc61
+    path: media/001.png
+    caption: 'The agent platform signs and issues each agent its own WAG; the agent presents it to an auth server (its own or an IdP) for an access token, then calls the MCP server or API with that token.'
+    alt_text: 'The agent platform signs and issues each agent its own WAG; the agent presents it to an auth server (its own or an IdP) for an access token, then calls the MCP server or API with that token.'
+    anchor: The trouble with shared keys
+    layout: evidence_band
+  opener_art:
+    path: editions/029/art/picks/opener-wag-retire-shared-key-v1.jpg
+    alt_text: 'Pedro hangs a big brass key on a gatepost while Flopaz fastens a red wristband on Maro''s raised arm.'
+    credit: Illustration generated for this edition.
+  tail_art_path: editions/029/art/picks/tail-wag-through-the-gate-v1.jpg
+tail_art_fit: contain
+closing_plates:
+- title: 'Too Many Floaties'
+  art_path: editions/029/art/picks/closing-too-many-floaties-v1.jpg
+- title: 'Pay by the Noodle'
+  art_path: editions/029/art/picks/closing-pay-by-the-noodle-v1.jpg
+- title: 'The Next Piece'
+  art_path: editions/029/art/picks/closing-next-piece-v1.jpg
+- title: 'Until It Matches'
+  art_path: editions/029/art/picks/closing-throw-until-it-matches-v1.jpg
+- title: 'Brake Chute'
+  art_path: editions/029/art/picks/closing-brake-chute-v1.jpg
+- title: 'A Door Each'
+  art_path: editions/029/art/picks/closing-a-door-each-v1.jpg
+- title: 'Same Stamp Everywhere'
+  art_path: editions/029/art/picks/closing-same-stamp-everywhere-v1.jpg
