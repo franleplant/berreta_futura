@@ -24,6 +24,7 @@ pub mod print_cmd;
 pub mod produce;
 pub mod publish;
 pub mod render;
+pub mod scenes;
 pub mod site;
 pub mod sourcecodes;
 pub mod translate;

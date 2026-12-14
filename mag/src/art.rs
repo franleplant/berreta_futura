@@ -149,6 +149,8 @@ struct Brief {
     alt_text: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     credit: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    motifs: Vec<String>,
 
     #[serde(default, skip_serializing_if = "Option::is_none")]
     cast_references: Option<Vec<String>>,
@@ -364,31 +366,6 @@ fn approved_covers(edition_dir: &Path) -> Vec<(String, String)> {
         .collect()
 }
 
-fn past_plates(edition_dir: &Path) -> Vec<String> {
-    let Some(root) = edition_dir.parent() else {
-        return Vec::new();
-    };
-    let mut dirs: Vec<PathBuf> = fs::read_dir(root)
-        .map(|entries| entries.filter_map(|e| e.ok().map(|e| e.path())).collect())
-        .unwrap_or_default();
-    dirs.sort();
-    dirs.iter()
-        .filter(|dir| dir.as_path() != edition_dir)
-        .filter_map(|dir| {
-            serde_norway::from_str::<serde_norway::Value>(&read(&dir.join("edition.yaml")).ok()?)
-                .ok()
-        })
-        .flat_map(|spec| {
-            spec["closing_plates"]
-                .as_sequence()
-                .into_iter()
-                .flatten()
-                .filter_map(|p| p["title"].as_str().map(str::to_string))
-                .collect::<Vec<_>>()
-        })
-        .collect()
-}
-
 const ENDPAPER_STRUCTURES: [&str; 22] = [
     "toile",
     "damask",
@@ -510,9 +487,56 @@ fn endpaper_repeats(briefs: &[Brief], banned: &[String]) -> Result<()> {
     Ok(())
 }
 
+const MIN_MOTIFS: usize = 3;
+
+fn kept(
+    scene: &crate::scenes::Scene,
+    articles: Option<&[String]>,
+    only: Option<&[ArtPurpose]>,
+) -> bool {
+    let plate = scene.slot == "closing";
+    match (articles, only) {
+        (Some(ids), _) => !ids.contains(&scene.slot),
+        (None, Some(purposes)) => purposes.iter().all(|p| match p {
+            ArtPurpose::Closing => !plate,
+            ArtPurpose::Opener | ArtPurpose::Tail => plate,
+            _ => true,
+        }),
+        (None, None) => false,
+    }
+}
+
 struct Past {
     covers: Vec<(String, String)>,
-    plates: Vec<String>,
+    scenes: Vec<crate::scenes::Scene>,
+}
+
+fn refuse_repeats(briefs: &[Brief], past: &[crate::scenes::Scene], label: &str) -> Result<()> {
+    let mut seen = past.to_vec();
+    let mut misses = Vec::new();
+    for b in briefs.iter().filter(|b| !b.motifs.is_empty()) {
+        if let Some((scene, shared)) = crate::scenes::repeat(&b.motifs, &seen) {
+            misses.push(format!(
+                "'{}' repeats \"{}\" ({}) through {}",
+                b.id,
+                scene.scene,
+                scene.pick,
+                shared.join(", ")
+            ));
+        }
+        seen.push(crate::scenes::Scene {
+            pick: b.id.clone(),
+            slot: String::new(),
+            scene: b.subject.clone().unwrap_or_default(),
+            motifs: b.motifs.clone(),
+        });
+    }
+    ensure!(
+        misses.is_empty(),
+        "{label}: art must be new; these briefs repeat a scene already drawn (change the centrepiece and setting): {}",
+        misses.join("; ")
+    );
+    Ok(())
 }
 
 fn cast_section(cast: &[CastMember]) -> String {
@@ -639,13 +663,10 @@ fn build_brief_prompt(
     if covers_in_scope {
         out += &approved_section(&past.covers);
     }
-    if articles.is_none()
-        && only.is_none_or(|p| p.contains(&ArtPurpose::Closing))
-        && !past.plates.is_empty()
-    {
+    if !past.scenes.is_empty() {
         out += &produce::section(
-            "closing plates already printed in past editions (never repeat their idea, setting, or action)",
-            &past.plates.join("\n"),
+            "interior art already printed in past editions (every opener, tail, and closing plate must be new: never repeat one of these ideas, centrepiece props, settings, or actions)",
+            &crate::scenes::listing(&past.scenes),
         );
     }
     if let Some(note) = note {
@@ -714,7 +735,12 @@ fn build_brief_prompt(
          - `alt_text`: for `opener`, `tail`, and `closing` briefs, the alt \
            text approval will copy into edition.yaml\n\
          - `credit`: for interior briefs, the credit line approval will copy \
-           into edition.yaml\n";
+           into edition.yaml\n\
+         - `motifs`: for interior briefs, a list of 3 to 5 short concrete \
+           nouns naming what the picture is built from, the centrepiece prop or \
+           action first, then the setting and the other key props (for example \
+           [paper boat, gutter stream, rain boots]); none may repeat the past \
+           art listed above\n";
     Ok(out)
 }
 
@@ -771,6 +797,14 @@ fn extract_briefs(reply: &str, label: &str, allowed: &[ArtPurpose]) -> Result<Ve
         let alt = b.alt_text.as_deref().unwrap_or("").trim();
         if !matches!(purpose, ArtPurpose::Cover | ArtPurpose::Endpaper) && alt.is_empty() {
             bail!("{label}: {purpose} brief '{}' needs alt_text", b.id);
+        }
+        if !matches!(purpose, ArtPurpose::Cover | ArtPurpose::Endpaper)
+            && b.motifs.iter().filter(|m| !m.trim().is_empty()).count() < MIN_MOTIFS
+        {
+            bail!(
+                "{label}: {purpose} brief '{}' needs at least {MIN_MOTIFS} motifs, centrepiece first",
+                b.id
+            );
         }
     }
     Ok(doc.briefs)
@@ -2255,6 +2289,7 @@ pub fn cast_sheet_run(args: &CastSheetArgs) -> Result<i32> {
         composition: None,
         alt_text: None,
         credit: None,
+        motifs: Vec::new(),
         cast_references: if refs.is_empty() { None } else { Some(refs) },
     };
     let briefs = vec![brief];
@@ -2954,6 +2989,12 @@ fn run_round(opts: &ArtRun) -> Result<i32> {
     let only_articles = parse_only_articles(articles, only_purposes.is_some(), &edition_yaml_text)?;
 
     let caller = Caller::new(&round_dir);
+    let mut past_scenes = crate::scenes::past(&edition_dir);
+    past_scenes.extend(
+        crate::scenes::of_edition(&edition_dir)
+            .into_iter()
+            .filter(|s| kept(s, only_articles.as_deref(), only_purposes.as_deref())),
+    );
     let prompt = build_brief_prompt(
         &edition_yaml_text,
         candidates,
@@ -2962,7 +3003,7 @@ fn run_round(opts: &ArtRun) -> Result<i32> {
         &rejected,
         &Past {
             covers: approved_covers(&edition_dir),
-            plates: past_plates(&edition_dir),
+            scenes: past_scenes.clone(),
         },
         note,
     )?;
@@ -2980,6 +3021,7 @@ fn run_round(opts: &ArtRun) -> Result<i32> {
             label,
         )?;
         validate_cast_named(&briefs, &cast, label)?;
+        refuse_repeats(&briefs, &past_scenes, label)?;
         Ok(briefs)
     })?;
 
@@ -3141,6 +3183,7 @@ fn card_round(opts: &ArtRun, edition_dir: &Path, edition_label: &str) -> Result<
                 composition: None,
                 alt_text: Some(format!("Card art for {}: {}", card.name, brief.trim())),
                 credit: Some("Illustration generated for this edition.".into()),
+                motifs: Vec::new(),
                 cast_references: None,
             });
         }
@@ -3397,7 +3440,7 @@ mod tests {
         )
         .unwrap();
         let briefs = extract_briefs(
-            &yaml_reply("briefs:\n- id: tail-a\n  purpose: tail\n  article_id: a\n  prompt: p\n  alt_text: x\n- id: tail-b\n  purpose: tail\n  article_id: b\n  prompt: q\n  alt_text: y\n"),
+            &yaml_reply("briefs:\n- id: tail-a\n  purpose: tail\n  article_id: a\n  prompt: p\n  alt_text: x\n  motifs: [gate, post, dog]\n- id: tail-b\n  purpose: tail\n  article_id: b\n  prompt: q\n  alt_text: y\n  motifs: [boat, pond, net]\n"),
             "t",
             SLOT_PURPOSES,
         )
@@ -3431,10 +3474,10 @@ mod tests {
             "briefs:\n\
              - id: cover-synthetic\n  purpose: cover\n  prompt: a cover\n\
              - id: opener-a\n  purpose: opener\n  article_id: a\n  prompt: p\n\
-             \x20 alt_text: a boy\n  credit: the editors\n\
+             \x20 alt_text: a boy\n  credit: the editors\n  motifs: [a, b, c]\n\
              - id: tail-a\n  purpose: tail\n  article_id: a\n  prompt: p\n\
-             \x20 alt_text: a robot\n\
-             - id: plate-one\n  purpose: closing\n  prompt: p\n  alt_text: a plate\n",
+             \x20 alt_text: a robot\n  motifs: [d, e, f]\n\
+             - id: plate-one\n  purpose: closing\n  prompt: p\n  alt_text: a plate\n  motifs: [g, h, i]\n",
         );
         let briefs = extract_briefs(&reply, "t", SLOT_PURPOSES).unwrap();
         assert_eq!(briefs.len(), 4);
@@ -3559,6 +3602,7 @@ mod tests {
             composition: None,
             alt_text: Some("alt".into()),
             credit: None,
+            motifs: Vec::new(),
             cast_references: None,
         };
         let (filename, cmd, env) =
@@ -3610,6 +3654,7 @@ mod tests {
             composition: None,
             alt_text: None,
             credit: None,
+            motifs: Vec::new(),
             cast_references: None,
         }
     }
@@ -4065,6 +4110,7 @@ mod tests {
             composition: None,
             alt_text: None,
             credit: None,
+            motifs: Vec::new(),
             cast_references: None,
         }];
         let path =

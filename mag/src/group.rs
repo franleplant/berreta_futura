@@ -92,10 +92,6 @@ fn describe(row: &Value) -> String {
     )
 }
 
-pub fn issue_count(pieces: usize) -> usize {
-    pieces.div_ceil(MAX_PIECES).max(1)
-}
-
 pub fn parse_grouping(
     reply: &str,
     ids: &[String],
@@ -130,13 +126,6 @@ pub fn parse_grouping(
         missing.is_empty(),
         "these pieces are in no issue: {}",
         missing.join(", ")
-    );
-    ensure!(
-        g.issues.len() == issue_count(ids.len()),
-        "{} issues; {} pieces make exactly {} (as few as fit {MAX_PIECES} pieces each)",
-        g.issues.len(),
-        ids.len(),
-        issue_count(ids.len())
     );
     let features = |list: &[String]| list.iter().filter(|a| !briefs.contains(*a)).count();
     let floor = MIN_PIECES.min(features(ids));
@@ -209,8 +198,7 @@ pub fn run(args: &GroupArgs) -> Result<i32> {
     );
     let template = read(&prompts_path("group.md"))?
         .replace("{min}", &MIN_PIECES.to_string())
-        .replace("{max}", &MAX_PIECES.to_string())
-        .replace("{count}", &issue_count(ids.len()).to_string());
+        .replace("{max}", &MAX_PIECES.to_string());
     let prompt = format!(
         "{template}\n{}",
         rows.iter().map(describe).collect::<String>()
@@ -270,10 +258,17 @@ mod tests {
         assert!(parse_grouping(&json(small, big), &ids, &none).is_err());
         let one = serde_json::json!({"issues": [{"theme": "A", "articles": ids}]}).to_string();
         assert!(parse_grouping(&one, &ids, &none).is_err());
-        let (x, rest) = ids.split_at(MIN_PIECES);
-        let (y, z) = rest.split_at(1);
-        let three = serde_json::json!({"issues": [{"theme": "A", "articles": x}, {"theme": "B", "articles": y}, {"theme": "C", "articles": z}]}).to_string();
-        assert!(parse_grouping(&three, &ids, &none).is_err());
+        let many: Vec<String> = (1..=3 * MIN_PIECES).map(|n| format!("q{n}")).collect();
+        let thirds: Vec<&[String]> = many.chunks(MIN_PIECES).collect();
+        let three = serde_json::json!({"issues": [{"theme": "A", "articles": thirds[0]}, {"theme": "B", "articles": thirds[1]}, {"theme": "C", "articles": thirds[2]}]}).to_string();
+        assert_eq!(parse_grouping(&three, &many, &none).unwrap().len(), 3);
+        let (left, right) = many.split_at(many.len() / 2);
+        assert_eq!(
+            parse_grouping(&json(left, right), &many, &none)
+                .unwrap()
+                .len(),
+            2
+        );
         let briefs: HashSet<String> = [a[0].clone()].into();
         assert!(parse_grouping(&json(a, b), &ids, &briefs).is_err());
     }

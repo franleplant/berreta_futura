@@ -1827,26 +1827,44 @@
 
 #let BRIEF-PAGE-CAP = 2
 
-#let BRIEF-QR = 44pt
+#let BRIEF-QR = 32pt
 
-#let brief-head(kicker: none, title: none, byline: none, code: none) = block(width: 100%, above: 0pt, below: 16pt, grid(
+#let BRIEF-PINS = (
+  (fill: rgb(250, 234, 227), tape: SIGNAL-ORANGE, angle: -1.1deg),
+  (fill: rgb(234, 237, 238), tape: STONE, angle: 0.9deg),
+  (fill: rgb(249, 243, 226), tape: RUBRIC, angle: -0.7deg),
+  (fill: PALE-VIOLET, tape: COOL-GRAY, angle: 1.2deg),
+)
+
+#let brief-count = counter("brief-count")
+
+#let last-kind = state("last-kind", none)
+
+#let pinned(body) = context {
+  let pin = BRIEF-PINS.at(calc.rem(brief-count.get().first(), BRIEF-PINS.len()))
+  rotate(pin.angle, reflow: true, block(width: 100%, fill: pin.fill, inset: (x: 12pt, top: 14pt, bottom: 13pt), breakable: false, {
+    place(top + right, dx: -50pt, dy: -20pt, rect(width: 56pt, height: 13pt, fill: pin.tape.transparentize(45%)))
+    set text(size: 9.8pt)
+    body
+  }))
+}
+
+#let brief-head(kicker: none, title: none, byline: none, code: none) = block(width: 100%, above: 0pt, below: 8pt, grid(
   columns: (1fr, auto),
-  column-gutter: 12pt,
+  column-gutter: 10pt,
   align: (left + top, right + top),
   {
-    set par(leading: 0.45em, spacing: 0pt, justify: false, first-line-indent: 0pt)
+    set par(leading: 0.4em, spacing: 0pt, justify: false, first-line-indent: 0pt)
     small-caps(kicker, tracking: 0.12em)
-    v(12pt)
-    layout(room => {
-      let set-title(size) = text(font: SERIF, size: size, weight: 600, fill: INK, top-edge: "cap-height", bottom-edge: "baseline", hyphenate: false, title)
-      let fits(size) = measure(block(width: room.width, set-title(size))).height <= size * 2.2
-      let size = range(36, 27, step: -1).map(n => n * 0.5pt).find(fits)
-      block(bookmark(1, title) + set-title(if size == none { 14pt } else { size }))
+    v(7pt)
+    block(spacing: 0pt, {
+      set par(leading: 0.32em)
+      bookmark(1, title) + text(font: SERIF, size: 14pt, weight: 600, fill: INK, hyphenate: false, title)
     })
-    v(16pt)
+    v(14pt)
     byline-text(byline)
   },
-  if code != none { move(dy: -4pt, box(width: BRIEF-QR, height: BRIEF-QR, qr-symbol(code, side: BRIEF-QR))) },
+  if code != none { box(width: BRIEF-QR, height: BRIEF-QR, qr-symbol(code, side: BRIEF-QR)) },
 ))
 
 #let page-cap(id, kind) = context {
@@ -1871,7 +1889,8 @@
   titles: none,
   body,
 ) = {
-  pagebreak(weak: true)
+  context if kind != "brief" or last-kind.get() != "brief" { pagebreak(weak: true) } else { v(34pt, weak: true) }
+  last-kind.update(kind)
   figure-counter.update(0)
   let plate = figure-layouts.any(l => l.starts-with("landscape_plate"))
   let after = if kind == "original_editorial" {
@@ -1889,7 +1908,7 @@
     if opener == ILLUSTRATED {
       opener-parts.update(_ => ((tag: "art", body: art), (tag: "titles", body: titles)))
     }
-    body
+    if kind == "brief" { pinned(body); brief-count.step() } else { body }
     flow-mark("end", none, _ => none)
     [#metadata(id)<mag-piece-end>]
   })
