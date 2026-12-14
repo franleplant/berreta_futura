@@ -220,10 +220,10 @@ articles:
     anchor: All of this changed in 2026
     layout: evidence_band
   opener_art:
-    path: editions/030/art/picks/opener-tla-maze-walk-v1.jpg
-    alt_text: 'Pedro and Flopaz watch from crates as Maro, having walked every path of a hedge maze in footprints, points to the one spot the sunlight finds.'
+    path: editions/030/art/picks/opener-tla-paper-dancers-v2.jpg
+    alt_text: 'Maro slides two paper cut-out dancers across a shoebox stage and stops at the step where they collide, while Pedro and Flopaz freeze mid-rehearsal to look.'
     credit: Illustration generated for this edition.
-  tail_art_path: editions/030/art/picks/tail-tla-star-pinned-v2.jpg
+  tail_art_path: editions/030/art/picks/tail-tla-waltz-spotlight-v1.jpg
 - id: why-simple-theorems-are-enough-for-real-software
   title: Why simple theorems are enough for real software
   short_title: simple theorems are enough
@@ -270,10 +270,10 @@ articles:
   - rust-djinn-you-should-specify-your-code-unambigu-631645b6
   manuscript: editions/030/articles/rust-djinn-you-should-specify-your-code-unambigu.md
   opener_art:
-    path: editions/030/art/picks/opener-djinn-exact-drawing-v1.jpg
-    alt_text: 'Maro rises from a teapot holding a toy boat that matches Flopaz''s drawing exactly while Pedro points at it in delight.'
+    path: editions/030/art/picks/opener-djinn-giant-sandwich-v1.jpg
+    alt_text: 'Maro proudly presents a sandwich as tall as Pedro, who gapes, while Flopaz holds up a card showing the ordinary sandwich that was meant.'
     credit: Illustration generated for this edition.
-  tail_art_path: editions/030/art/picks/tail-djinn-pond-launch-v2.jpg
+  tail_art_path: editions/030/art/picks/tail-djinn-flag-garland-v2.jpg
 - id: the-last-human-release-of-sqlite
   title: The Last Human Release of SQLite
   short_title: The Last Human Release of SQLite
@@ -375,10 +375,10 @@ articles:
   - good-writing-with-or-without-an-agent-e4c1c3dc
   manuscript: editions/030/articles/good-writing-with-or-without-an-agent.md
   opener_art:
-    path: editions/030/art/picks/opener-writing-trim-strip-v1.jpg
-    alt_text: 'Pedro holds up a long paper strip while Flopaz snips it short with scissors and Maro collects the cut loops in a basket.'
+    path: editions/030/art/picks/opener-writing-masks-v2.jpg
+    alt_text: 'Maro offers Pedro a stack of identical smiling masks while Flopaz lifts one off his face so his own expression shows as he reads aloud.'
     credit: Illustration generated for this edition.
-  tail_art_path: editions/030/art/picks/tail-writing-paper-plane-v1.jpg
+  tail_art_path: editions/030/art/picks/tail-writing-stoop-reading-v1.jpg
 - id: attention-really-is-all-you-need
   title: Attention (Really) Is All You Need
   short_title: Attention (Really) Is All You Need
@@ -451,10 +451,10 @@ articles:
   - the-two-frontiers-of-intelligence-bc7858bf
   manuscript: editions/030/articles/the-two-frontiers-of-intelligence.md
   opener_art:
-    path: editions/030/art/picks/opener-two-frontiers-hilltop-fork-v2.jpg
-    alt_text: 'At a fork in a hilltop path, Pedro looks through a telescope toward a distant peak, Maro holds up two arrow signs pointing different ways, and Flopaz points toward a village down the other path.'
+    path: editions/030/art/picks/opener-two-frontiers-high-and-wide-v2.jpg
+    alt_text: 'Pedro marks how high Maro can leap on a wall while Flopaz spreads coloured pins across a wall map beside them.'
     credit: Illustration generated for this edition.
-  tail_art_path: editions/030/art/picks/tail-two-frontiers-seesaw-v2.jpg
+  tail_art_path: editions/030/art/picks/tail-two-frontiers-pavement-mural-v1.jpg
 - id: inkling-2-mini-base
   title: Inkling 2 Mini Base
   short_title: Inkling 2 Mini Base
@@ -547,8 +547,8 @@ articles:
   manuscript: editions/030/articles/pretraining-data-can-play-a-large-role-in-misali.md
 tail_art_fit: contain
 closing_plates:
-- title: 'Dough, Doubled'
-  art_path: editions/030/art/picks/closing-rising-dough-v1.jpg
+- title: 'Rinse and Repeat'
+  art_path: editions/030/art/picks/closing-toy-car-wash-v1.jpg
 - title: 'Before the Flag'
   art_path: editions/030/art/picks/closing-finished-before-the-flag-v1.jpg
 - title: 'Exactly as Drawn'
@@ -559,5 +559,5 @@ closing_plates:
   art_path: editions/030/art/picks/closing-inside-the-lines-v1.jpg
 - title: 'Same Count, Sorted'
   art_path: editions/030/art/picks/closing-same-count-sorted-v1.jpg
-- title: 'Day Shift, Night Shift'
-  art_path: editions/030/art/picks/closing-split-sky-puzzle-v1.jpg
+- title: 'One Small Screw'
+  art_path: editions/030/art/picks/closing-giant-clock-tiny-fix-v1.jpg
