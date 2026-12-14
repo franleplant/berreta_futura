@@ -10,6 +10,7 @@ pub mod critic;
 mod curate;
 pub mod eval;
 pub mod gate;
+pub mod group;
 pub mod highlight;
 pub mod impose;
 pub mod model;

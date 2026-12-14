@@ -1,8 +1,8 @@
 use anyhow::Result;
 use clap::{Parser, Subcommand};
 use mag::{
-    anchors, art, book, capture, cards, gate, observe, plan_cmd, print_cmd, produce, publish,
-    render, site, sourcecodes, translate,
+    anchors, art, book, capture, cards, gate, group, observe, plan_cmd, print_cmd, produce,
+    publish, render, site, sourcecodes, translate,
 };
 use std::path::Path;
 use std::time::Instant;
@@ -23,6 +23,9 @@ enum Cmd {
     /// fidelity-gated model call, download media, update sources.md, and
     /// record it in the edition's plan.yaml (own row, or --article to join one)
     Capture(capture::CaptureArgs),
+    /// Pool the plan rows of the given editions and regroup them into themed issues through one
+    /// gated model call (every row placed once, issue sizes bounded); rewrites each plan.yaml
+    Group(group::GroupArgs),
     /// Standalone model cards: write a card from library sources, generate and pick its art, and lay out printable card sheets with the brand pattern back
     Cards(cards::CardsArgs),
     /// Side tool, not an edition step: ingest a whole book and distill the ideas a friend who read it would tell you, as an A5 PDF
@@ -69,6 +72,7 @@ fn cmd_meta(cmd: &Cmd) -> (&'static str, Option<String>) {
     match cmd {
         Cmd::Plan(a) => ("plan", Some(a.edition.clone())),
         Cmd::Capture(a) => ("capture", a.edition.clone()),
+        Cmd::Group(a) => ("group", a.editions.first().cloned()),
         Cmd::Cards(_) => ("cards", None),
         Cmd::Book(_) => ("book", None),
         Cmd::Print(_) => ("print", None),
@@ -114,6 +118,7 @@ fn dispatch(cmd: Cmd) -> Result<i32> {
     match cmd {
         Cmd::Plan(args) => plan_cmd::run(&args),
         Cmd::Capture(args) => capture::run(&args),
+        Cmd::Group(args) => group::run(&args),
         Cmd::Cards(args) => cards::run(&args),
         Cmd::Book(args) => book::run(&args),
         Cmd::Print(args) => print_cmd::run(&args),

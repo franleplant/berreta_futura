@@ -60,6 +60,7 @@ static ATTR_QUOTE: LazyLock<Regex> =
 static SUP_NUMBER_REF: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?is)<a\b[^>]*>\s*<sup>\s*\d+\s*</sup>\s*</a>|<sup>\s*\d+\s*</sup>").unwrap()
 });
+static CARET_NOTE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\^\d+:?").unwrap());
 static CAMEL_HUMP: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"([a-z])([A-Z])").unwrap());
 static FIGURE_BLOCK: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?is)<figure\b.*?</figure>").unwrap());
@@ -1184,6 +1185,7 @@ fn fidelity_gate(
 
 fn unlink(markdown: &str) -> String {
     let markdown = SUP_SUB_TAG.replace_all(markdown, "");
+    let markdown = CARET_NOTE.replace_all(&markdown, "");
     MD_LINK
         .replace_all(&markdown, |c: &regex::Captures| {
             c.get(1).or(c.get(2)).map_or("", |m| m.as_str()).to_string()
@@ -1939,6 +1941,11 @@ pub fn run(args: &CaptureArgs) -> Result<i32> {
             |e| format!("queued for {e}")
         )
     );
+    if let Some(e) = edition {
+        println!(
+            "  next: capture the rest of the batch into {e}, then mag group {e} (themed issues), then mag produce"
+        );
+    }
     Ok(0)
 }
 
@@ -2091,6 +2098,10 @@ mod tests {
         let text = page_text(&surface_hidden_text(html));
         assert!(text.contains("For everyone: try it."));
         assert!(text.contains("It is fast. Ana, CTO, Acme"));
+        let page = "<p>Spontaneous misalignment<sup>1</sup> is rare.</p><ol><li>By spontaneous we mean in-context.</li></ol>";
+        let reply =
+            "Spontaneous misalignment^1 is rare.\n\n^1: By spontaneous we mean in-context.\n";
+        assert!(fidelity_gate(reply, &page_text(&surface_hidden_text(page)), &[], &[]).is_ok());
     }
 
     #[test]

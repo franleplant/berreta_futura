@@ -326,9 +326,10 @@ pub fn run(args: &PlanArgs) -> Result<i32> {
         );
     }
     println!(
-        "{} covers {} source(s), each with a record and article; next: mag produce {}",
+        "{} covers {} source(s), each with a record and article; next: mag group {} for a batch, else mag produce {}",
         out_path.display(),
         ids.len(),
+        args.edition,
         out_path.display()
     );
     Ok(0)
