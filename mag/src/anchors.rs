@@ -266,7 +266,11 @@ pub(crate) fn reanchor(
     });
     let (mut edits, mut dropped) = (Vec::new(), Vec::new());
     for ((article, _, _, pending), answers) in jobs.into_iter().zip(results) {
-        for (figure, answer) in pending.iter().zip(answers?) {
+        let answers = answers.unwrap_or_else(|e| {
+            println!("  anchoring {} failed: {e:#}", article.id);
+            vec![None; pending.len()]
+        });
+        for (figure, answer) in pending.iter().zip(answers) {
             match answer {
                 Some(heading) => {
                     println!(
