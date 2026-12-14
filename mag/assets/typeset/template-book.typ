@@ -1642,6 +1642,8 @@
   },
 )
 
+#let last-kind = state("last-kind", none)
+
 #let END-MARK-DROP = 42pt
 #let END-MARK-LIFT = 20pt
 #let end-mark(body) = {
@@ -1656,7 +1658,7 @@
       let folio-top = PAGE-HEIGHT - FOLIO-BASELINE - FOLIO-SIZE
       let dy = calc.min(END-MARK-DROP, (folio-top - here().position().y + END-MARK-LIFT) / 2)
       place(top + left, dy: dy, [#metadata(none)<mag-end-baseline>])
-      place(top + left, dy: dy, box(width: 100%, align(center, ornament(size: 12pt))))
+      if last-kind.get() != "brief" { place(top + left, dy: dy, box(width: 100%, align(center, ornament(size: 12pt)))) }
     },
   )
 }
@@ -1838,15 +1840,13 @@
 
 #let brief-count = counter("brief-count")
 
-#let last-kind = state("last-kind", none)
-
 #let pinned(body) = context {
   let pin = BRIEF-PINS.at(calc.rem(brief-count.get().first(), BRIEF-PINS.len()))
-  rotate(pin.angle, reflow: true, block(width: 100%, fill: pin.fill, inset: (x: 12pt, top: 14pt, bottom: 13pt), breakable: false, {
+  pad(x: 0pt, rotate(pin.angle, reflow: true, block(width: 100%, fill: pin.fill, inset: (x: 12pt, top: 14pt, bottom: 19pt), breakable: false, {
     place(top + right, dx: -50pt, dy: -20pt, rect(width: 56pt, height: 13pt, fill: pin.tape.transparentize(45%)))
     set text(size: 9.8pt)
     body
-  }))
+  })))
 }
 
 #let brief-head(kicker: none, title: none, byline: none, code: none) = block(width: 100%, above: 0pt, below: 8pt, grid(
@@ -2071,14 +2071,16 @@
   scale(s * 100%, reflow: true, box(width: 128mm, height: 184mm, align(left, mc-card(card, art, mc-palette(card.lab, labs), if card.released != none { card.released } else { date }))))
 }))
 
-#let model-card-opener(kicker: none, title: none, card: none, art: none, labs: none, date: none) = {
+#let model-card-opener(kicker: none, title: none, card: none, art: none, labs: none, date: none, destination: none, code: none) = {
   block(width: 100%, height: PAGE-HEIGHT - MARGIN-TOP - MARGIN-BOTTOM, breakable: false, spacing: 0pt, {
     set par(leading: 0.3em, spacing: 0pt, justify: false)
-    align(center, {
+    let qr = if code == none { none } else { link(destination, box(width: OPENER-QR, height: OPENER-QR, qr-symbol(code))) }
+    let side = if qr == none { 0pt } else { OPENER-QR + 3mm }
+    grid(columns: (side, 1fr, side), align: (left, center + horizon, right + horizon), [], {
       text(font: SERIF, size: 8.4pt, fill: RUBRIC, tracking: 0.16em, features: ("c2sc", "smcp", "onum"), kicker)
       v(2mm)
       text(font: SERIF, size: 15pt, weight: 600, fill: INK, hyphenate: false, title)
-    })
+    }, qr)
     v(3mm)
     block(width: 100%, height: 1fr, mc-scaled(card, art, labs, date))
   })

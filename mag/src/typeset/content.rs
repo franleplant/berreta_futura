@@ -475,7 +475,7 @@ impl Writer<'_> {
                 "{ILLUSTRATED} requires a paragraph as the first manuscript block"
             )));
         }
-        let (mut out, trim) = match self.card_head(article, index) {
+        let (mut out, trim) = match self.card_head(article, index)? {
             Some(head) => (head, 0.0),
             None if article.content_mode == ContentMode::Brief => {
                 (self.brief_head(article, index)?, 0.0)
@@ -551,22 +551,33 @@ impl Writer<'_> {
         ))
     }
 
-    fn card_head(&self, article: &Article, index: usize) -> Option<String> {
-        let spread = article.cards.first()?;
-        let art = spread.art.as_ref()?;
+    fn card_head(&self, article: &Article, index: usize) -> Result<Option<String>> {
+        let Some((spread, art)) = article
+            .cards
+            .first()
+            .and_then(|spread| Some((spread, spread.art.as_ref()?)))
+        else {
+            return Ok(None);
+        };
         if crate::typeset::style::current() != crate::typeset::style::Style::Book {
-            return None;
+            return Ok(None);
         }
-        let card = serde_json::to_value(&spread.card).ok()?;
+        let Ok(card) = serde_json::to_value(&spread.card) else {
+            return Ok(None);
+        };
+        let (destination, code) = match &article.source_url {
+            Some(url) => (string_literal(url), source_code(article, url)?),
+            None => ("none".to_string(), "none".to_string()),
+        };
         let kicker = format!(
             "{} {index:02} / {}",
             self.ui("feature"),
             self.ui(article.content_mode.as_str())
         );
         let labs = crate::util::assets_dir().join("labs");
-        Some(format!(
+        Ok(Some(format!(
             "#piece(\n  id: {},\n  kind: {},\n  short-title: {},\n  source-ids: {},\n  figure-layouts: {},\n  opener: \"plain\",\n  art: none,\n  titles: none,\n)[\n\
-             #model-card-opener(kicker: {}, title: {}, card: {}, art: {}, labs: {}, date: {})\n",
+             #model-card-opener(kicker: {}, title: {}, card: {}, art: {}, labs: {}, date: {}, destination: {destination}, code: {code})\n",
             string_literal(&format!("article-{}", article.id)),
             string_literal(article.content_mode.as_str()),
             string_literal(&article.short_title),
@@ -587,7 +598,7 @@ impl Writer<'_> {
                 path_literal(&labs),
                 article.dateline.as_deref().map_or("none".to_string(), string_literal),
             )))
-            .collect::<String>())
+            .collect::<String>()))
     }
 
     fn article_head(

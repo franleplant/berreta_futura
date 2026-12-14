@@ -3,7 +3,7 @@ use mag::kind::detect_kind;
 use std::fs;
 use std::path::Path;
 
-const LABELS: [(&str, &str); 31] = [
+const LABELS: [(&str, &str); 30] = [
     ("clarifying-software-factories-d7b60e83", "think_piece"),
     (
         "introducing-the-open-factory-spec-an-open-specif-18fb9160",
@@ -89,7 +89,6 @@ const LABELS: [(&str, &str); 31] = [
         "swe-pretrain-solving-swe-bench-tasks-with-a-22-8-d188f174",
         "news",
     ),
-    ("inkling-2-mini-base-948589d0", "model_launch"),
     ("interpreting-inkling-2-mini-b6d3e80f", "news"),
     (
         "pretraining-data-can-play-a-large-role-in-misali-b63372ba",

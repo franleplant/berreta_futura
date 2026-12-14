@@ -19,10 +19,10 @@ from it. Name the one kind the page is, by what most of its words are spent on:
   Principles, definitions, and framings without those are a think piece; a
   specification or standard announced without showing how to adopt it is news.
 - `model_launch`: the lab that built a new AI model announcing its release as
-  something builders can call, run, or fine-tune, including an open-weights
-  base checkpoint, with what it can do, its benchmarks, price, or access. A research artifact released with weights that nobody
-  would prompt for their work, or a third party's note about someone else's
-  release, is not a launch.
+  something builders can call or run as an assistant, with what it can do,
+  its benchmarks, price, or access. A base checkpoint, a research artifact
+  released with weights that nobody would prompt for their work, or a third
+  party's note about someone else's release, is not a launch.
 - `think_piece`: an argument, explanation, or reflection: an essay, a
   framework for thinking, a definition of a category, a profile or interview,
   a popular account of a field, a forecast. It changes how the reader thinks
