@@ -1,0 +1,17 @@
+en:
+  pdf:
+    url: https://github.com/franleplant/berreta_futura/releases/download/issue-029/berreta-futura-029-en.pdf
+    bytes: 16653623
+    sha256: 664671977358e2d876137ba7179a189afbd2c8e378fbfb1894cfbcb9aaf79fbf
+  epub:
+    url: https://github.com/franleplant/berreta_futura/releases/download/issue-029/berreta-futura-029-en.epub
+    bytes: 6274981
+    sha256: 8885570005fb2d428097456548d58e28f8a9c31ca524baaa26df1bc1568c455a
+  mobi:
+    url: https://github.com/franleplant/berreta_futura/releases/download/issue-029/berreta-futura-029-en.mobi
+    bytes: 6897168
+    sha256: 056ab87e1e4937763f112b13aabf38a99b952a5499285f1d48a31b49fc7f13cd
+  booklet:
+    url: https://github.com/franleplant/berreta_futura/releases/download/issue-029/berreta-futura-029-en-a4-booklet.zip
+    bytes: 18591573
+    sha256: 06b5b663b4f255178a7fa5934d88cb6acd6a495bbe4ff58aec9cfc8bd19fc569
