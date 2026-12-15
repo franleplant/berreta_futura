@@ -107,6 +107,9 @@ pub fn page(
         .iter()
         .map(|line| format!("<li>{}</li>", prose(line)))
         .collect();
+    let process = super::html::front::label(language,
+        "We select articles from the people building the software. Pieces marked Verbatim keep the original wording. We use AI to help condense longer pieces and draw on multiple sources for guides. Follow the source links to read the originals.",
+        "Elegimos textos de quienes desarrollan el software. Los artículos marcados como Textual conservan la redacción original. Usamos IA para resumir textos extensos y consultamos varias fuentes para las guías. Los enlaces te llevan a las publicaciones originales.");
     let email = escape_html(&about.credits.email);
     Ok(Page {
         path: path(language),
@@ -115,12 +118,14 @@ pub fn page(
         description: educate_reader_quotes(lede),
         image: None,
         alternate: other.map(|o| (o.to_string(), path(o))),
+        schema: serde_json::json!({"@type":"AboutPage"}),
         layout: super::html::Layout::About,
         body: format!(
-            "<section class=\"section about\"><div>\n<p class=\"mono dot\">{}</p>\n<h1>{}</h1>\n<p class=\"lede\">{}</p>\n{paragraphs}<ul class=\"creed\">{creed}</ul>\n<p class=\"credits\">{} {} · <a href=\"mailto:{email}\">{email}</a> · <a href=\"../feed.xml\">RSS</a></p>\n</div>{art}</section>",
+            "<section class=\"section about\"><div>\n<p class=\"mono dot\">{}</p>\n<h1>{}</h1>\n<p class=\"lede\">{}</p>\n{paragraphs}<h2 class=\"kicker\">{}</h2><p>{process}</p><ul class=\"creed\">{creed}</ul>\n<p class=\"credits\">{} {} · <a href=\"mailto:{email}\">{email}</a> · <a href=\"../feed.xml\">RSS</a></p>\n</div>{art}</section>",
             label(language),
             escape_html(name),
             prose(lede),
+            super::html::front::label(language, "How we edit", "Cómo editamos"),
             made(language),
             escape_html(&about.credits.maker),
         ),

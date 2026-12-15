@@ -1,7 +1,12 @@
 # Berreta Futura
 
-Captures articles, rewrites them, and produces a printable A5 magazine plus a
-public web site. `mag`, a Rust CLI in `mag/`, runs the whole pipeline.
+[Berreta Futura](https://berreta.franleplant.com/) is a magazine about software and AI.
+[Read the archive](https://berreta.franleplant.com/archive/), explore the
+[reading guides](https://berreta.franleplant.com/guides/), or compare
+[AI model API pricing](https://berreta.franleplant.com/model-pricing/).
+
+The Rust CLI in `mag/` captures articles, edits them and produces a printable A5
+magazine, ebooks and the public website.
 
 ## Setup
 

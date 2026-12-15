@@ -25,6 +25,12 @@ TEXT = [
     "geist/Geist-Italic-Variable.ttf",
     "geist-mono/GeistMono-Regular.ttf",
 ]
+MAGAZINE = [
+    "archivo/ArchivoCondensed-Bold.ttf",
+    "ebgaramond/EBGaramond-Regular.ttf",
+    "ebgaramond/EBGaramond-SemiBold.ttf",
+    "ebgaramond/EBGaramond-Italic.ttf",
+]
 SYMBOLS = ["noto-sans-math/NotoSansMath-Regular.ttf"]
 EMOJI = "noto-emoji/NotoEmoji-Variable.ttf"
 FALLBACK = "inter/Inter-Regular.ttf"
@@ -92,6 +98,7 @@ def main() -> None:
         raise SystemExit(__doc__)
     OUT.mkdir(exist_ok=True)
     targets = [build(ROOT / name, LATIN + ARROWS_AND_SHAPES + BLOCKS) for name in TEXT]
+    targets += [build(ROOT / name, LATIN + GREEK + ARROWS_AND_SHAPES) for name in MAGAZINE]
     targets += [
         build(ROOT / name, GREEK + LETTERLIKE_AND_BRACKETS + ARROWS_AND_SHAPES) for name in SYMBOLS
     ]

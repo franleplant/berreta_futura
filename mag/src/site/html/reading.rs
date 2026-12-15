@@ -7,6 +7,46 @@ use super::{
 use crate::site::jacket_name;
 use anyhow::Result;
 
+#[derive(Default)]
+pub(super) struct Outline {
+    ids: std::collections::BTreeSet<String>,
+    headings: Vec<(usize, String)>,
+}
+
+impl Outline {
+    pub(super) fn add(&mut self, top: bool, position: usize, title: &str) -> String {
+        let slug = super::slugify(title);
+        let stem = if slug.is_empty() {
+            "section".to_string()
+        } else {
+            format!("section-{slug}")
+        };
+        let mut id = stem.clone();
+        let mut n = 1;
+        while !self.ids.insert(id.clone()) {
+            n += 1;
+            id = format!("{stem}-{n}");
+        }
+        if top {
+            self.headings.push((
+                position,
+                format!(r##"<li><a href="#{id}">{}</a></li>"##, escape_html(title)),
+            ));
+        }
+        id
+    }
+
+    pub(super) fn insert(self, blocks: &mut Vec<String>, lang: &str) {
+        if self.headings.len() < 3 {
+            return;
+        }
+        let position = self.headings[0].0;
+        let links: String = self.headings.into_iter().map(|(_, link)| link).collect();
+        let caption = label(lang, "In this article", "En este artículo");
+        blocks.insert(position,format!(r#"<details class="outline"><summary>{caption}</summary><nav aria-label="{caption}"><ol>{links}</ol></nav></details>"#));
+    }
+}
+
 pub(super) fn minutes(piece: &Piece) -> usize {
     piece_text(piece)
         .split_whitespace()
@@ -46,7 +86,7 @@ pub(super) fn article(ctx: &Ctx, issue: &Issued, index: usize) -> Result<String>
         });
     Ok(format!(
         r#"{toolbar}
-<article class="piece reading"><header class="article-head"><span class="mono">{kind} &nbsp; / &nbsp; {minutes} {read}</span>
+<article class="piece reading"><header class="article-head"><span class="mono">{kind} &nbsp; / &nbsp; {minutes} {read} &nbsp; / &nbsp; <time datetime="{iso}">{published}</time></span>
 <h1>{title}</h1>{credits}</header>
 {opener}
 <div class="prose">{content}
@@ -56,6 +96,8 @@ pub(super) fn article(ctx: &Ctx, issue: &Issued, index: usize) -> Result<String>
         toolbar = toolbar(issue),
         kind = prose(kind),
         minutes = minutes(piece),
+        iso = escape_html(&issue.edition.publication_date),
+        published = when(issue),
         title = prose(&piece.title),
         credits = credits(lang, piece),
         opener = opener(ctx, piece),
@@ -160,10 +202,12 @@ pub(super) fn issue_page(issue: &Issued, images: &Images) -> Page {
         path: path.clone(),
         language: lang.clone(),
         layout: Layout::Issue,
+        schema: super::metadata::issue(issue),
         title: format!(
-            "{}: {}",
+            "{} · {} · {}",
             issue.issue_label(),
-            educate_reader_quotes(&issue.edition.title)
+            educate_reader_quotes(&issue.edition.title),
+            issue.edition.publication_name
         ),
         description: issue.subtitle(),
         image: issue.cover_image(images),

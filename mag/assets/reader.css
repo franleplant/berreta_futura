@@ -116,3 +116,17 @@
   box-shadow: 0 2px 8px rgb(0 0 0 / 25%);
 }
 .share:hover { background: var(--red-text); }
+.related{max-width:664px;margin:0 auto 4rem;border-top:1px solid;padding:1.5rem 0}
+.related h2 a{text-decoration:underline;text-underline-offset:.2em}
+.related>a{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;font:700 2rem/1.02 Archivo;letter-spacing:-.03em;margin-top:.75rem}
+.related>a:hover{color:var(--rust)}
+.related .arrow{width:1.4rem}
+@media(max-width:760px){.related{margin-inline:var(--edge)}}
+@media print{.related{display:none}}
+.outline{margin:1.75rem 0;padding:1rem 0;border-block:1px solid var(--line);font:1rem/1.4 var(--sans)}
+.outline summary{cursor:pointer;font-weight:570}
+.outline summary:hover,.outline summary::marker{color:var(--rust)}
+.outline ol{margin:1rem 0 0}
+.outline li+li{margin-top:.65rem}
+.prose :is(h2,h3,h4,h5,h6):target{color:var(--rust)}
+@media print{.outline{display:none}}

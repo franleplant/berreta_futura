@@ -1,6 +1,8 @@
 pub(super) mod front;
+mod metadata;
 mod palette;
 mod reading;
+mod topics;
 use super::images::Image;
 use super::{Issue, SiteConfig};
 use crate::model::doc::{
@@ -364,12 +366,14 @@ fn code(code: &str, info: &str) -> Result<String> {
     ))
 }
 
+fn heading(level: u8, children: &[Inline], epub: bool, id: &str) -> String {
+    let level = level.clamp(2, 6);
+    format!("<h{level}{id}>{}</h{level}>", inline(children, epub))
+}
+
 fn block(item: &Block, class: &str, epub: bool) -> Result<String> {
     Ok(match item {
-        Block::Heading { level, children } => {
-            let level = (*level).clamp(2, 6);
-            format!("<h{level}>{}</h{level}>", inline(children, epub))
-        }
+        Block::Heading { level, children } => heading(*level, children, epub, ""),
         Block::Paragraph(children) if !class.is_empty() => {
             format!("<p class=\"{class}\">{}</p>", inline(children, epub))
         }
@@ -469,6 +473,23 @@ fn card_images(article: &Article) -> Vec<(&Path, &str)> {
         .collect()
 }
 
+pub(super) fn slugify(name: &str) -> String {
+    let mut out = String::new();
+    let mut dash = false;
+    for ch in name.chars() {
+        if ch.is_ascii_alphanumeric() {
+            if dash && !out.is_empty() {
+                out.push('-');
+            }
+            out.push(ch.to_ascii_lowercase());
+            dash = false;
+        } else {
+            dash = true;
+        }
+    }
+    out
+}
+
 fn body(ctx: &Ctx, language: &str, piece: &Piece) -> Result<String> {
     body_inner(ctx, language, piece, true)
 }
@@ -482,6 +503,7 @@ fn body_inner(ctx: &Ctx, language: &str, piece: &Piece, with_opener: bool) -> Re
         }
         out.push(anchored(ctx, language, piece.article, &anchor_key(OPENER)));
     }
+    let mut outline = reading::Outline::default();
     let mut capped = false;
     for (index, item) in piece.document.blocks.iter().enumerate() {
         let is_paragraph = matches!(item, Block::Paragraph(_));
@@ -491,7 +513,17 @@ fn body_inner(ctx: &Ctx, language: &str, piece: &Piece, with_opener: bool) -> Re
             _ => "",
         };
         capped |= is_paragraph && index > 0;
-        out.push(block(item, class, ctx.epub)?);
+        if let Block::Heading { level, children } = item {
+            let attr = if ctx.epub {
+                String::new()
+            } else {
+                let id = outline.add(*level <= 2, out.len(), &reader_text(children));
+                format!(r#" id="{id}""#)
+            };
+            out.push(heading(*level, children, ctx.epub, &attr));
+        } else {
+            out.push(block(item, class, ctx.epub)?);
+        }
         if index == 0 && lead {
             if with_opener {
                 out.push(opener(ctx, piece));
@@ -503,6 +535,7 @@ fn body_inner(ctx: &Ctx, language: &str, piece: &Piece, with_opener: bool) -> Re
             out.push(anchored(ctx, language, piece.article, &key));
         }
     }
+    outline.insert(&mut out, language);
     Ok(out
         .into_iter()
         .filter(|s| !s.is_empty())
@@ -675,6 +708,7 @@ fn search_page(language: &str, issued: &[&Issued]) -> Page {
         description: say(language, "ask").to_string(),
         image: None,
         alternate: None,
+        schema: serde_json::Value::Null,
         layout: Layout::Search,
         body: format!(
             r#"<section class="search section" data-index="{base}search-index.json" data-base="{base}" data-noun="{noun}" data-one="{one}" data-error="{error}" data-none="{none}" data-loading="{loading}">
@@ -735,9 +769,12 @@ pub fn dropped(piece: &Piece, html: &str) -> Vec<String> {
 pub(super) enum Layout {
     Home,
     Archive,
+    Topics,
+    Topic,
     Issue,
     Reader,
     Cards,
+    Pricing,
     Card,
     About,
     Search,
@@ -751,9 +788,10 @@ impl Layout {
             Self::Archive => (&["archive"], &["archive"]),
             Self::Issue => (&["issue"], &["downloads"]),
             Self::Reader => (&["reader"], &["reader"]),
+            Self::Pricing => (&["cards"], &["pricing"]),
             Self::Cards => (&["cards"], &["cards"]),
             Self::Card => (&["reader", "cards"], &["cards"]),
-            Self::About | Self::Missing => (&["info"], &[]),
+            Self::About | Self::Topics | Self::Topic | Self::Missing => (&["info"], &[]),
             Self::Search => (&["info"], &["search"]),
         };
         let styles = std::iter::once(&"front")
@@ -768,7 +806,8 @@ impl Layout {
     fn section(self) -> Option<Self> {
         match self {
             Self::Issue | Self::Reader => Some(Self::Archive),
-            Self::Card => Some(Self::Cards),
+            Self::Card | Self::Pricing => Some(Self::Cards),
+            Self::Topic => Some(Self::Topics),
             Self::Missing => None,
             page => Some(page),
         }
@@ -780,6 +819,7 @@ pub struct Page {
     pub language: String,
     pub title: String,
     pub description: String,
+    pub(super) schema: serde_json::Value,
     pub image: Option<String>,
     pub alternate: Option<(String, String)>,
     pub(super) layout: Layout,
@@ -796,10 +836,12 @@ fn navigation(page: &Page, home: &str, logo: &str, switch: &str) -> String {
     let links: String = [
         (Layout::Home, "", front::label(lang, "Home", "Inicio")),
         (Layout::Archive, "archive/", say(lang, "issues")),
+        (Layout::Topics, "guides/", "Guides"),
         (Layout::Cards, "cards/", super::cards::label(lang)),
         (Layout::About, "about/", super::about::label(lang)),
     ]
     .into_iter()
+    .filter(|(section, _, _)| *section != Layout::Topics || lang == "en")
     .map(|(section, url, title)| {
         let active = if page.layout == section {
             r#" class="active" aria-current="page""#
@@ -828,34 +870,15 @@ fn navigation(page: &Page, home: &str, logo: &str, switch: &str) -> String {
 
 fn document(page: &Page, site: &SiteConfig, (name, logo): (&str, &str), root: &str) -> String {
     let base = site.base_url.trim_end_matches('/');
-    let url = format!("{base}/{}", page.path);
-    let mut head = vec![
-        format!("<title>{}</title>", escape_html(&page.title)),
-        format!(
-            "<meta name=\"description\" content=\"{}\">",
-            escape_html(&page.description)
-        ),
-        format!("<link rel=\"canonical\" href=\"{url}\">"),
-        format!(
-            "<meta property=\"og:site_name\" content=\"{}\">",
-            escape_html(name)
-        ),
-        format!(
-            "<meta property=\"og:title\" content=\"{}\">",
-            escape_html(&page.title)
-        ),
-        format!(
-            "<meta property=\"og:description\" content=\"{}\">",
-            escape_html(&page.description)
-        ),
-        format!("<meta property=\"og:url\" content=\"{url}\">"),
-        "<meta property=\"og:type\" content=\"article\">".to_string(),
-    ];
-    let image = page.image.as_deref().unwrap_or("og.png");
-    head.push(format!(
-        "<meta property=\"og:image\" content=\"{base}/{image}\">"
-    ));
-    head.push("<meta name=\"twitter:card\" content=\"summary_large_image\">".to_string());
+    let mut head = metadata::head(page, base, name);
+    if page.path.is_empty() {
+        if let Some(tag) = &site.google_site_verification {
+            head.push(format!(
+                r#"<meta name="google-site-verification" content="{}">"#,
+                escape_html(tag)
+            ));
+        }
+    }
     head.push(format!(
         "<link rel=\"alternate\" type=\"application/atom+xml\" title=\"{}\" href=\"{base}/{}feed.xml\">",
         escape_html(name),
@@ -882,6 +905,7 @@ fn document(page: &Page, site: &SiteConfig, (name, logo): (&str, &str), root: &s
 <link rel=\"icon\" href=\"{root}favicon.svg\" type=\"image/svg+xml\">\n\
 <link rel=\"apple-touch-icon\" href=\"{root}apple-touch-icon.png\">\n\
 <link rel=\"preload\" href=\"{root}fonts/Geist-Variable.woff2\" as=\"font\" type=\"font/woff2\" crossorigin>\n\
+<link rel=\"preload\" href=\"{root}fonts/ArchivoCondensed-Bold.woff2\" as=\"font\" type=\"font/woff2\" crossorigin>\n\
 <link rel=\"stylesheet\" href=\"{root}site.css\">\n<script defer src=\"{root}menu.js\"></script>\n{assets}\n</head>\n<body>\n{SPRITE}\
 {nav}\n\
 <main>\n{body}\n</main>\n\
@@ -905,19 +929,36 @@ pub(super) fn prefix(language: &str) -> String {
 }
 
 fn summary(document: &Document, fallback: &str) -> String {
-    let text = document
-        .blocks
-        .iter()
-        .find_map(|b| match b {
-            Block::Paragraph(children) => Some(inline_text(children)),
-            _ => None,
-        })
-        .unwrap_or_else(|| fallback.to_string());
-    let text = educate_reader_quotes(text.trim());
+    let mut text = String::new();
+    for item in &document.blocks {
+        let Block::Paragraph(children) = item else {
+            continue;
+        };
+        let paragraph = squash(&reader_text(children));
+        if paragraph.len() < 80 && paragraph.contains(" · ") {
+            continue;
+        }
+        if !text.is_empty() {
+            text.push(' ');
+        }
+        text.push_str(&paragraph);
+        if text.chars().count() >= 100 {
+            break;
+        }
+    }
+    if text.is_empty() {
+        return educate_reader_quotes(fallback);
+    }
     if text.chars().count() <= 200 {
         return text;
     }
     let cut: String = text.chars().take(200).collect();
+    let last = cut
+        .rmatch_indices(['.', '?', '!'])
+        .find(|(i, _)| cut[..*i].chars().count() >= 75 && cut[*i + 1..].starts_with(' '));
+    if let Some((index, _)) = last {
+        return cut[..=index].to_string();
+    }
     format!(
         "{}…",
         cut.rsplit_once(' ').map_or(cut.as_str(), |(head, _)| head)
@@ -1217,6 +1258,7 @@ fn piece_page(issued: &Issued, index: usize, images: &Images) -> Result<Page> {
         ),
         description: summary(&piece.document, &piece.title),
         image,
+        schema: metadata::article(issued, piece),
         layout: Layout::Reader,
         language: language.clone(),
         path,
@@ -1264,10 +1306,11 @@ fn lost_page(name: &str) -> Page {
     Page {
         path: "404.html".to_string(),
         language: "en".to_string(),
-        title: name.to_string(),
+        title: format!("404 · {name}"),
         description: say("en", "lost").to_string(),
         image: None,
         alternate: None,
+        schema: serde_json::Value::Null,
         layout: Layout::Missing,
         body: format!(
             "<section class=\"section lost\"><h1>404</h1><p>{}</p><a class=\"action\" href=\"/\">{} {}</a></section>",
@@ -1332,10 +1375,18 @@ pub fn pages(
         for one in &own {
             out.push(reading::issue_page(one, images));
             for index in 0..one.pieces.len() {
-                out.push(piece_page(one, index, images)?);
+                let mut page = piece_page(one, index, images)?;
+                page.body += &super::cards::related(
+                    deck,
+                    one,
+                    &one.pieces[index].slug,
+                    &depth_root(&page.path),
+                );
+                out.push(page);
             }
         }
     }
+    topics::add(&mut out, name)?;
     let mut files: Vec<(String, String)> = out
         .iter()
         .map(|page| {

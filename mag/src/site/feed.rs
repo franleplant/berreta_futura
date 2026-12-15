@@ -3,7 +3,7 @@ use super::html::{formats, prefix, Images, Issued, Page};
 use super::SiteConfig;
 use crate::model::doc::educate_reader_quotes;
 use crate::util::escape_html;
-use std::collections::BTreeSet;
+use std::collections::BTreeMap;
 
 struct Entry {
     updated: String,
@@ -187,18 +187,32 @@ pub fn atom(
 
 pub fn sitemap(site: &SiteConfig, pages: &[Page]) -> (String, String) {
     let base = site.base_url.trim_end_matches('/');
-    let urls: BTreeSet<String> = pages
+    let urls: BTreeMap<_, _> = pages
         .iter()
-        .map(|page| format!("{base}/{}", page.path))
+        .filter(|page| page.indexable())
+        .map(|page| (format!("{base}/{}", page.path), page))
         .collect();
     let rows: String = urls
-        .iter()
-        .map(|u| format!("<url><loc>{}</loc></url>\n", xml(u)))
+        .into_iter()
+        .map(|(url, page)| {
+            let image = page
+                .image
+                .as_ref()
+                .filter(|path| page.body.contains(path.as_str()))
+                .map(|path| {
+                    format!(
+                        "<image:image><image:loc>{}</image:loc></image:image>",
+                        xml(&format!("{base}/{path}"))
+                    )
+                })
+                .unwrap_or_default();
+            format!("<url><loc>{}</loc>{image}</url>\n", xml(&url))
+        })
         .collect();
     (
         "sitemap.xml".to_string(),
         format!(
-            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n{rows}</urlset>\n"
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\" xmlns:image=\"http://www.google.com/schemas/sitemap-image/1.1\">\n{rows}</urlset>\n"
         ),
     )
 }
@@ -221,6 +235,7 @@ mod tests {
             base_url: "https://berreta.franleplant.com/".into(),
             editions: Vec::new(),
             home: None,
+            google_site_verification: None,
             repo: "franleplant/berreta_futura".into(),
         };
         let pages = vec![
@@ -231,6 +246,7 @@ mod tests {
                 description: String::new(),
                 image: None,
                 alternate: None,
+                schema: serde_json::Value::Null,
                 layout: super::super::html::Layout::Cards,
                 body: String::new(),
             },
@@ -241,6 +257,7 @@ mod tests {
                 description: String::new(),
                 image: None,
                 alternate: None,
+                schema: serde_json::Value::Null,
                 layout: super::super::html::Layout::Home,
                 body: String::new(),
             },

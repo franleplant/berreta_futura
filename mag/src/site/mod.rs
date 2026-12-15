@@ -40,6 +40,7 @@ struct Config {
 #[derive(Deserialize)]
 pub struct SiteConfig {
     pub base_url: String,
+    pub google_site_verification: Option<String>,
     pub editions: Vec<String>,
     pub repo: String,
     pub home: Option<Home>,
@@ -83,11 +84,11 @@ pub struct Issue {
 }
 
 const FONTS: [&str; 17] = [
-    "ebgaramond/EBGaramond-Italic.ttf",
-    "ebgaramond/EBGaramond-SemiBold.ttf",
-    "archivo/ArchivoCondensed-Bold.ttf",
+    "web/EBGaramond-Italic.woff2",
+    "web/EBGaramond-SemiBold.woff2",
+    "web/ArchivoCondensed-Bold.woff2",
     "archivo/OFL.txt",
-    "ebgaramond/EBGaramond-Regular.ttf",
+    "web/EBGaramond-Regular.woff2",
     "ebgaramond/OFL.txt",
     "web/Geist-Variable.woff2",
     "web/Geist-Italic-Variable.woff2",
@@ -361,9 +362,14 @@ fn build(args: &SiteArgs) -> Result<()> {
         fs::write(&target, body)?;
     }
     fs::write(args.out.join("favicon.svg"), &logo.favicon)?;
+    fs::write(args.out.join("favicon.ico"), &logo.ico)?;
     fs::write(args.out.join("apple-touch-icon.png"), &logo.touch)?;
     fs::write(args.out.join("og.png"), &logo.card)?;
     fs::write(args.out.join("_redirects"), links)?;
+    fs::write(
+        args.out.join("_headers"),
+        include_str!("../../assets/site-headers.txt"),
+    )?;
     let fonts = args.out.join("fonts");
     fs::create_dir_all(&fonts)?;
     for font in FONTS {
@@ -470,6 +476,7 @@ fn prepare(out: &Path) -> Result<()> {
     }
     fs::create_dir_all(out)?;
     for (file, source) in [
+        ("pricing.js", include_str!("../../assets/pricing.js")),
         ("issue.css", include_str!("../../assets/issue.css")),
         ("reader.css", include_str!("../../assets/reader.css")),
         ("reader.js", include_str!("../../assets/reader.js")),

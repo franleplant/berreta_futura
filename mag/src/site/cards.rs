@@ -1,4 +1,5 @@
-use super::html::{date, depth_root, render_rewritten_piece, Issued, Page};
+mod pricing;
+use super::html::{date, depth_root, render_rewritten_piece, slugify, Issued, Page};
 use super::images::Image;
 use super::Issue;
 use crate::model::doc::educate_reader_quotes;
@@ -76,8 +77,8 @@ fn say(language: &str, key: &str) -> &'static str {
     match key {
         "filter" if es => "Filtrar por laboratorio",
         "filter" => "Filter cards by lab",
-        "desc" if es => "Colección de model cards de Berreta Futura.",
-        "desc" => "Berreta Futura model cards collection.",
+        "desc" if es => "Explorá las cartas de modelos de IA por laboratorio, compará precios y leé los anuncios de lanzamiento.",
+        "desc" => "Browse AI model cards by lab. Compare capabilities and API prices, find model IDs and read the original launch announcements.",
         "all" if es => "Todos los laboratorios",
         "all" => "All labs",
         "read_article" if es => "Leer el artículo",
@@ -111,23 +112,6 @@ fn say(language: &str, key: &str) -> &'static str {
         "count_many" if es => "cartas",
         _ => "cards",
     }
-}
-
-fn slugify(name: &str) -> String {
-    let mut out = String::new();
-    let mut dash = false;
-    for ch in name.chars() {
-        if ch.is_ascii_alphanumeric() {
-            if dash && !out.is_empty() {
-                out.push('-');
-            }
-            out.push(ch.to_ascii_lowercase());
-            dash = false;
-        } else {
-            dash = true;
-        }
-    }
-    out
 }
 
 fn key_of(card: &Card) -> String {
@@ -463,13 +447,14 @@ fn index_page(
     let body = format!(
         r#"<section class="section collection"><div class="mono card-tally" aria-live="polite" data-one="{}" data-many="{}">{count}</div>
 <div class="gridhead"><h1 class="section-title">{}</h1><select id="labs" aria-label="{}" hidden><option value="">{}</option>{options}</select></div>
-<div class="tiles" style="--back:url('{root}{}')">{items}</div></section>"#,
+<div class="tiles" style="--back:url('{root}{}')">{items}</div>{}</section>"#,
         say(language, "count_one"),
         say(language, "count_many"),
         label(language),
         say(language, "filter"),
         say(language, "all"),
-        images[&deck.back].src()
+        images[&deck.back].src(),
+        pricing::link(language, &root)
     );
     Page {
         path: page_path,
@@ -478,6 +463,7 @@ fn index_page(
         description: say(language, "desc").to_string(),
         image: og,
         alternate: other.map(|o| (o.to_string(), path(o))),
+        schema: serde_json::json!({"@type":"CollectionPage"}),
         layout: super::html::Layout::Cards,
         body,
     }
@@ -552,6 +538,65 @@ fn card_pager(language: &str, deck: &Deck, index: usize) -> String {
     }
 }
 
+pub(super) fn related(deck: &Deck, issue: &Issued, slug: &str, root: &str) -> String {
+    let language = &issue.edition.language;
+    let cards: String = deck
+        .cards
+        .iter()
+        .filter(|item| {
+            item.issue
+                .as_ref()
+                .is_some_and(|(id, _, story)| *id == issue.edition.id && story == slug)
+        })
+        .map(|item| {
+            format!(
+                r#"<a href="{root}{}{}/">{} {}</a>"#,
+                path(language),
+                item.slug,
+                prose(&item.card.name),
+                super::html::front::RIGHT
+            )
+        })
+        .collect();
+    if cards.is_empty() {
+        return String::new();
+    }
+    format!(
+        r#"<aside class="related"><h2 class="kicker">{}</h2>{cards}</aside>"#,
+        label(language)
+    )
+}
+
+fn card_article(
+    language: &str,
+    item: &WebCard,
+    issued: &[&Issued],
+    images: &BTreeMap<PathBuf, Image>,
+    root: &str,
+) -> Result<String> {
+    let rewritten = item.issue.as_ref().and_then(|(edition_id, _, slug)| {
+        let one = issued.iter().find(|i| i.edition.id == *edition_id)?;
+        let piece = one.pieces.iter().find(|p| p.slug == *slug)?;
+        Some((one.issue_label(), piece))
+    });
+    match (rewritten, &item.source) {
+        (Some((label, piece)), _) => render_rewritten_piece(language, &label, piece, images, root),
+        (None, Some(source)) => render_source_article(language, source, images, root),
+        (None, None) => Ok(String::new()),
+    }
+}
+
+fn time_label(language: &str, iso: &str) -> String {
+    match iso.is_empty() {
+        true => String::new(),
+        false => format!(
+            " · <time datetime=\"{}\">{}</time>",
+            escape_html(iso),
+            date(language, iso)
+        ),
+    }
+}
+
 fn detail_page(
     language: &str,
     deck: &Deck,
@@ -581,32 +626,14 @@ fn detail_page(
         false,
     );
     let full = format!("{root}{}", images[&item.front].full());
-    let when = match item.released.is_empty() {
-        true => String::new(),
-        false => format!(
-            " · <time datetime=\"{}\">{}</time>",
-            escape_html(&item.released),
-            date(language, &item.released)
-        ),
-    };
+    let when = time_label(language, &item.released);
     let model_id = item
         .card
         .model_id
         .as_deref()
         .map(|id| format!("<p class=\"card-id\"><code>{}</code></p>", escape_html(id)))
         .unwrap_or_default();
-    let rewritten = item.issue.as_ref().and_then(|(edition_id, _, slug)| {
-        let one = issued.iter().find(|i| i.edition.id == *edition_id)?;
-        let piece = one.pieces.iter().find(|p| p.slug == *slug)?;
-        Some((one.issue_label(), piece))
-    });
-    let article = match (rewritten, &item.source) {
-        (Some((label, piece)), _) => {
-            render_rewritten_piece(language, &label, piece, images, &root)?
-        }
-        (None, Some(source)) => render_source_article(language, source, images, &root)?,
-        (None, None) => String::new(),
-    };
+    let article = card_article(language, item, issued, images, &root)?;
     let links = detail_links(language, item, deck, &root);
     let pager = card_pager(language, deck, index);
     let body = format!(
@@ -634,7 +661,8 @@ fn detail_page(
          </div>\
          <div class=\"card-links\">{links}</div>\
          </div>\
-         </section>\n{article}\n{pager}</div>",
+         </section>\n{facts}\n{article}\n{pager}</div>",
+        facts = pricing::facts(item, language, &root),
         collection = label(language),
         left = super::html::front::LEFT,
         flip = say(language, "flip"),
@@ -653,10 +681,23 @@ fn detail_page(
     Ok(Page {
         path: page_path,
         language: language.to_string(),
-        title: format!("{} · {} · {name}", item.card.name, label(language)),
-        description: educate_reader_quotes(&desc),
+        title: format!(
+            "{} · {} · {name}",
+            item.card.name,
+            super::html::front::label(language, "Model card", "Carta de modelo")
+        ),
+        description: format!(
+            "{} · {}. {}",
+            item.card.name,
+            item.card.lab,
+            educate_reader_quotes(&desc)
+        ),
         image: Some(images[&item.front].large().to_string()),
         alternate: other.map(|o| (o.to_string(), format!("{}{}/", path(o), item.slug))),
+        schema: serde_json::json!({"@type":"WebPage","about":{
+            "@type":"CreativeWork","name":item.card.name,
+            "creator":{"@type":"Organization","name":item.card.lab}
+        }}),
         layout: super::html::Layout::Card,
         body,
     })
@@ -669,14 +710,7 @@ fn render_source_article(
     root: &str,
 ) -> Result<String> {
     let mut head = Vec::new();
-    let when = match source.published_at.is_empty() {
-        true => String::new(),
-        false => format!(
-            " · <time datetime=\"{}\">{}</time>",
-            escape_html(&source.published_at),
-            date(language, &source.published_at)
-        ),
-    };
+    let when = time_label(language, &source.published_at);
     head.push(format!(
         "<p class=\"kicker\">{}{when}</p>",
         say(language, "intro_kicker")
@@ -953,6 +987,9 @@ pub fn pages(
         return Ok(Vec::new());
     }
     let mut out = vec![index_page(language, deck, images, name, other)];
+    if language == "en" {
+        out.push(pricing::page(deck, name));
+    }
     for index in 0..deck.cards.len() {
         out.push(detail_page(
             language, deck, issued, index, images, name, other,

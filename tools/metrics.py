@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Usage: uv run tools/metrics.py [--days N] [--record] [--json]
 
-Pull live traffic and download metrics for Berreta Futura from Cloudflare Web
+Report complete UTC days of traffic and cumulative downloads for Berreta Futura from Cloudflare Web
 Analytics (RUM), Cloudflare Zone Analytics, and GitHub Releases. Uses local
 wrangler OAuth and gh CLI sessions; prints no credentials and stores optional
 snapshots in .magazine/metrics-history.jsonl (gitignored).
@@ -22,19 +22,19 @@ query($accountTag: string, $zoneTag: string, $sinceD: Date, $untilD: Date, $sinc
     accounts(filter: {accountTag: $accountTag}) {
       byDay: rumPageloadEventsAdaptiveGroups(
         limit: 90, orderBy: [date_ASC],
-        filter: {datetime_geq: $sinceT, datetime_leq: $untilT, requestHost: $host}
+        filter: {datetime_geq: $sinceT, datetime_lt: $untilT, requestHost: $host}
       ) { count sum { visits } dimensions { date } }
       topPages: rumPageloadEventsAdaptiveGroups(
         limit: 40, orderBy: [count_DESC],
-        filter: {datetime_geq: $sinceT, datetime_leq: $untilT, requestHost: $host}
+        filter: {datetime_geq: $sinceT, datetime_lt: $untilT, requestHost: $host}
       ) { count sum { visits } dimensions { requestPath } }
       referrers: rumPageloadEventsAdaptiveGroups(
-        limit: 30, orderBy: [count_DESC],
-        filter: {datetime_geq: $sinceT, datetime_leq: $untilT, requestHost: $host}
+        limit: 1000, orderBy: [sum_visits_DESC],
+        filter: {datetime_geq: $sinceT, datetime_lt: $untilT, requestHost: $host}
       ) { count sum { visits } dimensions { refererHost } }
       countries: rumPageloadEventsAdaptiveGroups(
         limit: 15, orderBy: [count_DESC],
-        filter: {datetime_geq: $sinceT, datetime_leq: $untilT, requestHost: $host}
+        filter: {datetime_geq: $sinceT, datetime_lt: $untilT, requestHost: $host}
       ) { count sum { visits } dimensions { countryName } }
     }
     zones(filter: {zoneTag: $zoneTag}) {
@@ -58,17 +58,47 @@ def load_site_config() -> dict:
 
 
 def wrangler_token() -> str:
-    candidates = [
-        pathlib.Path.home() / "Library/Preferences/.wrangler/config/default.toml",
-        pathlib.Path.home() / ".wrangler/config/default.toml",
-        pathlib.Path.home() / ".config/.wrangler/config/default.toml",
-    ]
-    for path in candidates:
-        if path.is_file():
-            data = tomllib.loads(path.read_text())
-            if "oauth_token" in data:
-                return data["oauth_token"]
-    sys.exit("wrangler oauth_token not found; run `npx wrangler login`")
+    result = subprocess.run(
+        ["npx", "wrangler@4", "auth", "token", "--json"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode == 0:
+        auth = json.loads(result.stdout)
+        if token := auth.get("token") or auth.get("oauth_token"):
+            return token
+    sys.exit("Wrangler authentication unavailable. Run `npx wrangler login`.")
+
+
+def referral_channel(host: str) -> str:
+    domains = {
+        "ai": (
+            "chatgpt.com",
+            "chat.openai.com",
+            "perplexity.ai",
+            "claude.ai",
+            "gemini.google.com",
+            "copilot.microsoft.com",
+            "grok.com",
+        ),
+        "search": (
+            "google.com",
+            "google.com.ar",
+            "google.co.uk",
+            "bing.com",
+            "duckduckgo.com",
+            "search.yahoo.com",
+            "ecosia.org",
+            "search.brave.com",
+            "kagi.com",
+        ),
+    }
+    host = host.lower().rstrip(".").removeprefix("www.")
+    for channel, roots in domains.items():
+        if host in roots:
+            return channel
+    return "other"
 
 
 def cf_request(token: str, path: str, payload: dict | None = None) -> dict:
@@ -94,15 +124,16 @@ def resolve_cf_ids(token: str, host: str) -> tuple[str, str]:
 def fetch_cloudflare(days: int, host: str) -> dict:
     token = wrangler_token()
     account_id, zone_id = resolve_cf_ids(token, host)
-    now = dt.datetime.now(dt.timezone.utc)
-    since = now - dt.timedelta(days=max(1, days - 1))
+    end = dt.datetime.now(dt.timezone.utc).date()
+    since = end - dt.timedelta(days=days)
+    last = end - dt.timedelta(days=1)
     variables = {
         "accountTag": account_id,
         "zoneTag": zone_id,
-        "sinceD": since.date().isoformat(),
-        "untilD": now.date().isoformat(),
+        "sinceD": since.isoformat(),
+        "untilD": last.isoformat(),
         "sinceT": since.strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "untilT": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "untilT": end.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "host": host,
     }
     res = cf_request(token, "/graphql", {"query": GQL_QUERY, "variables": variables})
@@ -116,6 +147,16 @@ def fetch_cloudflare(days: int, host: str) -> dict:
     return {
         "host": host,
         "days": days,
+        "first_day": since.isoformat(),
+        "last_day": last.isoformat(),
+        "referral_visits": {
+            channel: sum(
+                row["sum"]["visits"]
+                for row in acct["referrers"]
+                if referral_channel(row["dimensions"]["refererHost"] or "") == channel
+            )
+            for channel in ("search", "ai")
+        },
         "rum_visits": visits,
         "rum_pageviews": pageviews,
         "by_day": [
@@ -251,6 +292,11 @@ def print_report(report: dict, prev: dict | None) -> None:
         f"Web ({cf['host']}, last {cf['days']}d): "
         f"{cf['rum_visits']} visits | {cf['rum_pageviews']} pageviews"
     )
+    referrals = cf["referral_visits"]
+    print(
+        f"Known referring hosts ({cf['first_day']} to {cf['last_day']} UTC): "
+        f"{referrals['search']} search visits | {referrals['ai']} AI visits"
+    )
     edge = cf["zone_edge"]
     print(
         f"Zone Edge ({cf['days']}d, whole domain): "
@@ -262,7 +308,7 @@ def print_report(report: dict, prev: dict | None) -> None:
     )
     if gh["homepage"] == "(unset)" or gh["description"] == "(unset)":
         print(f"  ! Repo metadata gap: homepage={gh['homepage']}, description={gh['description']}")
-    if prev:
+    if prev and prev["cloudflare"]["days"] == cf["days"] and "last_day" in prev["cloudflare"]:
         d_vis = cf["rum_visits"] - prev["cloudflare"]["rum_visits"]
         d_dl = gh["total_downloads"] - prev["github"]["total_downloads"]
         print(f"Delta vs {prev['timestamp'][:10]}: {d_vis:+d} visits, {d_dl:+d} release downloads")

@@ -66,6 +66,7 @@ fn render(svg: &str) -> Result<tiny_skia::Pixmap> {
 pub struct Logo {
     pub inline: String,
     pub favicon: String,
+    pub ico: Vec<u8>,
     pub touch: Vec<u8>,
     pub card: Vec<u8>,
 }
@@ -73,12 +74,16 @@ pub struct Logo {
 pub fn build(name: &str) -> Result<Logo> {
     let label = escape(name).replace('"', "&quot;");
     let view = brand_view(WORDMARK_SVG).map(pyf).join(" ");
+    let mut ico = std::io::Cursor::new(Vec::new());
+    image::load_from_memory(&png(MARK_SQUARE_SVG, (48.0, 48.0), 1.0)?)?
+        .write_to(&mut ico, image::ImageFormat::Ico)?;
     Ok(Logo {
         inline: format!(
             "<svg class=\"logo\" viewBox=\"{view}\" role=\"img\" aria-label=\"{label}\">{}</svg>",
             brand_body(WORDMARK_SVG)
         ),
         favicon: MARK_SVG.to_string(),
+        ico: ico.into_inner(),
         touch: png(MARK_SQUARE_SVG, (180.0, 180.0), 1.0)?,
         card: png(WORDMARK_SVG, (1200.0, 630.0), 0.6)?,
     })

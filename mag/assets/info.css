@@ -28,3 +28,18 @@
   .about p:not(.mono,.credits){font-size:1.44rem}
   .about p.credits{font-size:.95rem}
 }
+.guide-index,.guide{max-width:calc(820px + 2 * var(--edge));margin:auto}
+.guide-index .hits a{padding:1.8rem 0}
+.guide-index .quote{max-width:62ch}
+.guide .section-title{margin-bottom:1.2rem}
+.guide .dek{font:400 clamp(1.55rem,3vw,2rem)/1.15 var(--book);letter-spacing:-.022em;max-width:48ch}
+.guide section{padding:2.3rem 0;border-top:1px solid var(--ink)}
+.guide section:first-of-type{margin-top:2.6rem}
+.guide h2{font-size:clamp(2rem,4vw,3.1rem);line-height:1.02}
+.guide section p{max-width:62ch;font:400 clamp(1.32rem,2.4vw,1.46rem)/1.38 var(--book);margin:1em 0}
+.guide ul{list-style:none;margin:0;padding:0}
+.guide li a{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.4rem 1rem;padding:.95rem 0;border-top:1px solid var(--line);font-weight:550;letter-spacing:-.018em}
+.guide .mono{grid-column:1/-1}
+.guide li .mono{color:var(--rust)}
+.guide a:hover,.guide section:target h2{color:var(--rust)}
+.about h2.kicker{margin-bottom:.65rem}

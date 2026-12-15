@@ -5,7 +5,7 @@ use super::{
 use crate::site::{jacket_name, Home};
 use anyhow::Result;
 
-pub(super) const RIGHT: &str = r#"<svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18M13 4l8 8-8 8"/></svg>"#;
+pub(in crate::site) const RIGHT: &str = r#"<svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18M13 4l8 8-8 8"/></svg>"#;
 pub(in crate::site) const LEFT: &str = r#"<svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12H3M11 4l-8 8 8 8"/></svg>"#;
 const OUT: &str = r#"<svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20 20 4M6 4h14v14"/></svg>"#;
 pub(super) const DOWN: &str = r#"<svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v13m-6-6 6 6 6-6M3 16v5h18v-5"/></svg>"#;
@@ -232,8 +232,24 @@ pub(super) fn home(
     Ok(Page {
         path,
         language: language.to_string(),
-        title: edition.publication_name.clone(),
-        description: format!("{} · {}. {intro}", latest.issue_label(), edition.title),
+        schema: serde_json::json!({"@type":"WebSite"}),
+        title: format!(
+            "{} · {}",
+            edition.publication_name,
+            label(
+                language,
+                "A magazine about software and AI",
+                "Una revista sobre software e IA"
+            )
+        ),
+        description: format!(
+            "{} {intro}",
+            label(
+                language,
+                "Read the latest issue online or download the PDF or EPUB.",
+                "Leé el último número en línea o descargá el PDF o EPUB."
+            )
+        ),
         image: latest.cover_image(images),
         alternate: other.map(|o| (o.to_string(), prefix(o))),
         layout: super::Layout::Home,
@@ -349,8 +365,16 @@ pub(super) fn archive(language: &str, issues: &[&Issued], other: Option<&str>) -
     Page {
         path,
         language: language.to_string(),
+        schema: serde_json::json!({"@type":"CollectionPage"}),
         title: format!("{title} · {name}"),
-        description: format!("{name} · {count} {noun}, {stories} {articles}"),
+        description: format!(
+            "{} {count} {noun} · {stories} {articles}.",
+            label(
+                language,
+                "Browse the Berreta Futura archive of software engineering and AI writing.",
+                "Explorá el archivo de Berreta Futura sobre ingeniería de software e IA."
+            )
+        ),
         image: None,
         alternate: other.map(|o| (o.to_string(), format!("{}archive/", prefix(o)))),
         layout: super::Layout::Archive,
