@@ -178,6 +178,23 @@ fn check_layouts(files: &BTreeMap<String, Vec<u8>>) {
             "class=\"card-preview\"",
         ],
     );
+    check_card_links(&files["cards/index.html"]);
+}
+
+fn check_card_links(bytes: &[u8]) {
+    let page = scraper::Html::parse_document(std::str::from_utf8(bytes).unwrap());
+    let links = scraper::Selector::parse(".tiles a.card-preview").unwrap();
+    let image = scraper::Selector::parse("img").unwrap();
+    let mut cards = page.select(&links).peekable();
+    assert!(cards.peek().is_some());
+    for card in cards {
+        assert!(card.text().all(|text| text.trim().is_empty()));
+        let lab = card.attr("data-lab").unwrap();
+        let alt = card.select(&image).next().unwrap().attr("alt").unwrap();
+        let (name, maker) = alt.rsplit_once(" · ").unwrap();
+        assert!(!name.is_empty() && !lab.is_empty());
+        assert_eq!(maker, lab);
+    }
 }
 
 fn check_archive(files: &BTreeMap<String, Vec<u8>>, config: &str) {

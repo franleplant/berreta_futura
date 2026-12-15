@@ -1,12 +1,65 @@
 .gridhead{display:flex;align-items:center;justify-content:space-between;gap:1.5rem}
 .gridhead select{border:1px solid var(--ink);padding:.86rem .95rem;width:max-content;max-width:100%;background:transparent;color:inherit;font:530 1rem var(--sans);border-radius:0;cursor:pointer}
-.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2.8rem 2.1rem;list-style:none;padding:0}
-.card-preview{display:block}
-.card-preview img{aspect-ratio:128/184;border-radius:4%;box-shadow:3px 4px 13px #0003;transition:transform .22s ease;width:100%}
-.card-preview:hover img{transform:translateY(-7px) rotate(-2deg)}
-.card-preview h2{margin:1.1rem 0 .42rem;font-size:1.9rem}
-.card-preview span{font-size:.78rem;color:var(--steel)}
-.card-preview:hover h2{color:var(--rust)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2.1rem;isolation:isolate}
+.card-preview{display:block;border-radius:4.1% / 2.85%}
+.playing-card{
+  display:block;position:relative;border-radius:inherit;pointer-events:none;
+  box-shadow:1px 3px 5px #10111722,3px 8px 18px -5px #10111733;
+}
+.playing-card img{width:100%;aspect-ratio:128/184;border-radius:inherit}
+@media(prefers-reduced-motion:no-preference){
+  .playing-card{
+    transform-style:preserve-3d;
+    transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+    transition:scale .36s cubic-bezier(.2,1.55,.32,1),translate .36s ease,box-shadow .32s ease;
+  }
+  .playing-card img,.playing-card:before,.playing-card:after{
+    -webkit-backface-visibility:hidden;backface-visibility:hidden;
+  }
+  .playing-card:before,.playing-card:after{content:"";position:absolute;inset:0;border-radius:inherit}
+  .playing-card:before{background:#4225bd var(--back) center/cover;transform:rotateY(180deg)}
+  .playing-card:after{
+    background:
+      radial-gradient(ellipse at var(--mx,50%) var(--my,50%),#fff9,transparent 48%),
+      linear-gradient(115deg,transparent 31%,#ffce6844 39%,#e1fffbab 46%,#ad85ff77 53%,transparent 61%);
+    background-size:100% 100%,260% 100%;
+    background-position:center,calc(100% - var(--mx,50%)) 50%;
+    mix-blend-mode:screen;opacity:0;transition:opacity .3s;
+  }
+  .card-preview:focus-visible .playing-card{translate:0 -2%;scale:1.045}
+  @media(hover:hover){
+    .card-preview:not(.dealing):hover{z-index:1}
+    .card-preview:not(.dealing):hover .playing-card{
+      translate:0 -3%;scale:1.075;
+      box-shadow:var(--sx,0px) calc(25px + var(--sy,0px)) 36px -10px #10111766,0 4px 9px #10111722;
+    }
+    .card-preview:not(.dealing):hover .playing-card:after{opacity:.47}
+  }
+  .card-preview:active .playing-card{scale:.96;translate:0;transition-duration:.08s}
+  .dealing{z-index:var(--order);animation:deal .72s var(--delay) backwards}
+  .dealing .playing-card{animation:turn .72s var(--delay) backwards}
+  .dealing .playing-card:after{animation:glint .42s calc(var(--delay) + .3s)}
+  .dealing.waiting .playing-card,.dealing.waiting .playing-card:after{animation-play-state:paused}
+}
+@keyframes deal{
+  0%{
+    transform:translate(var(--from-x),var(--from-y)) rotate(var(--lean)) scale(.86);
+    animation-timing-function:cubic-bezier(.35,.02,.21,1);
+  }
+  74%{
+    transform:translate(0,-3%) rotate(calc(var(--lean) * -.22)) scale(1.035);
+    animation-timing-function:ease-in-out;
+  }
+}
+@keyframes turn{
+  0%{transform:perspective(1100px) rotateX(12deg) rotateY(-180deg);animation-timing-function:cubic-bezier(.35,.02,.21,1)}
+  74%{transform:perspective(1100px) rotateX(-5deg) rotateY(9deg);animation-timing-function:ease-in-out}
+}
+@keyframes glint{
+  0%{opacity:0;background-position:center,100% 50%}
+  36%{opacity:.64}
+  100%{opacity:0;background-position:center,0 50%}
+}
 .card-stage{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1fr);gap:7%;align-items:center;max-width:1120px;margin:2.4rem auto 3.5rem}
 .card-stage h1{font-size:clamp(3.5rem,6.8vw,7rem);margin:1rem 0 1.25rem;line-height:.93}
 .card-stage .card-type{font:400 1.65rem/1.2 var(--book);letter-spacing:-.022em}
@@ -32,9 +85,7 @@
 @media(max-width:760px){
   .gridhead{display:block}
   .gridhead select{margin-bottom:1.8rem}
-  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.7rem 1.05rem}
-  .card-preview h2{font-size:1.5rem}
-  .card-preview .mono{font-size:.68rem}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.05rem}
   .card-stage{display:block;margin:1.6rem auto 1.8rem}
   .card-stage .mtg-scene-hero{width:80%;margin:0 auto 2.25rem}
   .card-stage h1{font-size:3.5rem}

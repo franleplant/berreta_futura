@@ -1,8 +1,7 @@
 (() => {
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  function attachTilt(card) {
-    const maxTilt = 14;
+  function attachTilt(card, maxTilt) {
     const state = {
       rx: 0,
       ry: 0,
@@ -92,7 +91,7 @@
     }
 
     card.addEventListener("pointermove", (e) => {
-      if (e.pointerType !== "touch") updateFromPoint(e.clientX, e.clientY);
+      if (!reduced.matches && e.pointerType !== "touch") updateFromPoint(e.clientX, e.clientY);
     });
     card.addEventListener("pointerleave", reset);
     card.addEventListener("pointercancel", reset);
@@ -105,8 +104,8 @@
     heroCard.tabIndex = 0;
     heroCard.setAttribute("aria-pressed", "false");
     flipBtn.hidden = false;
-    if (!reduced) {
-      attachTilt(heroCard);
+    if (!reduced.matches) {
+      attachTilt(heroCard, 14);
       document.querySelector(".card-hint").hidden = false;
     }
     let downX = 0;
@@ -139,23 +138,65 @@
     flipBtn.addEventListener("click", toggleFlip);
   }
 
+  function deal(entries, observer) {
+    const visible = entries.filter(entry => entry.isIntersecting && !entry.target.hidden);
+    if (!visible.length || reduced.matches) return;
+    const first = visible[0].boundingClientRect;
+    const last = Math.max(...visible.map(entry => entry.boundingClientRect.left));
+    const center = (first.left + last) / 2;
+    for (const [index, entry] of visible.entries()) {
+      const card = entry.target;
+      observer.unobserve(card);
+      const box = entry.boundingClientRect;
+      const dx = center - box.left;
+      card.style.setProperty("--from-x", dx + "px");
+      card.style.setProperty("--from-y", first.top - box.top + "px");
+      card.style.setProperty("--lean", -6 * dx / box.width + "deg");
+      card.style.setProperty("--order", visible.length - index);
+      card.style.setProperty("--delay", index * Math.min(85, 600 / visible.length) + "ms");
+      const image = card.querySelector("img");
+      if (!image.complete) {
+        card.classList.add("waiting");
+        const ready = () => card.classList.remove("waiting");
+        image.decode().then(ready, ready);
+      }
+      card.classList.add("dealing");
+    }
+  }
+
   const labs = document.getElementById("labs");
   if (labs) {
     const cards = document.querySelectorAll(".card-preview");
     const tally = document.querySelector(".card-tally");
+    const observer = window.IntersectionObserver && new IntersectionObserver(deal);
+    for (const card of cards) {
+      attachTilt(card, 11);
+      card.addEventListener("animationend", event => {
+        if (event.animationName === "turn") card.classList.remove("dealing");
+      });
+    }
 
+    let selected;
     function filter() {
+      selected = labs.value;
+      observer?.disconnect();
       let count = 0;
       for (const card of cards) {
-        card.hidden = !!labs.value && card.dataset.lab !== labs.value;
-        if (!card.hidden) count += 1;
+        card.classList.remove("dealing");
+        card.hidden = !!selected && card.dataset.lab !== selected;
+        if (card.hidden) continue;
+        count += 1;
+        if (!reduced.matches) observer?.observe(card);
       }
       tally.textContent = count === 1 ? tally.dataset.one : count + " " + tally.dataset.many;
     }
 
     labs.hidden = false;
     labs.addEventListener("change", filter);
-    window.addEventListener("pageshow", filter);
+    window.addEventListener("pageshow", () => {
+      if (labs.value !== selected) filter();
+    });
+    reduced.addEventListener("change", filter);
     filter();
   }
 })();

@@ -442,12 +442,12 @@ fn index_page(
         .iter()
         .enumerate()
         .map(|(index, item)| {
-            let img = picture(images, &root, &item.front, "", TILE_SIZES, index == 0);
+            let alt = format!("{} · {}", item.card.name, item.card.lab);
+            let img = picture(images, &root, &item.front, &alt, TILE_SIZES, index == 0);
             let lab = escape_html(&item.card.lab);
             format!(
-                r#"<a class="card-preview" href="{}/" data-lab="{lab}">{img}<h2>{}</h2><span class="mono">{lab}</span></a>"#,
-                escape_html(&item.slug),
-                prose(&item.card.name)
+                r#"<a class="card-preview" href="{}/" data-lab="{lab}"><span class="playing-card">{img}</span></a>"#,
+                escape_html(&item.slug)
             )
         })
         .collect();
@@ -463,12 +463,13 @@ fn index_page(
     let body = format!(
         r#"<section class="section collection"><div class="mono card-tally" aria-live="polite" data-one="{}" data-many="{}">{count}</div>
 <div class="gridhead"><h1 class="section-title">{}</h1><select id="labs" aria-label="{}" hidden><option value="">{}</option>{options}</select></div>
-<div class="tiles">{items}</div></section>"#,
+<div class="tiles" style="--back:url('{root}{}')">{items}</div></section>"#,
         say(language, "count_one"),
         say(language, "count_many"),
         label(language),
         say(language, "filter"),
-        say(language, "all")
+        say(language, "all"),
+        images[&deck.back].src()
     );
     Page {
         path: page_path,
