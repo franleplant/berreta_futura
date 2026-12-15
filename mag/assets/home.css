@@ -135,11 +135,6 @@ h1[data-headline]{display:block;line-height:.89}
  .pulse-copy{padding-top:calc(var(--pic) - 6.6vw)}
 }
 
-#downloads{width:min(92vw,39rem);padding:1.5rem 2rem 2rem;color:var(--ink);background:var(--paper);border:1px solid;box-shadow:8px 8px 0 #101114}
-#downloads::backdrop{background:#10111499}
-#downloads form{float:right}
-#downloads form button{width:44px;height:44px;font-size:2rem}
-#downloads .getissue-title{font:700 2.1rem/1.1 Archivo;letter-spacing:-.02em;color:inherit;margin:.3rem 0 1.4rem;text-transform:none}
 .stream-mask:focus-within .running{animation:none}
 .stream-mask:focus-within{overflow-x:auto}
 @media(scripting:none){

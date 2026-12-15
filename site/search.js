@@ -3,6 +3,8 @@
   const field = panel.querySelector("#q");
   const tally = panel.querySelector(".tally");
   const list = panel.querySelector(".hits");
+  const latest = [...list.children];
+  const heading = tally.textContent;
   const marks = {
     "á": "a", "à": "a", "â": "a", "ä": "a", "ã": "a",
     "é": "e", "è": "e", "ê": "e", "ë": "e",
@@ -136,7 +138,10 @@
     if (rows) return Promise.resolve(rows);
     if (!pending) {
       pending = fetch(panel.dataset.index)
-        .then((reply) => reply.json())
+        .then((reply) => {
+          if (!reply.ok) throw new Error(String(reply.status));
+          return reply.json();
+        })
         .then((data) => {
           rows = data.map((row) => ({
             ...row,
@@ -149,18 +154,21 @@
     return pending;
   };
 
+  const count = n => n + " " + (n === 1 ? panel.dataset.one : panel.dataset.noun);
+
   const render = (query) => {
     const needles = parse(query);
-    list.replaceChildren();
     if (!needles.length) {
-      tally.textContent = rows ? rows.length : "";
+      list.replaceChildren(...latest);
+      tally.textContent = heading;
       return;
     }
+    list.replaceChildren();
     const found = rows
       .map((row) => [rank(row, needles), row])
       .filter(([scored]) => scored)
       .sort((a, b) => b[0].points - a[0].points || a[1].u.localeCompare(b[1].u));
-    tally.textContent = found.length ? found.length : panel.dataset.none;
+    tally.textContent = found.length ? count(found.length) : panel.dataset.none;
     for (const [scored, row] of found) {
       const item = document.createElement("li");
       const link = document.createElement("a");
@@ -191,11 +199,20 @@
       render("");
       return;
     }
-    if (!rows) tally.textContent = panel.dataset.loading;
-    await load();
-    render(query);
+    if (!rows) {
+      list.replaceChildren();
+      tally.textContent = panel.dataset.loading;
+    }
+    try {
+      await load();
+      if (field.value.trim() === query) render(query);
+    } catch {
+      pending = null;
+      if (field.value.trim() === query) tally.textContent = panel.dataset.error;
+    }
   };
 
+  field.form.addEventListener("submit", event => event.preventDefault());
   field.addEventListener("input", run);
   const asked = new URL(window.location.href).searchParams.get("q");
   if (asked) {

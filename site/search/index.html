@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <title>Search</title>
 <meta name="description" content="Search every issue">
 <link rel="canonical" href="https://berreta.franleplant.com/search/">
@@ -20,7 +20,9 @@
 <link rel="preload" href="../fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../site.css">
 <script defer src="../menu.js"></script>
-
+<link rel="stylesheet" href="../front.css">
+<link rel="stylesheet" href="../info.css">
+<script defer src="../search.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="g-pdf" viewBox="0 0 24 24"><path d="M6 2.75h8.5L19.25 7.5V21.25H6z M14.25 2.75V7.75h5M12.5 11v6m-3-3 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="g-booklet" viewBox="0 0 24 24"><path d="M12 6.5 3 4v14l9 2.5 9-2.5V4zM12 6.5v14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="g-epub" viewBox="0 0 24 24"><path d="M2.75 5.5C6 4.5 9.5 4.5 12 6.5c2.5-2 6-2 9.25-1v13c-3.25-1-6.75-1-9.25 1-2.5-2-6-2-9.25-1zM12 6.5v13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="g-mobi" viewBox="0 0 24 24"><path d="M6 2.75h12a1.25 1.25 0 0 1 1.25 1.25v16a1.25 1.25 0 0 1-1.25 1.25H6A1.25 1.25 0 0 1 4.75 20V4A1.25 1.25 0 0 1 6 2.75zM7.75 6h8.5v10h-8.5zM10.5 18.75h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="g-down" viewBox="0 0 24 24"><path d="M12 4v13m-5-5 5 5 5-5M5 20.25h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol></defs></svg>
@@ -29,7 +31,11 @@
 <a class="search-link" href="../search/" aria-label="Search"><svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M16 16l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0"/></svg><span>Search</span></a>
 <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="pages"><svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 7h20M2 16h20"/></svg></button></div></header>
 <main>
-<section class="search" data-index="../search-index.json" data-base="../" data-none="No results." data-loading="Loading the index…"><h1>Search</h1><form role="search" onsubmit="return false"><input id="q" type="search" name="q" placeholder="Search every issue" aria-label="Search every issue" autocomplete="off" spellcheck="false" autofocus></form><p class="hint">Put "quotes" around an exact phrase.</p><p class="tally" aria-live="polite">318</p><ol class="hits"></ol></section><script src="../search.js" defer></script>
+<section class="search section" data-index="../search-index.json" data-base="../" data-noun="stories" data-one="story" data-error="Search could not load. Try again." data-none="No results." data-loading="Loading the index…">
+<h1 class="section-title">Search</h1>
+<form role="search"><input id="q" type="search" name="q" placeholder="Search every issue" aria-label="Search every issue" autocomplete="off" spellcheck="false" autofocus></form>
+<div class="search-meta"><p class="hint">Put "quotes" around an exact phrase.</p><p class="tally mono" aria-live="polite">Latest stories</p></div>
+<ol class="hits"><li><a href="../030/our-prs-doubled-every-45-days-here-s-how-code-re/"><span class="kicker">Issue 30 · Hold Still</span><h2>Our PRs doubled every 45 days. Here’s how code review kept up.</h2><span class="byline">Mohamed Hegazy</span></a></li><li><a href="../030/automating-reviews-how-astryx-learned-to-trust-a/"><span class="kicker">Issue 30 · Hold Still</span><h2>Automating reviews: how Astryx learned to trust agent PRs</h2><span class="byline">Cindy</span></a></li><li><a href="../030/better-testing-for-better-software-project-discu/"><span class="kicker">Issue 30 · Hold Still</span><h2>Better testing for better software - Project Discussion</h2><span class="byline">Jon Seager</span></a></li><li><a href="../030/tla-s-sudden-rise-to-stardom/"><span class="kicker">Issue 30 · Hold Still</span><h2>TLA+’s sudden rise to stardom</h2><span class="byline">Murat Demirbas</span></a></li><li><a href="../030/why-simple-theorems-are-enough-for-real-software/"><span class="kicker">Issue 30 · Hold Still</span><h2>Why simple theorems are enough for real software</h2><span class="byline">Luke Champine, Harshikaa Agrawal, Aditya Tewari, Liam DeVoe, Archana Burra, Isabella Hampton, Rajashree Agrawal, Jason Gross</span></a></li><li><a href="../030/rust-djinn-you-should-specify-your-code-unambigu/"><span class="kicker">Issue 30 · Hold Still</span><h2>rust-djinn: You Should Specify Your Code Unambiguously (and Prove That You Did)</h2><span class="byline">Simon Henniger</span></a></li></ol></section>
 </main>
 <footer class="colophon"><a href="../"><img src="../favicon.svg" alt="Berreta Futura"></a><span>A magazine about software and AI</span><a class="mono" href="../about/">About</a><a class="mono" href="../feed.xml">RSS</a></footer>
 </body>

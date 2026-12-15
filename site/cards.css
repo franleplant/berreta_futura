@@ -1,0 +1,104 @@
+.gridhead{display:flex;align-items:center;justify-content:space-between;gap:1.5rem}
+.gridhead select{border:1px solid var(--ink);padding:.86rem .95rem;width:max-content;max-width:100%;background:transparent;color:inherit;font:530 1rem var(--sans);border-radius:0;cursor:pointer}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2.8rem 2.1rem;list-style:none;padding:0}
+.card-preview{display:block}
+.card-preview img{aspect-ratio:128/184;border-radius:4%;box-shadow:3px 4px 13px #0003;transition:transform .22s ease;width:100%}
+.card-preview:hover img{transform:translateY(-7px) rotate(-2deg)}
+.card-preview h2{margin:1.1rem 0 .42rem;font-size:1.9rem}
+.card-preview span{font-size:.78rem;color:var(--steel)}
+.card-preview:hover h2{color:var(--rust)}
+.card-stage{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1fr);gap:7%;align-items:center;max-width:1120px;margin:2.4rem auto 3.5rem}
+.card-stage h1{font-size:clamp(3.5rem,6.8vw,7rem);margin:1rem 0 1.25rem;line-height:.93}
+.card-stage .card-type{font:400 1.65rem/1.2 var(--book);letter-spacing:-.022em}
+.card-id code{font:400 .85rem/1.4 var(--mono);color:var(--steel)}
+.card-id{margin-top:.65rem}
+.card-hint{font-size:.9rem;margin-top:1.4rem;color:var(--steel)}
+@media(hover:none){.card-hint{display:none}}
+.card-actions{display:flex;align-items:center;gap:1rem 1.5rem;flex-wrap:wrap;margin-top:1rem}
+.card-btn{padding:.8rem 1.2rem;background:var(--ink);color:var(--paper);font-weight:570;letter-spacing:-.025em}
+.card-btn:hover{background:var(--rust)}
+.card-btn-ghost,.card-btn-ghost:hover{background:transparent;color:inherit;padding:0}
+.card-btn-ghost,.card-links a{text-decoration:underline}
+.card-links{margin-top:1.4rem;display:grid;gap:.45rem}
+.card-link-row:first-child{font-weight:600}
+.card-links a:hover{color:var(--rust)}
+.card-links .source{font-size:.92rem}
+.card-article{padding-top:2rem;border-top:1px solid;max-width:760px;margin:5rem auto 3rem}
+.card-article-head{text-align:center;margin-bottom:2rem}
+.card-article-head h2{font-size:clamp(2.2rem,4.4vw,3.7rem);margin:1rem 0}
+.card-article .prose{max-width:664px;margin:auto;font:400 var(--read)/1.42 var(--book);letter-spacing:-.009em;overflow-wrap:anywhere}
+.mtg-card:focus-visible{outline:3px solid var(--rust);outline-offset:5px}
+@media(max-width:930px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){
+  .gridhead{display:block}
+  .gridhead select{margin-bottom:1.8rem}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.7rem 1.05rem}
+  .card-preview h2{font-size:1.5rem}
+  .card-preview .mono{font-size:.68rem}
+  .card-stage{display:block;margin:1.6rem auto 1.8rem}
+  .card-stage .mtg-scene-hero{width:80%;margin:0 auto 2.25rem}
+  .card-stage h1{font-size:3.5rem}
+  .card-article{margin-top:2.4rem}
+  .card-article-head{text-align:left}
+}
+.mtg-scene-hero { perspective: 1400px; width: 100%; max-width: 24rem; margin: 0 auto; }
+.mtg-card {
+  position: relative; width: 100%; aspect-ratio: 128 / 184;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  will-change: transform;
+  border-radius: 4.1% / 2.85%;
+}
+.mtg-card[role="button"] { cursor: pointer; }
+.mtg-card.is-flipped { transform: rotateX(var(--rx, 0deg)) rotateY(calc(180deg + var(--ry, 0deg))); }
+.mtg-card.is-flipping { transition: transform 0.65s cubic-bezier(0.22, 0.9, 0.32, 1); }
+
+.mtg-face {
+  position: absolute; inset: 0; border-radius: inherit; overflow: hidden;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  background: #0a0b0d;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.22) inset,
+    0 0 0 1px rgba(10, 11, 13, 0.9),
+    var(--sx, 0px) calc(22px + var(--sy, 0px)) 46px -10px rgba(10, 11, 13, 0.44),
+    calc(var(--sx, 0px) * 0.45) calc(8px + var(--sy, 0px) * 0.45) 16px -4px rgba(10, 11, 13, 0.26);
+}
+.mtg-face img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; user-select: none; }
+.mtg-back { transform: rotateY(180deg); }
+
+.mtg-foil, .mtg-sheen {
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+}
+.mtg-foil {
+  background-image:
+    repeating-linear-gradient(
+      115deg,
+      rgba(255, 214, 150, 0.18) 0%,
+      rgba(166, 227, 255, 0.2) 16%,
+      rgba(224, 179, 255, 0.18) 32%,
+      rgba(255, 238, 173, 0.2) 48%,
+      rgba(164, 240, 200, 0.16) 64%,
+      rgba(255, 214, 150, 0.18) 80%
+    );
+  background-size: 240% 240%;
+  background-position:
+    calc(50% + (var(--mx, 50%) - 50%) * -1.4)
+    calc(50% + (var(--my, 50%) - 50%) * -1.4);
+  mix-blend-mode: color-dodge;
+  opacity: calc(var(--hyp, 0) * 0.22);
+}
+.mtg-sheen {
+  background: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.16) 26%,
+    rgba(0, 0, 0, 0.12) 78%
+  );
+  mix-blend-mode: soft-light;
+  opacity: calc(0.14 + var(--hyp, 0) * 0.68);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mtg-card, .mtg-card.is-flipping { transition: none; }
+  .mtg-foil { display: none; }
+}

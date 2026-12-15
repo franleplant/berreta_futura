@@ -13,7 +13,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 const CARD_BACK_SHEET: &str = include_str!("../../assets/typeset/card-sheet.typ");
-const HAND_SIZES: &str = "(min-width: 52rem) 14rem, 42vw";
+const TILE_SIZES: &str = "(max-width: 760px) 42vw, (max-width: 930px) 28vw, 21vw";
 const HERO_SIZES: &str = "(min-width: 52rem) 24rem, min(24rem, calc(100vw - 2.5rem))";
 const BODY_SIZES: &str = "(min-width: 44rem) 40rem, calc(100vw - 2.5rem)";
 const CARD_PPI: f32 = 220.0;
@@ -61,10 +61,7 @@ struct SourceMeta {
 }
 
 pub fn label(language: &str) -> &'static str {
-    match language {
-        "es" => "Model Cards",
-        _ => "Model Cards",
-    }
+    super::html::front::label(language, "Model cards", "Cartas de modelos")
 }
 
 pub fn path(language: &str) -> String {
@@ -77,22 +74,20 @@ pub fn path(language: &str) -> String {
 fn say(language: &str, key: &str) -> &'static str {
     let es = language == "es";
     match key {
-        "kicker" if es => "Colección",
-        "kicker" => "Collection",
+        "filter" if es => "Filtrar por laboratorio",
+        "filter" => "Filter cards by lab",
         "desc" if es => "Colección de model cards de Berreta Futura.",
         "desc" => "Berreta Futura model cards collection.",
-        "all" if es => "Todos",
-        "all" => "All",
+        "all" if es => "Todos los laboratorios",
+        "all" => "All labs",
         "read_article" if es => "Leer el artículo",
         "read_article" => "Read article",
         "prev_card" if es => "Carta anterior",
         "prev_card" => "Previous card",
         "next_card" if es => "Siguiente carta",
         "next_card" => "Next card",
-        "hint" if es => {
-            "Mové el cursor sobre la carta para inclinarla. Hacé clic para darla vuelta."
-        }
-        "hint" => "Move across the card to tilt it. Click to flip.",
+        "hint" if es => "Mové el cursor para inclinar la carta.",
+        "hint" => "Move over the card to tilt it.",
         "flip" if es => "Dar vuelta",
         "flip" => "Flip card",
         "front" if es => "Ver frente",
@@ -438,41 +433,21 @@ fn index_page(
     let mut labs: Vec<&str> = deck.cards.iter().map(|c| c.card.lab.as_str()).collect();
     labs.sort_unstable();
     labs.dedup();
-    let filters: String = std::iter::once(format!(
-        "<button type=\"button\" class=\"card-filter\" data-filter=\"all\" aria-pressed=\"true\">{}</button>",
-        say(language, "all")
-    ))
-    .chain(labs.iter().map(|lab| {
-        format!(
-            "<button type=\"button\" class=\"card-filter\" data-filter=\"{}\" aria-pressed=\"false\">{}</button>",
-            escape_html(lab),
-            escape_html(lab)
-        )
-    }))
-    .collect();
+    let options: String = labs
+        .into_iter()
+        .map(|lab| format!("<option>{}</option>", escape_html(lab)))
+        .collect();
     let items: String = deck
         .cards
         .iter()
-        .map(|item| {
-            let img = picture(
-                images,
-                &root,
-                &item.front,
-                &format!("Model card: {}", item.card.name),
-                HAND_SIZES,
-                true,
-            );
+        .enumerate()
+        .map(|(index, item)| {
+            let img = picture(images, &root, &item.front, "", TILE_SIZES, index == 0);
+            let lab = escape_html(&item.card.lab);
             format!(
-                "<div class=\"hand-slot\" data-lab=\"{lab}\">\
-                 <div class=\"mtg-scene\">\
-                 <a class=\"mtg-card\" href=\"{slug}/\" data-tilt aria-label=\"{title}\">\
-                 <div class=\"mtg-face mtg-front\">{img}\
-                 <span class=\"mtg-foil\" aria-hidden=\"true\"></span>\
-                 <span class=\"mtg-sheen\" aria-hidden=\"true\"></span>\
-                 </div></a></div></div>",
-                lab = escape_html(&item.card.lab),
-                slug = escape_html(&item.slug),
-                title = prose(&item.card.name),
+                r#"<a class="card-preview" href="{}/" data-lab="{lab}">{img}<h2>{}</h2><span class="mono">{lab}</span></a>"#,
+                escape_html(&item.slug),
+                prose(&item.card.name)
             )
         })
         .collect();
@@ -486,17 +461,14 @@ fn index_page(
         .first()
         .map(|c| images[&c.front].large().to_string());
     let body = format!(
-        "<section class=\"cards-head\">\
-         <p class=\"kicker\">{kicker} · <span class=\"card-tally\">{count}</span></p>\
-         <h1>{heading}</h1>\
-         <div class=\"card-filters\" role=\"group\" aria-label=\"{heading}\">{filters}</div>\
-         </section>\
-         <section class=\"hand-stage\" aria-label=\"{heading}\">\
-         <div class=\"hand\" data-hand>{items}</div>\
-         </section>\
-         <script src=\"{root}cards.js\" defer></script>",
-        kicker = say(language, "kicker"),
-        heading = label(language),
+        r#"<section class="section collection"><div class="mono card-tally" aria-live="polite" data-one="{}" data-many="{}">{count}</div>
+<div class="gridhead"><h1 class="section-title">{}</h1><select id="labs" aria-label="{}" hidden><option value="">{}</option>{options}</select></div>
+<div class="tiles">{items}</div></section>"#,
+        say(language, "count_one"),
+        say(language, "count_many"),
+        label(language),
+        say(language, "filter"),
+        say(language, "all")
     );
     Page {
         path: page_path,
@@ -505,7 +477,7 @@ fn index_page(
         description: say(language, "desc").to_string(),
         image: og,
         alternate: other.map(|o| (o.to_string(), path(o))),
-        crumb: String::new(),
+        layout: super::html::Layout::Cards,
         body,
     }
 }
@@ -637,9 +609,9 @@ fn detail_page(
     let links = detail_links(language, item, deck, &root);
     let pager = card_pager(language, deck, index);
     let body = format!(
-        "<section class=\"card-stage\">\
-         <div class=\"mtg-scene mtg-scene-hero\">\
-         <div class=\"mtg-card is-hero\" data-tilt data-flippable role=\"button\" tabindex=\"0\" aria-pressed=\"false\" aria-label=\"{flip}: {title}\">\
+        "<div class=\"section card-detail\"><a class=\"back-link mono\" href=\"../\">{left} {collection}</a><section class=\"card-stage\">\
+         <div class=\"mtg-scene-hero\">\
+         <div class=\"mtg-card\" data-flippable aria-label=\"{flip}: {title}\">\
          <div class=\"mtg-face mtg-front\">{front}\
          <span class=\"mtg-foil\" aria-hidden=\"true\"></span>\
          <span class=\"mtg-sheen\" aria-hidden=\"true\"></span>\
@@ -654,15 +626,16 @@ fn detail_page(
          <h1>{title}</h1>\
          <p class=\"card-type\">{roles}</p>\
          {model_id}\
-         <p class=\"card-hint\">{hint}</p>\
+         <p class=\"card-hint\" hidden>{hint}</p>\
          <div class=\"card-actions\">\
-         <button type=\"button\" class=\"card-btn\" data-flip data-front=\"{show_front}\" data-back=\"{flip}\">{flip}</button>\
+         <button type=\"button\" class=\"card-btn\" data-flip hidden data-front=\"{show_front}\" data-back=\"{flip}\">{flip}</button>\
          <a class=\"card-btn card-btn-ghost\" href=\"{full}\">{full_label}</a>\
          </div>\
          <div class=\"card-links\">{links}</div>\
          </div>\
-         </section>\n{article}\n{pager}\
-         <script src=\"{root}cards.js\" defer></script>",
+         </section>\n{article}\n{pager}</div>",
+        collection = label(language),
+        left = super::html::front::LEFT,
         flip = say(language, "flip"),
         show_front = say(language, "front"),
         full_label = say(language, "full"),
@@ -683,7 +656,7 @@ fn detail_page(
         description: educate_reader_quotes(&desc),
         image: Some(images[&item.front].large().to_string()),
         alternate: other.map(|o| (o.to_string(), format!("{}{}/", path(o), item.slug))),
-        crumb: format!("<a class=\"crumb\" href=\"../\">{}</a>", label(language)),
+        layout: super::html::Layout::Card,
         body,
     })
 }
@@ -729,7 +702,7 @@ fn render_source_article(
     let content = render_markdown(&source.markdown, &source.title, &source.dir, images, root)?;
     Ok(format!(
         "<article class=\"piece card-article\">\
-         <header class=\"piece-head card-article-head\">\n{}\n</header>\n{content}\n</article>",
+         <header class=\"piece-head card-article-head\">\n{}\n</header>\n<div class=\"prose\">{content}</div>\n</article>",
         head.join("\n")
     ))
 }

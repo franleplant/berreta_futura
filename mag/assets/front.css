@@ -3,8 +3,8 @@
 @font-face{font-family:Book;src:url(fonts/ebgaramond-EBGaramond-SemiBold.ttf);font-weight:600 900;font-display:swap}
 
 :root{--paper:#faf8f0;--ink:#101117;--red:#ee4a2a;--rust:#b82c17;--steel:#5e605c;--gold:#ffdc56;--line:#c4c3ba;--muted:#5a5d64;--logo-ink:#0a0b0d;--on-red:white;color-scheme:light;scroll-padding-top:24px}
-body{font:16px/1.4 Geist,sans-serif;font-synthesis:none}
-main{max-width:none;padding:0;margin:0}
+body{font:1rem/1.4 var(--sans);font-synthesis:none;min-height:100svh;display:flex;flex-direction:column}
+main{flex:1;min-width:0}
 main a{color:inherit;text-decoration:none}
 main h1,main h2,main h3,main p{margin:0}
 main button{font:inherit;color:inherit;border:0;padding:0;background:transparent;cursor:pointer}
@@ -12,7 +12,7 @@ main [hidden]{display:none!important}
 main svg{display:block;flex:none}
 main a:focus-visible,main button:focus-visible{outline:3px solid #2775dc;outline-offset:4px}
 ::selection{background:var(--gold);color:var(--ink)}
-h1,h2,h3,h4{font:700 1rem/.98 Archivo,Arial,sans-serif;letter-spacing:-.034em;text-wrap:balance;overflow-wrap:anywhere}
+h1,h2,h3,h4,h5,h6{font:700 1rem/.98 Archivo,Arial,sans-serif;letter-spacing:-.034em;text-wrap:balance;overflow-wrap:anywhere}
 .action,.text-button{display:inline-flex;align-items:center;justify-content:center;gap:1.05rem;min-height:52px;letter-spacing:-.025em;font-weight:570;font-size:1.05rem}
 .action{background:var(--ink);color:white;padding:.92rem 1.3rem .96rem;transition:background-color .15s ease}
 .action:hover{background:var(--rust)}
@@ -48,3 +48,27 @@ h1,h2,h3,h4{font:700 1rem/.98 Archivo,Arial,sans-serif;letter-spacing:-.034em;te
 .archive-card h3{font-size:1.42rem}
 }
 @media(prefers-reduced-motion:reduce){main *,main *:after{animation:none!important;transition:none!important}}
+
+.section-title{font-size:clamp(4rem,7.3vw,8rem);line-height:.94;margin:1.5rem 0 clamp(25px,4vw,60px)}
+.back-link{display:inline-flex;gap:.7rem;align-items:center}
+.back-link:hover{color:var(--rust)}
+.kicker{display:block;color:var(--rust);font:400 .78rem/1.35 var(--mono);letter-spacing:.045em;text-transform:uppercase}
+.glyph{width:1.6rem;height:1.6rem}
+.getissue-title{font-size:2.2rem;margin:0 0 1rem}
+.btns{clear:both}
+.btn{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1rem;border-top:1px solid var(--line);padding:1rem 0}
+.btn-arrow{width:1.3rem;height:1.3rem}
+.btn-text{display:flex;align-items:baseline;flex-wrap:wrap;gap:.2rem 1rem}
+.btn-label{font:700 1.6rem/1 Archivo,sans-serif;min-width:5em}
+.btn-meta{font-size:.9rem;color:var(--steel)}
+.btn:hover{color:var(--rust)}
+@media(max-width:760px){
+  .section-title{font-size:clamp(3.3rem,12vw,4.5rem)}
+  .btn-text{display:grid}
+  .btn-meta{font-size:.8rem}
+}
+#downloads{width:min(92vw,39rem);padding:1.5rem 2rem 2rem;color:var(--ink);background:var(--paper);border:1px solid;box-shadow:8px 8px 0 #101114}
+#downloads::backdrop{background:#10111499}
+#downloads form{float:right}
+#downloads form button{width:44px;height:44px;font-size:2rem}
+#downloads .getissue-title{font:700 2.1rem/1.1 Archivo;letter-spacing:-.02em;color:inherit;margin:.3rem 0 1.4rem;text-transform:none}

@@ -1,5 +1,6 @@
-mod front;
+pub(super) mod front;
 mod palette;
+mod reading;
 use super::images::Image;
 use super::{Issue, SiteConfig};
 use crate::model::doc::{
@@ -21,8 +22,7 @@ static HTML_TAG: LazyLock<regex::Regex> = LazyLock::new(|| regex::Regex::new("<[
 
 const OPENER: &str = "__opener__";
 const BODY_SIZES: &str = "(min-width: 44rem) 40rem, calc(100vw - 2.5rem)";
-const WIDE_SIZES: &str = "(min-width: 44rem) 40rem, 100vw";
-const COVER_SIZES: &str = "(min-width: 52rem) 20rem, min(22rem, calc(100vw - 2.5rem))";
+const WIDE_SIZES: &str = "(min-width: 54rem) 760px, 90vw";
 
 pub(super) type Images = BTreeMap<PathBuf, Image>;
 
@@ -522,54 +522,24 @@ pub(super) fn render_rewritten_piece(
         images,
         epub: false,
     };
-    let mut head = Vec::new();
     let dateline = piece
         .article
         .and_then(|a| a.dateline.as_deref())
         .filter(|d| !d.is_empty())
         .map(|d| format!(" · {}", escape_html(d)))
         .unwrap_or_default();
-    head.push(format!(
-        "<p class=\"kicker\">{} · {}{dateline}</p>",
+    let head = format!(
+        r#"<p class="kicker">{} · {}{dateline}</p><h2>{}</h2>{}"#,
         escape_html(issue_label),
-        prose(&piece.kicker)
-    ));
-    head.push(format!("<h2>{}</h2>", prose(&piece.title)));
-    if !piece.author.is_empty() {
-        head.push(format!(
-            "<p class=\"byline\">{} {}</p>",
-            escape_html(&ui(language, "by")),
-            prose(&piece.author)
-        ));
-    }
-    if let Some(article) = piece.article {
-        if !article.author_note.is_empty() {
-            head.push(format!(
-                "<p class=\"author-note\">{}</p>",
-                prose(&article.author_note)
-            ));
-        }
-        if let Some(url) = article.source_url.as_deref().filter(|u| !u.is_empty()) {
-            let host = url::Url::parse(url)
-                .ok()
-                .and_then(|u| {
-                    u.host_str()
-                        .map(|h| h.trim_start_matches("www.").to_string())
-                })
-                .unwrap_or_default();
-            head.push(format!(
-                "<p class=\"source\"><a href=\"{}\">{} <span>{}</span></a></p>",
-                escape_html(url),
-                say(language, "original"),
-                escape_html(&host)
-            ));
-        }
-    }
+        prose(&piece.kicker),
+        prose(&piece.title),
+        credits(language, piece)
+    );
+    let source = source_link(language, piece);
     let content = body_inner(&ctx, language, piece, false)?;
     let tail = article_tail(&ctx, language, piece.article);
     let html = format!(
-        "<article class=\"piece card-article\">\n<header class=\"piece-head card-article-head\">\n{}\n</header>\n{content}\n{tail}\n</article>",
-        head.join("\n")
+        "<article class=\"piece card-article\">\n<header class=\"piece-head card-article-head\">{head}</header>\n<div class=\"prose\">{content}\n{tail}{source}</div>\n</article>"
     );
     let missing = dropped(piece, &html);
     anyhow::ensure!(
@@ -675,11 +645,29 @@ fn search_index(language: &str, issued: &[&Issued]) -> Result<(String, String)> 
     ))
 }
 
+fn recent_stories(root: &str, issued: &[&Issued]) -> String {
+    issued
+        .iter()
+        .flat_map(|issue| issue.pieces.iter().map(move |p| (issue, p)))
+        .take(6)
+        .map(|(issue, piece)| {
+            format!(
+                r#"<li><a href="{root}{}{}/"><span class="kicker">{} · {}</span><h2>{}</h2><span class="byline">{}</span></a></li>"#,
+                issue.dir(),
+                escape_html(&piece.slug),
+                escape_html(&issue.issue_label()),
+                prose(&issue.edition.title),
+                prose(&piece.title),
+                prose(&piece.author)
+            )
+        })
+        .collect()
+}
+
 fn search_page(language: &str, issued: &[&Issued]) -> Page {
     let path = format!("{}search/", prefix(language));
     let root = depth_root(&path);
     let base = format!("{root}{}", prefix(language));
-    let pieces: usize = issued.iter().map(|one| one.pieces.len()).sum();
     Page {
         path,
         language: language.to_string(),
@@ -687,21 +675,27 @@ fn search_page(language: &str, issued: &[&Issued]) -> Page {
         description: say(language, "ask").to_string(),
         image: None,
         alternate: None,
-        crumb: String::new(),
+        layout: Layout::Search,
         body: format!(
-            "<section class=\"search\" data-index=\"{base}search-index.json\" data-base=\"{base}\" \
-             data-none=\"{none}\" data-loading=\"{loading}\"><h1>{title}</h1>\
-             <form role=\"search\" onsubmit=\"return false\"><input id=\"q\" type=\"search\" name=\"q\" \
-             placeholder=\"{ask}\" aria-label=\"{ask}\" autocomplete=\"off\" spellcheck=\"false\" autofocus></form>\
-             <p class=\"hint\">{exact}</p>\
-             <p class=\"tally\" aria-live=\"polite\">{count}</p><ol class=\"hits\"></ol></section>\
-             <script src=\"{root}search.js\" defer></script>",
+            r#"<section class="search section" data-index="{base}search-index.json" data-base="{base}" data-noun="{noun}" data-one="{one}" data-error="{error}" data-none="{none}" data-loading="{loading}">
+<h1 class="section-title">{title}</h1>
+<form role="search"><input id="q" type="search" name="q" placeholder="{ask}" aria-label="{ask}" autocomplete="off" spellcheck="false" autofocus></form>
+<div class="search-meta"><p class="hint">{exact}</p><p class="tally mono" aria-live="polite">{latest}</p></div>
+<ol class="hits">{recent}</ol></section>"#,
+            noun = front::label(language, "stories", "artículos"),
+            one = front::label(language, "story", "artículo"),
+            error = front::label(
+                language,
+                "Search could not load. Try again.",
+                "No se pudo cargar la búsqueda. Volvé a intentar."
+            ),
             title = say(language, "search"),
             ask = say(language, "ask"),
             none = say(language, "none"),
             exact = say(language, "exact"),
             loading = say(language, "loading"),
-            count = pieces,
+            latest = front::label(language, "Latest stories", "Últimos artículos"),
+            recent = recent_stories(&root, issued),
         ),
     }
 }
@@ -737,6 +731,50 @@ pub fn dropped(piece: &Piece, html: &str) -> Vec<String> {
         .collect()
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Layout {
+    Home,
+    Archive,
+    Issue,
+    Reader,
+    Cards,
+    Card,
+    About,
+    Search,
+    Missing,
+}
+
+impl Layout {
+    fn assets(self, root: &str) -> String {
+        let (sheets, scripts): (&[&str], &[&str]) = match self {
+            Self::Home => (&["home"], &["home", "downloads"]),
+            Self::Archive => (&["archive"], &["archive"]),
+            Self::Issue => (&["issue"], &["downloads"]),
+            Self::Reader => (&["reader"], &["reader"]),
+            Self::Cards => (&["cards"], &["cards"]),
+            Self::Card => (&["reader", "cards"], &["cards"]),
+            Self::About | Self::Missing => (&["info"], &[]),
+            Self::Search => (&["info"], &["search"]),
+        };
+        let styles = std::iter::once(&"front")
+            .chain(sheets)
+            .map(|name| format!(r#"<link rel="stylesheet" href="{root}{name}.css">"#));
+        let js = scripts
+            .iter()
+            .map(|name| format!(r#"<script defer src="{root}{name}.js"></script>"#));
+        styles.chain(js).collect::<Vec<_>>().join("\n")
+    }
+
+    fn section(self) -> Option<Self> {
+        match self {
+            Self::Issue | Self::Reader => Some(Self::Archive),
+            Self::Card => Some(Self::Cards),
+            Self::Missing => None,
+            page => Some(page),
+        }
+    }
+}
+
 pub struct Page {
     pub path: String,
     pub language: String,
@@ -744,7 +782,7 @@ pub struct Page {
     pub description: String,
     pub image: Option<String>,
     pub alternate: Option<(String, String)>,
-    pub crumb: String,
+    pub(super) layout: Layout,
     pub body: String,
 }
 
@@ -754,17 +792,19 @@ pub(super) fn depth_root(path: &str) -> String {
 
 fn navigation(page: &Page, home: &str, logo: &str, switch: &str) -> String {
     let lang = &page.language;
-    let route = page.path.strip_prefix(&prefix(lang)).unwrap_or(&page.path);
+
     let links: String = [
-        ("", front::label(lang, "Home", "Inicio")),
-        ("archive/", say(lang, "issues")),
-        ("cards/", front::label(lang, "Model cards", "Model Cards")),
-        ("about/", super::about::label(lang)),
+        (Layout::Home, "", front::label(lang, "Home", "Inicio")),
+        (Layout::Archive, "archive/", say(lang, "issues")),
+        (Layout::Cards, "cards/", super::cards::label(lang)),
+        (Layout::About, "about/", super::about::label(lang)),
     ]
-    .iter()
-    .map(|(url, title)| {
-        let active = if route == *url {
+    .into_iter()
+    .map(|(section, url, title)| {
+        let active = if page.layout == section {
             r#" class="active" aria-current="page""#
+        } else if page.layout.section() == Some(section) {
+            r#" class="active" aria-current="location""#
         } else {
             ""
         };
@@ -783,23 +823,6 @@ fn navigation(page: &Page, home: &str, logo: &str, switch: &str) -> String {
 <div class="tools"><nav id="pages">{links}{switch}</nav>
 <a class="search-link" href="{home}search/" aria-label="{search}"><svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M16 16l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0"/></svg><span>{search}</span></a>
 <button class="menu" aria-label="{menu}" aria-expanded="false" aria-controls="pages"><svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 7h20M2 16h20"/></svg></button></div></header>"#
-    )
-}
-
-fn front_assets(page: &Page, root: &str) -> String {
-    let route = page
-        .path
-        .strip_prefix(&prefix(&page.language))
-        .unwrap_or(&page.path);
-    let section = match route {
-        "" => "home",
-        "archive/" => "archive",
-        _ => return String::new(),
-    };
-    format!(
-        r#"<link rel="stylesheet" href="{root}front.css">
-<link rel="stylesheet" href="{root}{section}.css">
-<script defer src="{root}{section}.js"></script>"#
     )
 }
 
@@ -855,22 +878,21 @@ fn document(page: &Page, site: &SiteConfig, (name, logo): (&str, &str), root: &s
     format!(
         "<!doctype html>\n<html lang=\"{lang}\">\n<head>\n<meta charset=\"utf-8\">\n\
 <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\
-<meta name=\"color-scheme\" content=\"light dark\">\n{head}\n\
+<meta name=\"color-scheme\" content=\"light\">\n{head}\n\
 <link rel=\"icon\" href=\"{root}favicon.svg\" type=\"image/svg+xml\">\n\
 <link rel=\"apple-touch-icon\" href=\"{root}apple-touch-icon.png\">\n\
 <link rel=\"preload\" href=\"{root}fonts/Geist-Variable.woff2\" as=\"font\" type=\"font/woff2\" crossorigin>\n\
 <link rel=\"stylesheet\" href=\"{root}site.css\">\n<script defer src=\"{root}menu.js\"></script>\n{assets}\n</head>\n<body>\n{SPRITE}\
 {nav}\n\
-<main>\n{crumb}{body}\n</main>\n\
+<main>\n{body}\n</main>\n\
 <footer class=\"colophon\"><a href=\"{home}\"><img src=\"{root}favicon.svg\" alt=\"{name}\"></a><span>{tagline}</span><a class=\"mono\" href=\"{home}about/\">{about}</a><a class=\"mono\" href=\"{home}feed.xml\">RSS</a></footer>\n</body>\n</html>\n",
-        assets=front_assets(page,root),
+        assets=page.layout.assets(root),
         nav=navigation(page,&home,logo,&switch),
         lang = escape_html(&page.language),
         head = head.join("\n"),
         name = escape_html(name),
         about = super::about::label(&page.language),
         tagline = say(&page.language, "tagline"),
-        crumb = page.crumb,
         body = page.body,
     )
 }
@@ -924,19 +946,6 @@ impl Issued<'_> {
 
     fn subtitle(&self) -> String {
         self.edition.subtitle.clone()
-    }
-
-    fn cover(&self, ctx: &Ctx, eager: bool) -> String {
-        let alt = format!("{} {}", self.issue_label(), self.edition.title);
-        self.edition
-            .cover_art
-            .as_deref()
-            .map_or(String::new(), |art| {
-                format!(
-                    "<figure class=\"cover\">{}</figure>",
-                    ctx.picture(art, &alt, COVER_SIZES, eager)
-                )
-            })
     }
 
     pub(super) fn cover_image(&self, images: &Images) -> Option<String> {
@@ -1032,60 +1041,6 @@ fn front_download(language: &str, issues: &[(String, Option<&super::Assets>)]) -
     found.unwrap_or_default()
 }
 
-fn issue_page(issued: &Issued, images: &Images) -> Page {
-    let path = issued.dir();
-    let ctx = Ctx {
-        root: depth_root(&path),
-        images,
-        epub: false,
-    };
-    let language = &issued.edition.language;
-    let entries: String = issued
-        .pieces
-        .iter()
-        .enumerate()
-        .map(|(index, piece)| {
-            let author = match piece.author.as_str() {
-                "" => String::new(),
-                author => format!("<span class=\"entry-author\">{}</span>", prose(author)),
-            };
-            format!(
-                "<li><a href=\"{}/\"><span class=\"num\">{:02}</span><span class=\"entry-main\"><span class=\"entry-title\">{}</span>{author}</span><span class=\"mode\">{}</span></a></li>",
-                escape_html(&piece.slug),
-                index + 1,
-                prose(&piece.title),
-                prose(&piece.label)
-            )
-        })
-        .collect();
-    let pdf = get_issue(language, issued.assets, say(language, "get"));
-    let body = format!(
-        "<section class=\"issue\">\n{}\n<div class=\"issue-head\"><p class=\"kicker\">{} · <time datetime=\"{}\">{}</time></p>\n<h1>{}</h1>\n<p class=\"subtitle\">{}</p>\n{pdf}</div>\n</section>\n<nav class=\"contents\" aria-label=\"{}\"><h2>{}</h2><ol>{entries}</ol></nav>",
-        issued.cover(&ctx, true),
-        escape_html(&issued.issue_label()),
-        escape_html(&issued.edition.publication_date),
-        date(language, &issued.edition.publication_date),
-        prose(&issued.edition.title),
-        prose(&issued.subtitle()),
-        escape_html(&ui(language, "contents")),
-        escape_html(&ui(language, "contents")),
-    );
-    Page {
-        alternate: issued.alternate(&path),
-        title: format!(
-            "{}: {}",
-            issued.issue_label(),
-            educate_reader_quotes(&issued.edition.title)
-        ),
-        description: issued.subtitle(),
-        image: issued.cover_image(images),
-        crumb: String::new(),
-        language: language.clone(),
-        path,
-        body,
-    }
-}
-
 fn article_head(language: &str, piece: &Piece) -> String {
     let mut out = Vec::new();
     let dateline = piece
@@ -1099,6 +1054,19 @@ fn article_head(language: &str, piece: &Piece) -> String {
         prose(&piece.kicker)
     ));
     out.push(format!("<h1>{}</h1>", prose(&piece.title)));
+    let credits = credits(language, piece);
+    if !credits.is_empty() {
+        out.push(credits);
+    }
+    let source = source_link(language, piece);
+    if !source.is_empty() {
+        out.push(source);
+    }
+    out.join("\n")
+}
+
+fn credits(language: &str, piece: &Piece) -> String {
+    let mut out = Vec::new();
     if !piece.author.is_empty() {
         out.push(format!(
             "<p class=\"byline\">{} {}</p>",
@@ -1115,6 +1083,13 @@ fn article_head(language: &str, piece: &Piece) -> String {
             prose(&article.author_note)
         ));
     }
+    out.join("\n")
+}
+
+fn source_link(language: &str, piece: &Piece) -> String {
+    let Some(article) = piece.article else {
+        return String::new();
+    };
     if let Some(url) = article.source_url.as_deref().filter(|u| !u.is_empty()) {
         let host = url::Url::parse(url)
             .ok()
@@ -1123,14 +1098,14 @@ fn article_head(language: &str, piece: &Piece) -> String {
                     .map(|h| h.trim_start_matches("www.").to_string())
             })
             .unwrap_or_default();
-        out.push(format!(
+        return format!(
             "<p class=\"source\"><a href=\"{}\">{} <span>{}</span></a></p>",
             escape_html(url),
             say(language, "original"),
             escape_html(&host)
-        ));
+        );
     }
-    out.join("\n")
+    String::new()
 }
 
 fn article_tail(ctx: &Ctx, language: &str, article: Option<&Article>) -> String {
@@ -1217,14 +1192,7 @@ fn piece_page(issued: &Issued, index: usize, images: &Images) -> Result<Page> {
         })
         .map(|p| images[p].large().to_string())
         .or_else(|| issued.cover_image(images));
-    let body = format!(
-        "<article class=\"piece\">\n<header class=\"piece-head\">\n{}\n</header>\n{}\n{}\n</article>\n{}{}",
-        article_head(language, piece),
-        body(&ctx, language, piece)?,
-        article_tail(&ctx, language, piece.article),
-        piece_end(issued),
-        pager(issued, index)
-    );
+    let body = reading::article(&ctx, issued, index)?;
     let missing = dropped(piece, &body);
     anyhow::ensure!(
         missing.is_empty(),
@@ -1249,10 +1217,7 @@ fn piece_page(issued: &Issued, index: usize, images: &Images) -> Result<Page> {
         ),
         description: summary(&piece.document, &piece.title),
         image,
-        crumb: format!(
-            "<a class=\"crumb\" href=\"../\">{}</a>",
-            escape_html(&issued.issue_label())
-        ),
+        layout: Layout::Reader,
         language: language.clone(),
         path,
         body: body + &share,
@@ -1303,11 +1268,11 @@ fn lost_page(name: &str) -> Page {
         description: say("en", "lost").to_string(),
         image: None,
         alternate: None,
-        crumb: String::new(),
+        layout: Layout::Missing,
         body: format!(
-            "<section class=\"lost\"><h1>404</h1><p>{}</p><p><a href=\"/\">{}</a></p></section>",
+            "<section class=\"section lost\"><h1>404</h1><p>{}</p><a class=\"action\" href=\"/\">{} {}</a></section>",
             say("en", "lost"),
-            say("en", "home")
+            say("en", "home"),front::RIGHT
         ),
     }
 }
@@ -1353,7 +1318,8 @@ pub fn pages(
             language, deck, &own, images, name, other,
         )?);
         out.push(search_page(language, &own));
-        out.push(super::about::page(language, about, name, other)?);
+        let art = reading::about_art(language, &own, images);
+        out.push(super::about::page(language, about, name, other, &art)?);
         indexes.push(search_index(language, &own)?);
         let subtitle = super::about::lede(language, about)?;
         indexes.push(super::feed::atom(
@@ -1364,7 +1330,7 @@ pub fn pages(
             images,
         ));
         for one in &own {
-            out.push(issue_page(one, images));
+            out.push(reading::issue_page(one, images));
             for index in 0..one.pieces.len() {
                 out.push(piece_page(one, index, images)?);
             }

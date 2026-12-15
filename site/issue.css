@@ -1,0 +1,64 @@
+.issue-grid{display:grid;grid-template-columns:minmax(0,34fr) minmax(0,61fr);gap:5%;align-items:start}
+.issue-intro{position:sticky;top:25px;max-width:425px}
+.issue-intro h1{font-size:clamp(3.5rem,5.2vw,5rem);line-height:.92;margin:.9rem 0 1.4rem}
+.issue-intro img{width:auto;height:clamp(200px,34vh,370px);box-shadow:1px 3px 8px #0002,2px 14px 24px #0001;transform:rotate(-3.3deg);margin:1.85rem 0 2rem 1rem}
+.issue-intro .meta{margin-bottom:1.4rem;color:var(--steel)}
+.issue-intro .actions{gap:1.2rem}
+.issue-intro .actions .text-button{font-size:1rem}
+#contents .section-head{margin:0 0 1.5rem;padding:0 0 1.35rem;border-bottom:2px solid}
+.rank{display:grid;align-items:center;gap:1.15rem;grid-template-columns:2rem minmax(0,1fr) 7.75rem 23px;border-bottom:1px solid var(--line);padding:1.38rem 0}
+.rank h3{font-size:clamp(1.55rem,2vw,2rem);text-wrap:pretty;margin-bottom:.5rem}
+.rank .meta{font-size:.91rem;letter-spacing:-.02em;color:var(--steel);overflow-wrap:anywhere}
+.rank .mono{font-size:.9rem;align-self:start;margin-top:.25rem}
+.rank .arrow{justify-self:end;transition:transform .2s}
+.rank .blank{height:0}
+.rank .duration{white-space:nowrap}
+.rank:hover .arrow{transform:translateX(4px)}
+
+.issue-intro .action{background:var(--rust)}
+.issue-intro .action:hover{background:var(--ink)}
+#contents ol{list-style:none;margin:0;padding:0}
+.rank .mono,.rank:hover h3{color:var(--rust)}
+.rank img{width:100%}
+#get{margin-top:3rem}
+#downloads #get{margin-top:0}
+@media(max-width:1120px){
+  .issue-intro .actions{gap:.3rem 1rem}
+  .issue-intro img{height:clamp(190px,30vh,320px)}
+  .rank{grid-template-columns:1.5rem minmax(0,1fr) 6.3rem 20px;gap:.75rem}
+}
+@media(max-width:930px){
+  .issue-grid{grid-template-columns:minmax(0,32fr) minmax(0,64fr);gap:4%}
+  .issue-intro h1{font-size:3rem}
+  .issue-intro img{max-width:86%;height:auto}
+  .issue-intro .mono{font-size:.69rem}
+  .rank{grid-template-columns:1.4rem minmax(0,1fr) 6rem}
+  .rank .arrow{display:none}
+}
+@media(max-height:710px){.issue-intro{position:static}}
+@media(max-width:760px){
+.issue-grid{display:block}
+.issue-intro{position:static;max-width:none;display:grid;grid-template-columns:27% minmax(0,1fr);gap:1.5rem;align-items:start;margin-bottom:1.7rem}
+.issue-intro>img{width:100%;max-width:none;grid-row:1;margin:.8rem 0 0 .25rem;height:auto}
+.issue-intro .back-link{display:none}
+.issue-intro .actions{gap:.6rem}
+.issue-intro .action,.issue-intro .text-button{min-height:40px;font-size:.91rem;gap:.47rem}
+.issue-intro .text-button{padding:0 .3rem}
+.issue-intro .action{padding:.68rem .9rem}
+.issue-intro .mono{font-size:.65rem}
+.issue-intro h1{font-size:clamp(2.5rem,8.45vw,3.78rem);margin:.72rem 0 .9rem}
+.issue-intro .meta{margin-bottom:.84rem}
+#contents .section-head{margin:0;padding-bottom:1.05rem}
+#contents .section-head .mono{font-size:.66rem}
+.rank{grid-template-columns:1.3rem minmax(0,1fr) 22%;gap:.73rem;padding:1.1rem 0}
+.rank .mono{font-size:.75rem}
+.rank h3{font-size:1.41rem;line-height:1.04}
+.rank .meta{font-size:.8rem}
+.rank:has(.blank){grid-template-columns:1.3rem minmax(0,1fr)}
+.rank .blank{display:none}
+
+}
+@media(max-width:370px){
+  .issue-intro{gap:1rem}
+  .rank{grid-template-columns:1rem minmax(0,1fr) 19%}
+}

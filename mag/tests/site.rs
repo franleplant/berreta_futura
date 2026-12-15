@@ -111,6 +111,7 @@ fn the_site_is_built_from_the_newest_tracked_run_with_every_page_and_the_same_by
     ] {
         assert!(a.contains_key(page), "missing {page}");
     }
+    check_layouts(&a);
     check_search(&a);
     let config = std::fs::read_to_string(repository().join("magazine.toml")).unwrap();
     let newest = config
@@ -136,6 +137,49 @@ fn the_site_is_built_from_the_newest_tracked_run_with_every_page_and_the_same_by
     std::fs::remove_dir_all(&base).unwrap();
 }
 
+fn check_layout(files: &BTreeMap<String, Vec<u8>>, path: &str, required: &[&str]) {
+    let html = std::str::from_utf8(&files[path]).unwrap();
+    for fragment in required {
+        assert!(html.contains(fragment), "{path} is missing {fragment}");
+        if fragment.ends_with(".css") || fragment.ends_with(".js") {
+            assert!(files.contains_key(*fragment), "{path} needs {fragment}");
+        }
+    }
+}
+
+fn check_layouts(files: &BTreeMap<String, Vec<u8>>) {
+    for path in files.keys().filter(|path| path.ends_with(".html")) {
+        check_layout(files, path, &["site.css", "front.css", "menu.js"]);
+        if path.starts_with("cards/") && path != "cards/index.html" {
+            check_layout(files, path, &["cards.css", "cards.js", "data-flippable"]);
+        }
+    }
+    check_layout(
+        files,
+        "index.html",
+        &["home.css", "home.js", "downloads.js"],
+    );
+    check_layout(files, "archive/index.html", &["archive.css", "archive.js"]);
+    check_layout(files, "about/index.html", &["info.css", "section about"]);
+    check_layout(files, "404.html", &["info.css", "section lost"]);
+    check_layout(
+        files,
+        "search/index.html",
+        &["info.css", "search.js", "class=\"hits\"><li>"],
+    );
+    check_layout(
+        files,
+        "cards/index.html",
+        &[
+            "cards.css",
+            "cards.js",
+            "id=\"labs\"",
+            "class=\"tiles\"",
+            "class=\"card-preview\"",
+        ],
+    );
+}
+
 fn check_archive(files: &BTreeMap<String, Vec<u8>>, config: &str) {
     let settings: toml::Value = toml::from_str(config).unwrap();
     let issues = settings["site"]["editions"].as_array().unwrap();
@@ -149,6 +193,16 @@ fn check_archive(files: &BTreeMap<String, Vec<u8>>, config: &str) {
     assert_eq!(shelf.matches("class=\"binding\"").count(), issues.len());
     assert_eq!(grid.matches("class=\"archive-card\"").count(), issues.len());
     for id in issues.iter().map(|v| v.as_str().unwrap()) {
+        check_layout(
+            files,
+            &format!("{id}/index.html"),
+            &[
+                "issue.css",
+                "downloads.js",
+                "id=\"contents\"",
+                "class=\"rank\"",
+            ],
+        );
         let record =
             std::fs::read_to_string(repository().join(format!("editions/{id}/publish.yaml")))
                 .unwrap();
@@ -164,6 +218,19 @@ fn check_search(files: &BTreeMap<String, Vec<u8>>) {
     let index: serde_json::Value = serde_json::from_slice(&files["search-index.json"]).unwrap();
     let rows = index.as_array().unwrap();
     assert!(rows.len() > 50, "the search index is short");
+    for story in rows {
+        let path = format!("{}index.html", story["u"].as_str().unwrap());
+        check_layout(
+            files,
+            &path,
+            &[
+                "reader.css",
+                "reader.js",
+                "class=\"read-toolbar\"",
+                "class=\"prose\"",
+            ],
+        );
+    }
     let row = rows
         .iter()
         .find(|r| r["u"].as_str().unwrap().starts_with("011/"))

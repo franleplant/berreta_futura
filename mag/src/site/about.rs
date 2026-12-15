@@ -79,7 +79,13 @@ pub fn lede<'a>(language: &str, about: &'a About) -> Result<&'a str> {
         .as_str())
 }
 
-pub fn page(language: &str, about: &About, name: &str, other: Option<&str>) -> Result<Page> {
+pub fn page(
+    language: &str,
+    about: &About,
+    name: &str,
+    other: Option<&str>,
+    art: &str,
+) -> Result<Page> {
     let text = match language {
         "es" => about
             .about
@@ -109,9 +115,9 @@ pub fn page(language: &str, about: &About, name: &str, other: Option<&str>) -> R
         description: educate_reader_quotes(lede),
         image: None,
         alternate: other.map(|o| (o.to_string(), path(o))),
-        crumb: String::new(),
+        layout: super::html::Layout::About,
         body: format!(
-            "<section class=\"about\">\n<p class=\"kicker\">{}</p>\n<h1>{}</h1>\n<p class=\"lede\">{}</p>\n{paragraphs}<ul class=\"creed\">{creed}</ul>\n<p class=\"credits\">{} {} · <a href=\"mailto:{email}\">{email}</a> · <a href=\"../feed.xml\">RSS</a></p>\n</section>",
+            "<section class=\"section about\"><div>\n<p class=\"mono dot\">{}</p>\n<h1>{}</h1>\n<p class=\"lede\">{}</p>\n{paragraphs}<ul class=\"creed\">{creed}</ul>\n<p class=\"credits\">{} {} · <a href=\"mailto:{email}\">{email}</a> · <a href=\"../feed.xml\">RSS</a></p>\n</div>{art}</section>",
             label(language),
             escape_html(name),
             prose(lede),

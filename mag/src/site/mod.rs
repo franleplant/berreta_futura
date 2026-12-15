@@ -470,6 +470,12 @@ fn prepare(out: &Path) -> Result<()> {
     }
     fs::create_dir_all(out)?;
     for (file, source) in [
+        ("issue.css", include_str!("../../assets/issue.css")),
+        ("reader.css", include_str!("../../assets/reader.css")),
+        ("reader.js", include_str!("../../assets/reader.js")),
+        ("cards.css", include_str!("../../assets/cards.css")),
+        ("info.css", include_str!("../../assets/info.css")),
+        ("downloads.js", include_str!("../../assets/downloads.js")),
         ("front.css", include_str!("../../assets/front.css")),
         ("home.css", include_str!("../../assets/home.css")),
         ("archive.css", include_str!("../../assets/archive.css")),

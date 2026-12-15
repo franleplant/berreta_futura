@@ -1,0 +1,30 @@
+.about{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7%;align-items:start;max-width:calc(1120px + 2 * var(--edge));margin:2.4rem auto}
+.about img{mix-blend-mode:multiply;position:sticky;top:12vh;margin-top:4rem}
+.about h1{font-size:clamp(3.5rem,6.8vw,7rem);margin:1rem 0 1.25rem;line-height:.93}
+.about p:not(.mono){font:400 1.65rem/1.2 var(--book);letter-spacing:-.022em;margin-bottom:1.26em}
+.about .creed{font:700 clamp(2rem,3.2vw,3.5rem)/1.05 Archivo,sans-serif;letter-spacing:-.04em;padding:0;list-style:none}
+.creed li:nth-child(even){color:var(--rust)}
+.about p.credits{font:400 1rem/1.5 var(--sans);padding-top:1.25rem;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.credits a{text-decoration:underline}
+.credits a:hover{color:var(--rust)}
+.search{max-width:calc(860px + 2 * var(--edge));margin:0 auto}
+.search .section-title{margin-top:0}
+.search #q{display:block;font:500 clamp(1.6rem,3vw,2.7rem)/1.15 var(--sans);letter-spacing:-.04em;width:100%;padding:1rem 0 .75rem;background:transparent;color:inherit;outline:none;border:0;border-bottom:2px solid var(--ink);border-radius:0}
+.search #q:focus{border-color:var(--rust)}
+.search-meta{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem 1.4rem;flex-wrap:wrap;margin:1rem 0 1.6rem}
+.hint,.hits .byline{color:var(--steel);font-size:.95rem}
+.hits{list-style:none;padding:0;margin:0}
+.hits a{display:block;padding:1.35rem 0;border-top:1px solid var(--line)}
+.hits h2{font-size:clamp(1.75rem,2.8vw,2.6rem);margin:.55rem 0 .36rem;text-wrap:pretty}
+.hits a:hover h2{color:var(--rust)}
+.hits .quote{margin:.75rem 0 0;font:400 1.32rem/1.3 var(--book);overflow-wrap:anywhere}
+.hits mark{color:inherit;background:#ffdc5680}
+.lost{text-align:center}
+.lost h1{font-size:clamp(9rem,24vw,24rem);letter-spacing:-.065em;color:var(--rust)}
+.lost p{margin:1rem 0 2.2rem;font:400 clamp(1.4rem,3vw,2.6rem)/1.15 var(--book)}
+@media(max-width:930px){
+  .about{display:block;margin:0 auto}
+  .about img{max-width:85%;position:static;margin:2rem auto 0}
+  .about p:not(.mono,.credits){font-size:1.44rem}
+  .about p.credits{font-size:.95rem}
+}

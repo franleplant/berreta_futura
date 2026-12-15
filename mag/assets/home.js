@@ -49,16 +49,4 @@
       hero.style.setProperty('--depth', Math.min(scrollY * .115, 88) + 'px')
     }
   }, {passive: true})
-
-  const downloads = document.getElementById('downloads')
-  if (downloads?.showModal) {
-    document.querySelector('[data-download]').addEventListener('click', event => {
-      if (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) return
-      event.preventDefault()
-      downloads.showModal()
-    })
-    downloads.addEventListener('click', event => {
-      if (event.target === downloads) downloads.close()
-    })
-  }
 }

@@ -231,7 +231,7 @@ mod tests {
                 description: String::new(),
                 image: None,
                 alternate: None,
-                crumb: String::new(),
+                layout: super::super::html::Layout::Cards,
                 body: String::new(),
             },
             Page {
@@ -241,7 +241,7 @@ mod tests {
                 description: String::new(),
                 image: None,
                 alternate: None,
-                crumb: String::new(),
+                layout: super::super::html::Layout::Home,
                 body: String::new(),
             },
         ];

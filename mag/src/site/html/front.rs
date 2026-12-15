@@ -1,16 +1,16 @@
 use super::{
-    date, depth_root, escape_html, front_download, palette, piece_text, prefix, prose, say, Ctx,
-    Images, Issued, Page, Piece, SiteConfig,
+    date, depth_root, escape_html, front_download, palette, prefix, prose, say, Ctx, Images,
+    Issued, Page, Piece, SiteConfig,
 };
 use crate::site::{jacket_name, Home};
 use anyhow::Result;
 
-const RIGHT: &str = r#"<svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18M13 4l8 8-8 8"/></svg>"#;
-const LEFT: &str = r#"<svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12H3M11 4l-8 8 8 8"/></svg>"#;
+pub(super) const RIGHT: &str = r#"<svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18M13 4l8 8-8 8"/></svg>"#;
+pub(in crate::site) const LEFT: &str = r#"<svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12H3M11 4l-8 8 8 8"/></svg>"#;
 const OUT: &str = r#"<svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20 20 4M6 4h14v14"/></svg>"#;
-const DOWN: &str = r#"<svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v13m-6-6 6 6 6-6M3 16v5h18v-5"/></svg>"#;
+pub(super) const DOWN: &str = r#"<svg class="arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v13m-6-6 6 6 6-6M3 16v5h18v-5"/></svg>"#;
 
-pub(super) fn label<'a>(lang: &str, en: &'a str, es: &'a str) -> &'a str {
+pub(in crate::site) fn label<'a>(lang: &str, en: &'a str, es: &'a str) -> &'a str {
     if lang == "es" {
         es
     } else {
@@ -25,7 +25,7 @@ fn number(issue: &Issued) -> String {
         .map_or_else(|_| escape_html(value), |n| format!("{n:02}"))
 }
 
-fn when(issue: &Issued) -> String {
+pub(super) fn when(issue: &Issued) -> String {
     date(&issue.edition.language, &issue.edition.publication_date)
         .split_whitespace()
         .filter(|word| *word != "de")
@@ -44,7 +44,7 @@ fn pages(issue: &Issued) -> Option<u32> {
     Some(issue.assets?.pdf.as_ref()?.pages?.get())
 }
 
-fn page_label(issue: &Issued) -> String {
+pub(super) fn page_label(issue: &Issued) -> String {
     pages(issue).map_or_else(String::new, |n| {
         format!("{n} {}", label(&issue.edition.language, "pages", "páginas"))
     })
@@ -156,11 +156,7 @@ fn story(ctx: &Ctx, issue: &Issued, p: &Piece, index: usize) -> String {
         },
     );
     let read = label(&issue.edition.language, "min read", "min de lectura");
-    let minutes = piece_text(p)
-        .split_whitespace()
-        .count()
-        .div_ceil(225)
-        .max(1);
+    let minutes = super::reading::minutes(p);
     format!(
         r#"<a class="wide-story" href="{}{}{}/"><b>{index:02}</b>{art}<div><span class="mono">{} &nbsp; / &nbsp; {minutes} {read}</span><h3>{}</h3></div>{OUT}</a>"#,
         ctx.root,
@@ -240,7 +236,7 @@ pub(super) fn home(
         description: format!("{} · {}. {intro}", latest.issue_label(), edition.title),
         image: latest.cover_image(images),
         alternate: other.map(|o| (o.to_string(), prefix(o))),
-        crumb: String::new(),
+        layout: super::Layout::Home,
         body,
     })
 }
@@ -357,7 +353,7 @@ pub(super) fn archive(language: &str, issues: &[&Issued], other: Option<&str>) -
         description: format!("{name} · {count} {noun}, {stories} {articles}"),
         image: None,
         alternate: other.map(|o| (o.to_string(), format!("{}archive/", prefix(o)))),
-        crumb: String::new(),
+        layout: super::Layout::Archive,
         body,
     }
 }
