@@ -1,3 +1,4 @@
+mod agents;
 pub(super) mod front;
 mod metadata;
 mod palette;
@@ -6,8 +7,7 @@ mod topics;
 use super::images::Image;
 use super::{Issue, SiteConfig};
 use crate::model::doc::{
-    code_display, educate_reader_quotes, inline_text, parse_publication_document, Block, Document,
-    Inline,
+    code_display, educate_reader_quotes, inline_text, parse_with_body, Block, Document, Inline,
 };
 use crate::model::kinds::ExtractStyle;
 use crate::model::manifest::{Article, Edition};
@@ -66,8 +66,8 @@ fn say(language: &str, key: &str) -> &'static str {
         "previous" => "Previous",
         "search" if spanish => "Buscar",
         "search" => "Search",
-        "ask" if spanish => "Buscar en todos los números",
-        "ask" => "Search every issue",
+        "ask" if spanish => "Buscar artículos y cartas de modelos",
+        "ask" => "Search stories, answers and models",
         "none" if spanish => "Sin resultados.",
         "none" => "No results.",
         "copy" if spanish => "Copiar enlace",
@@ -154,18 +154,20 @@ pub struct Piece<'a> {
     pub label: String,
     pub article: Option<&'a Article>,
     pub document: Document,
+    markdown: String,
 }
 
-fn read(path: &Path) -> Result<Document> {
+fn read(path: &Path) -> Result<(Document, String)> {
     let text = std::fs::read_to_string(path)
         .with_context(|| format!("reading manuscript {}", path.display()))?;
-    parse_publication_document(&text)
+    parse_with_body(&text)
 }
 
 pub fn pieces(edition: &Edition) -> Result<Vec<Piece<'_>>> {
     let language = &edition.language;
     let mut out = Vec::new();
     if let Some(editorial) = &edition.editorial {
+        let (document, markdown) = read(&editorial.path)?;
         out.push(Piece {
             slug: "editorial".to_string(),
             kicker: editorial.label.clone(),
@@ -173,11 +175,12 @@ pub fn pieces(edition: &Edition) -> Result<Vec<Piece<'_>>> {
             author: editorial.byline.clone(),
             label: String::new(),
             article: None,
-            document: read(&editorial.path)?,
+            document,
+            markdown,
         });
     }
     for (index, article) in edition.articles.iter().enumerate() {
-        let document = read(&article.manuscript)?;
+        let (document, markdown) = read(&article.manuscript)?;
         let label = content_label(language, &document.metadata, article.content_mode.as_str());
         out.push(Piece {
             slug: article.id.clone(),
@@ -187,9 +190,11 @@ pub fn pieces(edition: &Edition) -> Result<Vec<Piece<'_>>> {
             label: label.clone(),
             article: Some(article),
             document,
+            markdown,
         });
     }
     for (index, section) in edition.sections.iter().enumerate() {
+        let (document, markdown) = read(&section.path)?;
         out.push(Piece {
             slug: format!("section-{}", index + 1),
             kicker: ui(language, &section.kind),
@@ -197,7 +202,8 @@ pub fn pieces(edition: &Edition) -> Result<Vec<Piece<'_>>> {
             author: String::new(),
             label: String::new(),
             article: None,
-            document: read(&section.path)?,
+            document,
+            markdown,
         });
     }
     Ok(out)
@@ -651,9 +657,14 @@ struct Found {
     x: String,
 }
 
-fn search_index(language: &str, issued: &[&Issued]) -> Result<(String, String)> {
+fn search_index(
+    language: &str,
+    issued: &[&Issued],
+    guides: &[topics::Guide],
+    deck: &super::cards::Deck,
+) -> Result<(String, String)> {
     let own = prefix(language);
-    let rows: Vec<Found> = issued
+    let mut rows: Vec<Found> = issued
         .iter()
         .flat_map(|one| {
             let own = own.clone();
@@ -672,6 +683,44 @@ fn search_index(language: &str, issued: &[&Issued]) -> Result<(String, String)> 
             })
         })
         .collect();
+    for guide in guides {
+        rows.extend(guide.sections.iter().map(|s| Found {
+            u: format!("{}#{}", guide.path(), s.anchor),
+            i: "Reading guide".into(),
+            n: guide.title.clone(),
+            t: educate_reader_quotes(&s.question),
+            a: String::new(),
+            k: "ANSWER".into(),
+            x: educate_reader_quotes(&s.answer),
+        }));
+    }
+    for item in &deck.cards {
+        let card = &item.card;
+        let mut text = card.traits.join(" ");
+        if !card.cost.is_empty() {
+            text += &super::cards::pricing::summary(card, language);
+        }
+        rows.push(Found {
+            u: format!("cards/{}/", item.slug),
+            i: front::label(language, "Model card", "Carta de modelo").into(),
+            n: item.released.clone(),
+            t: card.name.clone(),
+            a: card.lab.clone(),
+            k: "CARD".into(),
+            x: text,
+        });
+    }
+    if language == "en" && !deck.cards.is_empty() {
+        rows.push(Found {
+            u: "model-pricing/".into(),
+            i: "Model cards".into(),
+            n: "Comparison".into(),
+            t: "AI model API pricing and token cost calculator".into(),
+            a: String::new(),
+            k: "PRICING".into(),
+            x: super::cards::pricing::DESCRIPTION.into(),
+        });
+    }
     Ok((
         format!("{own}search-index.json"),
         serde_json::to_string(&rows).context("serializing the search index")?,
@@ -713,11 +762,12 @@ fn search_page(language: &str, issued: &[&Issued]) -> Page {
         body: format!(
             r#"<section class="search section" data-index="{base}search-index.json" data-base="{base}" data-noun="{noun}" data-one="{one}" data-error="{error}" data-none="{none}" data-loading="{loading}">
 <h1 class="section-title">{title}</h1>
-<form role="search"><input id="q" type="search" name="q" placeholder="{ask}" aria-label="{ask}" autocomplete="off" spellcheck="false" autofocus></form>
+<form role="search"><input id="q" type="search" name="q" placeholder="{placeholder}" aria-label="{ask}" autocomplete="off" spellcheck="false" autofocus></form>
 <div class="search-meta"><p class="hint">{exact}</p><p class="tally mono" aria-live="polite">{latest}</p></div>
-<ol class="hits">{recent}</ol></section>"#,
-            noun = front::label(language, "stories", "artículos"),
-            one = front::label(language, "story", "artículo"),
+<ol class="hits">{recent}</ol>
+<button class="text-button more" type="button" hidden>{more}</button></section>"#,
+            noun = front::label(language, "results", "resultados"),
+            one = front::label(language, "result", "resultado"),
             error = front::label(
                 language,
                 "Search could not load. Try again.",
@@ -725,11 +775,13 @@ fn search_page(language: &str, issued: &[&Issued]) -> Page {
             ),
             title = say(language, "search"),
             ask = say(language, "ask"),
+            placeholder = front::label(language, "Stories, answers, models", "Artículos y modelos"),
             none = say(language, "none"),
-            exact = say(language, "exact"),
+            exact = escape_html(say(language, "exact")),
             loading = say(language, "loading"),
             latest = front::label(language, "Latest stories", "Últimos artículos"),
             recent = recent_stories(&root, issued),
+            more = front::label(language, "Show more results", "Mostrar más resultados"),
         ),
     }
 }
@@ -855,8 +907,8 @@ fn navigation(page: &Page, home: &str, logo: &str, switch: &str) -> String {
     .collect();
     let slogan = front::label(
         lang,
-        "A magazine about<br>software and AI",
-        "Una revista sobre<br>software e IA",
+        "A magazine about <br>software and AI",
+        "Una revista sobre <br>software e IA",
     );
     let search = say(lang, "search");
     let menu = front::label(lang, "Menu", "Menú");
@@ -909,7 +961,7 @@ fn document(page: &Page, site: &SiteConfig, (name, logo): (&str, &str), root: &s
 <link rel=\"stylesheet\" href=\"{root}site.css\">\n<script defer src=\"{root}menu.js\"></script>\n{assets}\n</head>\n<body>\n{SPRITE}\
 {nav}\n\
 <main>\n{body}\n</main>\n\
-<footer class=\"colophon\"><a href=\"{home}\"><img src=\"{root}favicon.svg\" alt=\"{name}\"></a><span>{tagline}</span><a class=\"mono\" href=\"{home}about/\">{about}</a><a class=\"mono\" href=\"{home}feed.xml\">RSS</a></footer>\n</body>\n</html>\n",
+<footer class=\"colophon\"><a href=\"{home}\"><img src=\"{root}favicon.svg\" alt=\"{name}\"></a><span>{tagline}</span><a class=\"mono\" href=\"{home}about/\">{about}</a><a class=\"mono\" href=\"{home}feed.xml\">RSS</a>{markdown}<a class=\"mono\" href=\"{home}llms.txt\">{agents}</a></footer>\n</body>\n</html>\n",
         assets=page.layout.assets(root),
         nav=navigation(page,&home,logo,&switch),
         lang = escape_html(&page.language),
@@ -917,6 +969,8 @@ fn document(page: &Page, site: &SiteConfig, (name, logo): (&str, &str), root: &s
         name = escape_html(name),
         about = super::about::label(&page.language),
         tagline = say(&page.language, "tagline"),
+        markdown = if page.has_markdown() { r#"<a class="mono" type="text/markdown" href="index.md">Markdown</a>"# } else { "" },
+        agents = front::label(&page.language, "For agents", "Para agentes"),
         body = page.body,
     )
 }
@@ -1023,9 +1077,8 @@ fn mime(kind: &str) -> &'static str {
 
 fn download(language: &str, kind: &str, asset: &super::Asset) -> String {
     format!(
-        "<a class=\"btn\" href=\"{}?v={}\" type=\"{}\" download><svg class=\"glyph\" aria-hidden=\"true\"><use href=\"#g-{kind}\"/></svg><span class=\"btn-text\"><span class=\"btn-label\">{}</span><span class=\"btn-meta\">{}, {}</span></span><svg class=\"btn-arrow\" aria-hidden=\"true\"><use href=\"#g-down\"/></svg></a>",
-        escape_html(&asset.url),
-        &asset.sha256[..8],
+        "<a class=\"btn\" href=\"{}\" type=\"{}\" download><svg class=\"glyph\" aria-hidden=\"true\"><use href=\"#g-{kind}\"/></svg><span class=\"btn-text\"><span class=\"btn-label\">{}</span><span class=\"btn-meta\">{}, {}</span></span><svg class=\"btn-arrow\" aria-hidden=\"true\"><use href=\"#g-down\"/></svg></a>",
+        escape_html(&asset.download_url()),
         mime(kind),
         kind.to_uppercase(),
         megabytes(asset.bytes),
@@ -1131,7 +1184,7 @@ fn source_link(language: &str, piece: &Piece) -> String {
     let Some(article) = piece.article else {
         return String::new();
     };
-    if let Some(url) = article.source_url.as_deref().filter(|u| !u.is_empty()) {
+    if let Some(url) = article.source_url() {
         let host = url::Url::parse(url)
             .ok()
             .and_then(|u| {
@@ -1328,6 +1381,7 @@ pub fn pages(
     name: &str,
     logo: &str,
 ) -> Result<Vec<(String, String)>> {
+    let base = site.base_url.trim_end_matches('/');
     let mut issued = Vec::new();
     for issue in issues {
         let languages: Vec<&str> = issue.editions.iter().map(|e| e.language.as_str()).collect();
@@ -1347,6 +1401,7 @@ pub fn pages(
     let mut languages: Vec<&str> = issued.iter().map(|i| i.edition.language.as_str()).collect();
     languages.sort_by_key(|l| (*l != "en", *l));
     languages.dedup();
+    let guides = topics::load()?;
     let mut out = Vec::new();
     let mut indexes = Vec::new();
     for language in &languages {
@@ -1363,7 +1418,12 @@ pub fn pages(
         out.push(search_page(language, &own));
         let art = reading::about_art(language, &own, images);
         out.push(super::about::page(language, about, name, other, &art)?);
-        indexes.push(search_index(language, &own)?);
+        let topics = if *language == "en" {
+            guides.as_slice()
+        } else {
+            &[]
+        };
+        indexes.push(search_index(language, &own, topics, deck)?);
         let subtitle = super::about::lede(language, about)?;
         indexes.push(super::feed::atom(
             language,
@@ -1373,7 +1433,7 @@ pub fn pages(
             images,
         ));
         for one in &own {
-            out.push(reading::issue_page(one, images));
+            out.push(reading::issue_page(one, images, base));
             for index in 0..one.pieces.len() {
                 let mut page = piece_page(one, index, images)?;
                 page.body += &super::cards::related(
@@ -1385,8 +1445,11 @@ pub fn pages(
                 out.push(page);
             }
         }
+        if !topics.is_empty() {
+            topics::add(&mut out, topics, base, name)?;
+        }
+        indexes.extend(agents::files(base, &own, topics, deck));
     }
-    topics::add(&mut out, name)?;
     let mut files: Vec<(String, String)> = out
         .iter()
         .map(|page| {
@@ -1404,8 +1467,10 @@ pub fn pages(
     files.extend(indexes);
     files.push(super::feed::sitemap(site, &out));
     files.push(super::feed::robots(site));
-    for (_, body) in &mut files {
-        *body = web_typography(body);
+    for (path, body) in &mut files {
+        if !path.ends_with(".md") {
+            *body = web_typography(body);
+        }
     }
     Ok(files)
 }
@@ -1504,6 +1569,7 @@ mod tests {
             "{html}"
         );
         let piece = Piece {
+            markdown: String::new(),
             slug: "x".into(),
             kicker: String::new(),
             title: String::new(),
@@ -1541,6 +1607,7 @@ mod tests {
             .map(|b| block(b, "", false).unwrap())
             .collect();
         let piece = Piece {
+            markdown: String::new(),
             slug: "x".into(),
             kicker: String::new(),
             title: String::new(),
@@ -1598,7 +1665,7 @@ mod tests {
             }],
             minimum_reader_pages: 0,
             tail_art: None,
-            source_url: None,
+            sources: Vec::new(),
             opener_art: Some(ArticleOpenerArt {
                 path: "art.png".into(),
                 alt_text: String::new(),
@@ -1610,6 +1677,7 @@ mod tests {
             cards: Vec::new(),
         };
         let piece = Piece {
+            markdown: String::new(),
             slug: "x".into(),
             kicker: String::new(),
             title: String::new(),
@@ -1705,7 +1773,7 @@ let literal = \"&amp;lt;tag&gt;\";
 | --- | --- |
 | 1 < 2 | 3 & 4 |
 ";
-        let doc = super::parse_publication_document(md).unwrap();
+        let doc = crate::model::doc::parse_publication_document(md).unwrap();
         let Block::FencedCode {
             code: parsed_code, ..
         } = &doc.blocks[3]

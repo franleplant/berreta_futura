@@ -3,6 +3,7 @@
   const field = panel.querySelector("#q");
   const tally = panel.querySelector(".tally");
   const list = panel.querySelector(".hits");
+  const more = panel.querySelector(".more");
   const latest = [...list.children];
   const heading = tally.textContent;
   const marks = {
@@ -80,7 +81,8 @@
   };
 
   const rank = (row, needles) => {
-    let points = 0;
+    const title = fold(row.t);
+    let points = needles.every(needle => title.includes(needle)) ? 600 : 0;
     let sloppy = false;
     const lists = [];
     for (const needle of needles) {
@@ -105,9 +107,16 @@
   };
 
   const snippet = (row, needles, window) => {
+    if (row.k === "ANSWER") {
+      const answer = document.createElement("p");
+      answer.className = "quote";
+      answer.textContent = row.x;
+      return answer;
+    }
     if (!window) return null;
-    const middle = (window[0] + window[1]) / 2;
-    const width = Math.max(260, window[1] - window[0] + 120);
+    const span = window[1] - window[0];
+    const middle = span > 200 ? window[0] : (window[0] + window[1]) / 2;
+    const width = Math.min(320, Math.max(260, span + 120));
     const from = Math.max(0, Math.round(middle - width / 2));
     const to = Math.min(row.x.length, from + width);
     const cut = row.x.slice(from, to);
@@ -157,6 +166,7 @@
   const count = n => n + " " + (n === 1 ? panel.dataset.one : panel.dataset.noun);
 
   const render = (query) => {
+    more.hidden = true;
     const needles = parse(query);
     if (!needles.length) {
       list.replaceChildren(...latest);
@@ -169,24 +179,36 @@
       .filter(([scored]) => scored)
       .sort((a, b) => b[0].points - a[0].points || a[1].u.localeCompare(b[1].u));
     tally.textContent = found.length ? count(found.length) : panel.dataset.none;
-    for (const [scored, row] of found) {
-      const item = document.createElement("li");
-      const link = document.createElement("a");
-      link.href = panel.dataset.base + row.u;
-      const kicker = document.createElement("span");
-      kicker.className = "kicker";
-      kicker.textContent = `${row.i} · ${row.n}`;
-      const title = document.createElement("h2");
-      title.textContent = row.t;
-      const byline = document.createElement("span");
-      byline.className = "byline";
-      byline.textContent = row.a;
-      link.append(kicker, title, byline);
-      const quote = snippet(row, needles, scored.window);
-      if (quote) link.append(quote);
-      item.append(link);
-      list.append(item);
-    }
+    const showBatch = () => {
+      const start = list.childElementCount;
+      for (const [scored, row] of found.slice(start, start + 20)) {
+        list.append(result(row, needles, scored.window));
+      }
+      more.hidden = list.childElementCount >= found.length;
+      if (start) list.children[start].querySelector("a").focus();
+    };
+    more.onclick = showBatch;
+    showBatch();
+  };
+
+  const result = (row, needles, window) => {
+    const item = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = panel.dataset.base + row.u;
+    const kicker = document.createElement("span");
+    kicker.className = "kicker";
+    kicker.textContent = `${row.i} · ${row.n}`;
+    const title = document.createElement("h2");
+    title.textContent = row.t;
+    const byline = document.createElement("span");
+    byline.className = "byline";
+    byline.textContent = row.a;
+    link.append(kicker, title);
+    if (row.a) link.append(byline);
+    item.append(link);
+    const quote = snippet(row, needles, window);
+    if (quote) item.append(quote);
+    return item;
   };
 
   const run = async () => {

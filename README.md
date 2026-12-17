@@ -5,6 +5,12 @@
 [reading guides](https://berreta.franleplant.com/guides/), or compare
 [AI model API pricing](https://berreta.franleplant.com/model-pricing/).
 
+For programmatic reading, start at [llms.txt](https://berreta.franleplant.com/llms.txt).
+The [catalog](https://berreta.franleplant.com/catalog.json) lists HTML and
+Markdown URLs for every story. [Guide answers](https://berreta.franleplant.com/guides/answers.json)
+link to the exact passage and its supporting stories. [Model data](https://berreta.franleplant.com/cards/models.json)
+includes release prices in USD per million tokens. A missing rate is `null`.
+
 The Rust CLI in `mag/` captures articles, edits them and produces a printable A5
 magazine, ebooks and the public website.
 

@@ -526,7 +526,7 @@ impl Writer<'_> {
     }
 
     fn brief_head(&self, article: &Article, index: usize) -> Result<String> {
-        let code = match &article.source_url {
+        let code = match article.source_url() {
             Some(url) => source_code(article, url)?,
             None => "none".to_string(),
         };
@@ -565,7 +565,7 @@ impl Writer<'_> {
         let Ok(card) = serde_json::to_value(&spread.card) else {
             return Ok(None);
         };
-        let (destination, code) = match &article.source_url {
+        let (destination, code) = match article.source_url() {
             Some(url) => (string_literal(url), source_code(article, url)?),
             None => ("none".to_string(), "none".to_string()),
         };
@@ -631,7 +631,7 @@ impl Writer<'_> {
             ));
         }
         label.push_str("]\n");
-        let rows = match (&article.source_url, illustrated) {
+        let rows = match (article.source_url(), illustrated) {
             (Some(url), false) => source_rows(article, url)?,
             _ => None,
         };
@@ -645,7 +645,7 @@ impl Writer<'_> {
             ),
         };
         let provenance = if illustrated {
-            match &article.source_url {
+            match article.source_url() {
                 Some(url) => format!(
                     "  #{}\n",
                     self.source_link_call(article, url, &source_code(article, url)?)
@@ -798,7 +798,7 @@ impl Writer<'_> {
     }
 
     fn source_link(&self, article: &Article) -> String {
-        match &article.source_url {
+        match article.source_url() {
             None => String::new(),
             Some(url) => format!("#{}\n\n", self.source_link_call(article, url, "none")),
         }
@@ -1534,8 +1534,7 @@ mod tests {
         .expect("the fixture edition loads");
         let article = &edition.articles[0];
         let url = article
-            .source_url
-            .as_deref()
+            .source_url()
             .expect("the fixture article has a source");
         let code = source_code(article, url).expect("the committed code reads");
         assert_eq!(code.matches('"').count(), 2 * 21, "{code}");

@@ -138,8 +138,7 @@ fn stream(issue: &Issued, root: &str) -> String {
     format!(
         r#"<div class="stream"><svg width="0" height="0" aria-hidden="true"><defs><g id="rays">{rays}</g></defs></svg>
 <button data-pause="{pause}" data-play="{play}" aria-label="{pause}"><span></span></button>
-<div class="stream-mask"><div class="running"><div>{strip}</div><div aria-hidden="true">{}</div></div></div></div>"#,
-        strip.replace("<a ", r#"<a tabindex="-1" "#)
+<div class="stream-mask"><div class="running"><div>{strip}</div></div></div></div>"#
     )
 }
 

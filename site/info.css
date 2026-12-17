@@ -19,6 +19,8 @@
 .hits a:hover h2{color:var(--rust)}
 .hits .quote{margin:.75rem 0 0;font:400 1.32rem/1.3 var(--book);overflow-wrap:anywhere}
 .hits mark{color:inherit;background:#ffdc5680}
+.search .hits .quote{margin:-.6rem 0 1.35rem}
+.search .more{border-top:1px solid var(--line);width:100%;color:var(--rust)}
 .lost{text-align:center}
 .lost h1{font-size:clamp(9rem,24vw,24rem);letter-spacing:-.065em;color:var(--rust)}
 .lost p{margin:1rem 0 2.2rem;font:400 clamp(1.4rem,3vw,2.6rem)/1.15 var(--book)}
@@ -31,6 +33,9 @@
 .guide-index,.guide{max-width:calc(820px + 2 * var(--edge));margin:auto}
 .guide-index .hits a{padding:1.8rem 0}
 .guide-index .quote{max-width:62ch}
+.guide-index .questions{list-style:none;margin:-.6rem 0 2rem;padding:0}
+.guide-index .questions a{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:44px;padding:.7rem 0;font-weight:550;letter-spacing:-.015em}
+.questions .arrow,.questions a:hover{color:var(--rust)}
 .guide .section-title{margin-bottom:1.2rem}
 .guide .dek{font:400 clamp(1.55rem,3vw,2rem)/1.15 var(--book);letter-spacing:-.022em;max-width:48ch}
 .guide section{padding:2.3rem 0;border-top:1px solid var(--ink)}

@@ -114,6 +114,10 @@ pub(crate) fn code_spans(markdown: &str) -> Vec<CodeSpan> {
 }
 
 pub fn parse_publication_document(markdown: &str) -> Result<Document> {
+    parse_with_body(markdown).map(|(doc, _)| doc)
+}
+
+pub(crate) fn parse_with_body(markdown: &str) -> Result<(Document, String)> {
     let (metadata, body) = split_frontmatter(markdown)?;
     let events: Vec<Event> = markdown_events(&body).collect();
     let mut index = 0;
@@ -121,7 +125,7 @@ pub fn parse_publication_document(markdown: &str) -> Result<Document> {
     if index != events.len() {
         bail!("Markdown parser left unconsumed block tokens");
     }
-    Ok(Document { metadata, blocks })
+    Ok((Document { metadata, blocks }, body))
 }
 
 const SUPERSCRIPTS: [(char, char); 16] = [

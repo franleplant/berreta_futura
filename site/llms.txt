@@ -1,0 +1,40 @@
+# Berreta Futura
+
+> A magazine about software and AI. 25 issues and 318 stories.
+
+Articles include edited and condensed versions of original writing. Verbatim pieces retain the original wording. Cite the article or section URL for the magazine version. Follow the source links for primary evidence. The byline date is the issue date. Dates beside original sources refer to those publications.
+
+Append `index.md` to an issue, article or reading guide URL ending in a slash to read Markdown. For a full-text search, match `t` (title), `a` (byline) or `x` (text) and resolve `u` against https://berreta.franleplant.com/.
+
+## Magazine
+
+- [Latest issue · Issue 30 · Hold Still](https://berreta.franleplant.com/030/index.md)
+- [All issues with summaries](https://berreta.franleplant.com/archive/index.md)
+- [Article catalog by issue, date, title, byline and format](https://berreta.franleplant.com/catalog.json)
+- [Editorial process and contact](https://berreta.franleplant.com/about/)
+
+## Reading guides
+
+- [AI code review](https://berreta.franleplant.com/guides/ai-code-review/index.md)
+- [AI agent memory](https://berreta.franleplant.com/guides/agent-memory/index.md)
+- [Software testing and verification](https://berreta.franleplant.com/guides/software-testing/index.md)
+- [Model checking with TLA+ and Rust](https://berreta.franleplant.com/guides/model-checking/index.md)
+- [Model Context Protocol (MCP)](https://berreta.franleplant.com/guides/mcp/index.md)
+- [AI evaluations](https://berreta.franleplant.com/guides/ai-evals/index.md)
+- [Subagents and multi-agent systems](https://berreta.franleplant.com/guides/subagents/index.md)
+- [Durable execution and actors](https://berreta.franleplant.com/guides/durable-execution/index.md)
+- [All questions, answers, section URLs and citations](https://berreta.franleplant.com/guides/answers.json)
+
+## AI models
+
+Prices reflect the release date. A null rate means no price was recorded.
+
+- [Model cards and original announcements](https://berreta.franleplant.com/cards/)
+- [Model details and release prices in USD per million tokens](https://berreta.franleplant.com/cards/models.json)
+- [Compare release prices and estimate token costs](https://berreta.franleplant.com/model-pricing/)
+
+## Optional
+
+- [Atom feed of issues and model cards](https://berreta.franleplant.com/feed.xml)
+- [Sitemap of canonical pages](https://berreta.franleplant.com/sitemap.xml)
+- [Full-text search index](https://berreta.franleplant.com/search-index.json)

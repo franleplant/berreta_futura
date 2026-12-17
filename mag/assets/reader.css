@@ -55,7 +55,10 @@
 .prose .key-ideas ul{margin:0}
 .prose .source{border-top:1px solid var(--line);padding:1rem 0 0;margin:2.5rem 0 0;font:500 .98rem/1.6 var(--sans);letter-spacing:-.01em}
 .prose .source span{color:var(--green)}
-.dateline{font:400 .78rem var(--mono);color:var(--steel)}
+.prose .source h2{font:400 .84rem/1.35 var(--mono);margin:0 0 .85rem}
+.prose .source ol{margin-bottom:0}
+.prose .source li+li{margin-top:.9rem}
+.dateline{display:block;margin-top:.35rem;font:400 .78rem var(--mono);color:var(--steel)}
 .parts,.pager{max-width:664px;margin:0 auto}
 .pager{display:grid;gap:1.3rem;padding-top:2rem;border-top:1px solid}
 .pager a{font:700 clamp(1.7rem,2.45vw,2.2rem)/1.05 Archivo,sans-serif;letter-spacing:-.03em}

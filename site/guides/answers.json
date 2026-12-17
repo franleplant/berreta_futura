@@ -1,0 +1,242 @@
+[
+  {
+    "answer": "Start with the cost of a mistake. A spelling fix and a change to the release process deserve different levels of scrutiny. Anthropic separated the rules for approving a change from the model that reviews it. The team tracked reverts as the volume of changes rose. At Astryx, the breakthrough was giving the reviewer a written specification to check.",
+    "citations": [
+      "https://berreta.franleplant.com/030/our-prs-doubled-every-45-days-here-s-how-code-re/",
+      "https://berreta.franleplant.com/030/automating-reviews-how-astryx-learned-to-trust-a/"
+    ],
+    "guide": "AI code review",
+    "question": "Which pull requests need a human reviewer?",
+    "url": "https://berreta.franleplant.com/guides/ai-code-review/#triage"
+  },
+  {
+    "answer": "A correct comment can still waste time. Uber’s uReview team treated irrelevant feedback as a false positive. It generated candidate comments, then graded, combined and suppressed them before posting. One useful measure is the share of posted comments that engineers act on. Pair it with an audit of defects that reviewers missed.",
+    "citations": [
+      "https://berreta.franleplant.com/011/ureview-scalable-trustworthy-genai-for-code-revi/",
+      "https://berreta.franleplant.com/018/how-the-claude-code-team-does-code-review/"
+    ],
+    "guide": "AI code review",
+    "question": "What makes an automated review worth reading?",
+    "url": "https://berreta.franleplant.com/guides/ai-code-review/#noise"
+  },
+  {
+    "answer": "Count every round on the same pull request. A cheaper first pass can cost more overall if it triggers repeated follow-ups. One team cut its average cost per review from $2.43 during its two most expensive weeks to $0.77. It changed both the reviewer’s code and the model settings, then checked whether it still caught real problems.",
+    "citations": [
+      "https://berreta.franleplant.com/017/cutting-our-inference-bill-by-68-by-being-obsess/",
+      "https://berreta.franleplant.com/020/addressing-the-code-review-bottleneck/"
+    ],
+    "guide": "AI code review",
+    "question": "How much does a review cost?",
+    "url": "https://berreta.franleplant.com/guides/ai-code-review/#cost"
+  },
+  {
+    "answer": "An agent can reuse a correction from yesterday if the system recorded it and makes it available today. A short note can carry a standing preference into every session. For a question about who changed a decision, the original exchange can be more useful. Devin and Claude both revisit past sessions to improve the notes they keep.",
+    "citations": [
+      "https://berreta.franleplant.com/020/the-components-of-agent-memory/",
+      "https://berreta.franleplant.com/014/memory-and-dreaming-how-devin-learns-from-workin/"
+    ],
+    "guide": "AI agent memory",
+    "question": "What survives a new session?",
+    "url": "https://berreta.franleplant.com/guides/agent-memory/#storage"
+  },
+  {
+    "answer": "A summary commits to what matters before the next question arrives. A searchable log lets the agent make that choice later. In one experiment, SQL and full-text search over an immutable event log matched or beat specialized memory systems on the benchmarks tested. Search has a blind spot too. A query for a particular phrase can miss a note that uses different words.",
+    "citations": [
+      "https://berreta.franleplant.com/027/the-bitter-lesson-for-agent-memory/",
+      "https://berreta.franleplant.com/020/i-reverse-engineered-grok-bot-s-memory-system-an/"
+    ],
+    "guide": "AI agent memory",
+    "question": "When is a searchable log better than a summary?",
+    "url": "https://berreta.franleplant.com/guides/agent-memory/#retrieval"
+  },
+  {
+    "answer": "Keep the evidence behind each answer. A teammate investigating a design decision needs the original constraint, the alternatives and a way to tell whether the choice still holds. Recall grew from a way to look up another coding session into a shared team resource. The LLM wiki pattern shows how to organize that material around subjects.",
+    "citations": [
+      "https://berreta.franleplant.com/020/recall-how-a-skill-became-our-company-brain/",
+      "https://berreta.franleplant.com/011/llm-wiki/"
+    ],
+    "guide": "AI agent memory",
+    "question": "How do you turn session history into a team reference?",
+    "url": "https://berreta.franleplant.com/guides/agent-memory/#teams"
+  },
+  {
+    "answer": "Use it when you can describe a rule more easily than you can list the cases. A serializer should round-trip any valid value through encoding and decoding. A property-testing library generates values, checks the rule and tries to shrink a failure to a small example. That example can become a regression test.",
+    "citations": [
+      "https://berreta.franleplant.com/025/property-based-testing/",
+      "https://berreta.franleplant.com/026/ephyra-a-new-agentic-property-based-testing-libr/"
+    ],
+    "guide": "Software testing and verification",
+    "question": "When should you use property-based testing?",
+    "url": "https://berreta.franleplant.com/guides/software-testing/#properties"
+  },
+  {
+    "answer": "Coverage tells you whether a test ran a line. Mutation testing asks whether the test would notice a change to that line. If changing a strict inequality to an inclusive one leaves the suite green, try the boundary value. Check that the mutation can actually change an observable result before spending time on a new test.",
+    "citations": [
+      "https://berreta.franleplant.com/025/mutation-testing/",
+      "https://berreta.franleplant.com/025/a-map-of-software-verification/"
+    ],
+    "guide": "Software testing and verification",
+    "question": "What does mutation testing tell you about a test suite?",
+    "url": "https://berreta.franleplant.com/guides/software-testing/#mutants"
+  },
+  {
+    "answer": "Control the clock, the network and the order in which tasks run. With deterministic simulation, a seed can replay an unlucky sequence of events, such as a timeout followed by a late response. The hard part is getting every relevant source of randomness under the simulator’s control. The Rust case study shows what that takes for asynchronous code.",
+    "citations": [
+      "https://berreta.franleplant.com/025/deterministic-simulation-testing/",
+      "https://berreta.franleplant.com/026/deterministic-simulation-testing-for-async-rust/"
+    ],
+    "guide": "Software testing and verification",
+    "question": "How can you reproduce a distributed failure?",
+    "url": "https://berreta.franleplant.com/guides/software-testing/#replay"
+  },
+  {
+    "answer": "A model checker explores the states reachable under the rules and bounds you give it. For a lock service, you might ask whether two clients can both believe they own the lock. A counterexample gives you a sequence of steps to inspect. A successful exhaustive run establishes the property within the model and bounds you checked.",
+    "citations": [
+      "https://berreta.franleplant.com/025/model-checking-with-tla/",
+      "https://berreta.franleplant.com/023/verifying-formal-models-of-raft-implementations/"
+    ],
+    "guide": "Model checking with TLA+ and Rust",
+    "question": "What does a successful model check establish?",
+    "url": "https://berreta.franleplant.com/guides/model-checking/#bounds"
+  },
+  {
+    "answer": "Use TLA+ to describe state transitions independently of a particular implementation. Stateright lets you express actors and messages in Rust, which can make it easier to share logic with a running system. In either case, start with a small number of actors and a concrete invariant. Then increase the bounds and watch how the number of states grows.",
+    "citations": [
+      "https://berreta.franleplant.com/028/building-distributed-systems-with-stateright/",
+      "https://berreta.franleplant.com/028/getting-started-building-distributed-systems-wit/"
+    ],
+    "guide": "Model checking with TLA+ and Rust",
+    "question": "Should you start with TLA+ or Stateright?",
+    "url": "https://berreta.franleplant.com/guides/model-checking/#languages"
+  },
+  {
+    "answer": "A change to a running system can invalidate the assumptions of an older model. Datadog describes a placement rule that changed after its routing model had been verified. Checking production events against the specification gave the team a way to catch divergence. Faster state exploration addresses a separate problem, the cost of checking larger models.",
+    "citations": [
+      "https://berreta.franleplant.com/026/how-we-continuously-validate-formal-specificatio/",
+      "https://berreta.franleplant.com/028/tla-model-checking-4-600-faster-on-a-gpu-paxosco/"
+    ],
+    "guide": "Model checking with TLA+ and Rust",
+    "question": "How can a verified design drift from production?",
+    "url": "https://berreta.franleplant.com/guides/model-checking/#drift"
+  },
+  {
+    "answer": "An MCP server gives a client a standard way to discover and call tools. A client can ask which operations are available and what inputs each one expects. For longer jobs, a server can expose a task whose progress the client checks later. The design question for a product team is which operations an agent needs to finish a real task.",
+    "citations": [
+      "https://berreta.franleplant.com/026/mcp-servers-can-now-ship-skills-run-tasks-and-mo/",
+      "https://berreta.franleplant.com/026/building-best-in-class-agent-native-products-mcp/"
+    ],
+    "guide": "Model Context Protocol (MCP)",
+    "question": "What does an MCP server do?",
+    "url": "https://berreta.franleplant.com/guides/mcp/#servers"
+  },
+  {
+    "answer": "A gateway gives teams one place to find and manage tools from many services. Uber built one after independent integrations multiplied across teams. Snap describes another concern. A tool request made on someone’s behalf has two identities, the person and the agent. The gateway checks whether both can perform the requested operation.",
+    "citations": [
+      "https://berreta.franleplant.com/013/uber-engineering-en-x-designing-mcp-gateway-uber/",
+      "https://berreta.franleplant.com/028/mcp-gateway-how-snap-checks-both-the-person-and/"
+    ],
+    "guide": "Model Context Protocol (MCP)",
+    "question": "Why put a gateway in front of MCP servers?",
+    "url": "https://berreta.franleplant.com/guides/mcp/#gateways"
+  },
+  {
+    "answer": "Loading hundreds of tool definitions can consume much of the space available for the task. One approach lets the agent look up the operations it needs and write a short program that calls them. The program can filter intermediate results before returning a small answer to the model. Cloudflare’s Code Mode is one implementation.",
+    "citations": [
+      "https://berreta.franleplant.com/026/code-execution-with-mcp-for-efficient-agents/",
+      "https://berreta.franleplant.com/026/code-mode-give-agents-an-entire-api-in-1-000-tok/"
+    ],
+    "guide": "Model Context Protocol (MCP)",
+    "question": "How can an agent use many tools with a small context window?",
+    "url": "https://berreta.franleplant.com/guides/mcp/#context"
+  },
+  {
+    "answer": "An eval pairs a realistic task with a way to judge the outcome. For a scheduling agent, check the calendar after the run. Was the meeting created at the right time, with the right guests, exactly once? A fluent confirmation message alone cannot establish that. Record both the intended result and the side effects that must never happen.",
+    "citations": [
+      "https://berreta.franleplant.com/013/evals-how-to-know-whether-an-ai-system-actually/",
+      "https://berreta.franleplant.com/023/agents-are-users-so-your-software-needs-evals/"
+    ],
+    "guide": "AI evaluations",
+    "question": "What belongs in an agent evaluation?",
+    "url": "https://berreta.franleplant.com/guides/ai-evals/#cases"
+  },
+  {
+    "answer": "Run both versions on the same cases, repeat each case and compare success rates. Use a program to score outcomes you can verify directly. Keep traces so you can inspect failures, and reserve a separate set of tasks for the final comparison. Otherwise, tuning can reward changes that only help on familiar examples.",
+    "citations": [
+      "https://berreta.franleplant.com/026/eval-driven-development-how-to-choose-model-retr/",
+      "https://berreta.franleplant.com/012/automating-eval-design-and-hillclimbing-with-cla/"
+    ],
+    "guide": "AI evaluations",
+    "question": "How do you compare two versions of an agent?",
+    "url": "https://berreta.franleplant.com/guides/ai-evals/#scoring"
+  },
+  {
+    "answer": "Keep a stable set of probes and repeat them over time. A shift in the answers can flag a change in behavior even when the model name stays the same. Look at real sessions too. Uber tests shared skills in clean environments and collects failure reports from the agents using them.",
+    "citations": [
+      "https://berreta.franleplant.com/029/the-big-five-ocean-framework-for-catching-silent/",
+      "https://berreta.franleplant.com/024/how-uber-evals-1-million-agent-skill-invocations/"
+    ],
+    "guide": "AI evaluations",
+    "question": "What should you monitor after release?",
+    "url": "https://berreta.franleplant.com/guides/ai-evals/#drift"
+  },
+  {
+    "answer": "A subagent is an agent given a smaller job by another agent. It can work in its own context window and return a result. For example, a coding agent can ask a subagent to trace a call through a large repository and report only the relevant files. The main session keeps room for the design decision.",
+    "citations": [
+      "https://berreta.franleplant.com/018/how-and-when-to-use-subagents-in-claude-code/",
+      "https://berreta.franleplant.com/022/multiagent-orchestration/"
+    ],
+    "guide": "Subagents and multi-agent systems",
+    "question": "What is a subagent?",
+    "url": "https://berreta.franleplant.com/guides/subagents/#isolation"
+  },
+  {
+    "answer": "Keep the work together when each step needs the reasoning from the last. A handoff adds latency and can drop context. Independent investigations or a separate check of a proposed change are better candidates for delegation. Measure quality, elapsed time and cost on the same tasks before choosing a design.",
+    "citations": [
+      "https://berreta.franleplant.com/018/building-agents-when-to-fold-subagents-into-your/",
+      "https://berreta.franleplant.com/020/agent-state-machines-building-deterministic-scaf/"
+    ],
+    "guide": "Subagents and multi-agent systems",
+    "question": "When is a single agent enough?",
+    "url": "https://berreta.franleplant.com/guides/subagents/#tradeoffs"
+  },
+  {
+    "answer": "An orchestrator can assign a fixed task to each worker and collect the answers. In a swarm, peers can also share discoveries as they work and change what they investigate next. Either arrangement needs a way to decide when the result is ready for a person to review. A growing queue of finished changes is a useful sign that review needs attention.",
+    "citations": [
+      "https://berreta.franleplant.com/024/what-are-agent-swarms/",
+      "https://berreta.franleplant.com/024/building-a-software-factory-around-human-attenti/"
+    ],
+    "guide": "Subagents and multi-agent systems",
+    "question": "How does a swarm divide the work?",
+    "url": "https://berreta.franleplant.com/guides/subagents/#coordination"
+  },
+  {
+    "answer": "The runtime records enough progress to reconstruct a workflow after its process stops. In Cloudflare Workflows, a completed step has a saved result. A retry can reuse that result and continue with the remaining steps. Pay special attention to a step that changes an external system and then fails before its success is recorded.",
+    "citations": [
+      "https://berreta.franleplant.com/028/the-definitive-guide-to-durable-execution/",
+      "https://berreta.franleplant.com/007/cloudflare-workflows-in-a-nutshell/"
+    ],
+    "guide": "Durable execution and actors",
+    "question": "How does durable execution resume a workflow?",
+    "url": "https://berreta.franleplant.com/guides/durable-execution/#steps"
+  },
+  {
+    "answer": "An actor owns a piece of state and receives requests as messages. A chat room is a useful example. Route messages for one room to the same owner and it can decide their order. Durable Objects apply that idea to a service where clients in different places need a consistent view of the same state.",
+    "citations": [
+      "https://berreta.franleplant.com/006/the-actor-model-in-a-nutshell/",
+      "https://berreta.franleplant.com/006/workers-durable-objects-beta-a-new-approach-to-s/"
+    ],
+    "guide": "Durable execution and actors",
+    "question": "How do actors coordinate access to shared state?",
+    "url": "https://berreta.franleplant.com/guides/durable-execution/#actors"
+  },
+  {
+    "answer": "After a crash, an agent needs to know which model and tool calls already completed. A record of the turn lets it reuse completed work and identify the next step. A separate coordination problem arises when two workers try to resume the same session. Giving each session a single owner helps keep those attempts from competing.",
+    "citations": [
+      "https://berreta.franleplant.com/017/making-every-harness-durable/",
+      "https://berreta.franleplant.com/023/pi-durable-actors-one-agent-one-owner-any-worker/"
+    ],
+    "guide": "Durable execution and actors",
+    "question": "What does a long-running agent need to recover?",
+    "url": "https://berreta.franleplant.com/guides/durable-execution/#agents"
+  }
+]

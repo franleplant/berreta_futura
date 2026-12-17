@@ -63,6 +63,12 @@ pub struct Asset {
     pub pages: Option<std::num::NonZeroU32>,
 }
 
+impl Asset {
+    fn download_url(&self) -> String {
+        format!("{}?v={}", self.url, &self.sha256[..8])
+    }
+}
+
 #[derive(Deserialize, Serialize, Default, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct Assets {

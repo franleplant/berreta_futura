@@ -24,6 +24,11 @@
   window.addEventListener('resize', fitTitle)
 
   const stream = document.querySelector('.stream')
+  const running = stream.querySelector('.running')
+  const repeat = running.firstElementChild.cloneNode(true)
+  repeat.setAttribute('aria-hidden', 'true')
+  repeat.querySelectorAll('a').forEach(link => { link.tabIndex = -1 })
+  running.append(repeat)
   const pause = stream.querySelector('[data-pause]')
   pause.addEventListener('click', () => {
     const paused = stream.classList.toggle('paused')

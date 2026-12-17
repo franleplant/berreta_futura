@@ -63,7 +63,7 @@ pub struct Article {
     pub figures: Vec<Figure>,
     pub minimum_reader_pages: i64,
     pub tail_art: Option<PathBuf>,
-    pub source_url: Option<String>,
+    pub sources: Vec<SourceRecord>,
     pub opener_art: Option<ArticleOpenerArt>,
     pub key_ideas: Vec<String>,
     pub dateline: Option<String>,
@@ -580,7 +580,12 @@ fn load_article<'a>(
         opener_variant: row.opener_variant.trim().to_string(),
         author: row.author.clone(),
         author_note,
-        source_url: primary_source_url(&row.source_ids, records),
+        sources: row
+            .source_ids
+            .iter()
+            .filter_map(|id| records?.get(id))
+            .cloned()
+            .collect(),
         dateline: representative_dateline(&row.source_ids, records),
         source_ids: row.source_ids.clone(),
         manuscript,
@@ -1379,14 +1384,11 @@ fn representative_dateline(source_ids: &[String], records: Option<&Records>) -> 
     Some(format!("{} {}", parts[0], parts[1]))
 }
 
-fn primary_source_url(source_ids: &[String], records: Option<&Records>) -> Option<String> {
-    let records = records?;
-    let record = records.get(source_ids.first()?)?;
-    let url = record.url.trim();
-    if url.is_empty() {
-        None
-    } else {
-        Some(url.to_string())
+impl Article {
+    pub fn source_url(&self) -> Option<&str> {
+        let record = self.sources.first()?;
+        let url = record.url.trim();
+        (!url.is_empty() && record.id == *self.source_ids.first()?).then_some(url)
     }
 }
 

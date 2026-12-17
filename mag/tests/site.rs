@@ -96,6 +96,8 @@ fn the_site_is_built_from_the_newest_tracked_run_with_every_page_and_the_same_by
         .unwrap();
     check_archive(&a, &config);
     check_discovery(&a, &config);
+    check_answers(&a);
+    check_models(&a);
     let publish =
         std::fs::read_to_string(repository().join(format!("editions/{newest}/publish.yaml")))
             .unwrap();
@@ -137,6 +139,11 @@ fn check_layouts(files: &BTreeMap<String, Vec<u8>>) {
         "404.html",
         "search/index.html",
         "search-index.json",
+        "catalog.json",
+        "llms.txt",
+        "archive/index.md",
+        "guides/answers.json",
+        "cards/models.json",
         "search.js",
         "share.js",
         "site.css",
@@ -241,19 +248,53 @@ fn check_search(files: &BTreeMap<String, Vec<u8>>) {
     let index: serde_json::Value = serde_json::from_slice(&files["search-index.json"]).unwrap();
     let rows = index.as_array().unwrap();
     assert!(rows.len() > 50, "the search index is short");
-    for story in rows {
-        let path = format!("{}index.html", story["u"].as_str().unwrap());
-        check_layout(
-            files,
-            &path,
-            &[
-                "reader.css",
-                "reader.js",
-                "class=\"read-toolbar\"",
-                "class=\"prose\"",
-            ],
-        );
+    let mut urls = BTreeSet::new();
+    for row in rows {
+        let url = row["u"].as_str().unwrap();
+        assert!(urls.insert(url), "duplicate search result {url}");
+        let (dir, anchor) = url.split_once('#').unwrap_or((url, ""));
+        let path = format!("{dir}index.html");
+        match row["k"].as_str().unwrap() {
+            "CARD" => check_layout(files, &path, &["cards.css", "model-facts"]),
+            "PRICING" => check_layout(files, &path, &["pricing.js"]),
+            "ANSWER" => check_layout(files, &path, &[&format!(r#"id="{anchor}""#)]),
+            _ => check_layout(
+                files,
+                &path,
+                &[
+                    "reader.css",
+                    "reader.js",
+                    r#"class="read-toolbar""#,
+                    r#"class="prose""#,
+                ],
+            ),
+        }
     }
+    let catalog: serde_json::Value = serde_json::from_slice(&files["catalog.json"]).unwrap();
+    let mut catalog_urls = BTreeSet::new();
+    for issue in catalog.as_array().unwrap() {
+        for item in issue["articles"].as_array().unwrap() {
+            let link = item["url"].as_str().unwrap();
+            let url = url::Url::parse(link).unwrap();
+            let relative = url.path().trim_start_matches('/');
+            assert!(urls.contains(relative) && catalog_urls.insert(link));
+            assert_eq!(item["markdown"], format!("{link}index.md"));
+            check_layout(
+                files,
+                &format!("{relative}index.md"),
+                &[link, issue["published"].as_str().unwrap()],
+            );
+        }
+    }
+    assert_eq!(
+        catalog_urls.len(),
+        rows.iter()
+            .filter(|row| row["u"]
+                .as_str()
+                .unwrap()
+                .starts_with(|c: char| c.is_ascii_digit()))
+            .count()
+    );
     let row = rows
         .iter()
         .find(|r| r["u"].as_str().unwrap().starts_with("011/"))
@@ -288,10 +329,14 @@ fn check_discovery(files: &BTreeMap<String, Vec<u8>>, config: &str) {
             assert!(files.contains_key(path), "missing image {path}");
         }
     }
-    let selector = |s| scraper::Selector::parse(s).unwrap();
+    let selector = |s: &str| scraper::Selector::parse(s).unwrap();
     let title = selector("h1");
-    let links = selector(".outline a, .guide a, .guide-list a, .guide-index a, .related a, .pricing a, .model-facts a");
-    let mut anchors = BTreeSet::new();
+    let links = selector(".outline a, .guide a, .guide-list a, .guide-index a, .related a, .pricing a, .model-facts a, .colophon a, link[rel=help], link[type='text/markdown']");
+    let mut anchors: BTreeSet<_> = files
+        .keys()
+        .filter(|p| !p.ends_with(".html"))
+        .map(|p| base.join(p).unwrap().to_string())
+        .collect();
     let mut targets = BTreeSet::new();
     for path in files.keys().filter(|s| s.ends_with(".html")) {
         let url = base.join(path.trim_end_matches("index.html")).unwrap();
@@ -324,6 +369,7 @@ fn check_discovery(files: &BTreeMap<String, Vec<u8>>, config: &str) {
             targets.insert(url.join(href).unwrap().to_string());
         }
     }
+    check_markdown(files, &base, &anchors);
     assert!(urls.is_empty(), "unpublished URLs {urls:?}");
     assert!(!targets.is_empty());
     let missing: Vec<_> = targets.difference(&anchors).collect();
@@ -331,7 +377,7 @@ fn check_discovery(files: &BTreeMap<String, Vec<u8>>, config: &str) {
 }
 
 fn check_metadata(page: &scraper::Html, url: &url::Url) {
-    let selector = |s| scraper::Selector::parse(s).unwrap();
+    let selector = |s: &str| scraper::Selector::parse(s).unwrap();
     let structured = selector("script[type='application/ld+json']");
     let canonical = selector("link[rel=canonical]");
     let mut tags = page.select(&canonical);
@@ -341,6 +387,25 @@ fn check_metadata(page: &scraper::Html, url: &url::Url) {
     let ld: serde_json::Value = serde_json::from_str(&data).unwrap();
     let entity = &ld["@graph"][0];
     assert_eq!(entity["url"], url.as_str());
+    assert_eq!(entity["@id"], url.as_str());
+    assert_eq!(entity["isAccessibleForFree"], true);
+    assert!(page
+        .select(&selector("link[rel=help]"))
+        .next()
+        .unwrap()
+        .attr("href")
+        .unwrap()
+        .ends_with("/llms.txt"));
+    if matches!(
+        entity["@type"].as_str().unwrap(),
+        "Article" | "PublicationIssue" | "FAQPage"
+    ) {
+        let md = page
+            .select(&selector("link[type='text/markdown']"))
+            .next()
+            .unwrap();
+        assert_eq!(md.attr("href").unwrap(), format!("{url}index.md"));
+    }
     assert_eq!(
         entity["description"],
         page.select(&selector("meta[name=description]"))
@@ -370,10 +435,175 @@ fn check_article(page: &scraper::Html, entity: &serde_json::Value) {
         entity["datePublished"],
         select(".article-head time").attr("datetime").unwrap()
     );
-    if let Some(link) = page
+    assert!(entity["wordCount"].as_u64().unwrap() > 0);
+    let sources: Vec<_> = page
         .select(&scraper::Selector::parse(".source a").unwrap())
-        .next()
+        .map(|a| a.attr("href").unwrap())
+        .collect();
+    match sources.as_slice() {
+        [] => assert!(entity.get("isBasedOn").is_none()),
+        [only] => assert_eq!(entity["isBasedOn"], *only),
+        _ => assert_eq!(entity["isBasedOn"], serde_json::json!(sources)),
+    }
+}
+
+fn check_markdown(files: &BTreeMap<String, Vec<u8>>, base: &url::Url, anchors: &BTreeSet<String>) {
+    use pulldown_cmark::{Event, Parser, Tag};
+    let mut linked = BTreeSet::new();
+    for (path, bytes) in files
+        .iter()
+        .filter(|(p, _)| p.ends_with(".md") || p.ends_with("llms.txt"))
     {
-        assert_eq!(entity["isBasedOn"], link.attr("href").unwrap());
+        let text = std::str::from_utf8(bytes).unwrap();
+        assert!(
+            text.starts_with("# ")
+                && !text.contains("\nsource_ids:")
+                && !text.contains("/.magazine/"),
+            "{path}"
+        );
+        if let Some(dir) = path.strip_suffix("index.md") {
+            let url = base.join(dir).unwrap();
+            assert!(
+                text.contains(&format!("({url})")),
+                "missing canonical {url}"
+            );
+            check_layout(
+                files,
+                &format!("{dir}index.html"),
+                &[&format!("{url}index.md")],
+            );
+        }
+        for event in Parser::new(text) {
+            if let Event::Start(Tag::Link { dest_url, .. }) = event {
+                let link =
+                    url::Url::parse(&dest_url).unwrap_or_else(|_| panic!("{path}: {dest_url}"));
+                if link.origin() == base.origin() {
+                    assert!(
+                        anchors.contains(link.as_str()),
+                        "{path}: broken link {link}"
+                    );
+                    linked.insert(link.to_string());
+                }
+            }
+        }
+    }
+    for path in files.keys().filter(|p| p.ends_with(".md")) {
+        assert!(
+            linked.contains(base.join(path).unwrap().as_str()),
+            "unlinked {path}"
+        );
+    }
+    assert!(files["catalog.json"].len() * 10 < files["search-index.json"].len());
+}
+
+fn check_answers(files: &BTreeMap<String, Vec<u8>>) {
+    let answers: serde_json::Value = serde_json::from_slice(&files["guides/answers.json"]).unwrap();
+    let index: serde_json::Value = serde_json::from_slice(&files["search-index.json"]).unwrap();
+    let rows = answers.as_array().unwrap();
+    let selector = |s: &str| scraper::Selector::parse(s).unwrap();
+    assert!(!rows.is_empty());
+    assert_eq!(
+        rows.len(),
+        index
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|r| r["k"] == "ANSWER")
+            .count()
+    );
+    for row in rows {
+        let url = url::Url::parse(row["url"].as_str().unwrap()).unwrap();
+        let path = url.path().trim_start_matches('/');
+        let anchor = url.fragment().unwrap();
+        let relative = format!("{path}#{anchor}");
+        check_layout(
+            files,
+            "guides/index.html",
+            &[relative.trim_start_matches("guides/")],
+        );
+        let page = scraper::Html::parse_document(
+            std::str::from_utf8(&files[&format!("{path}index.html")]).unwrap(),
+        );
+        let part = page
+            .select(&selector(&format!("section#{anchor}")))
+            .next()
+            .unwrap();
+        let text = |s| {
+            part.select(&selector(s))
+                .next()
+                .unwrap()
+                .text()
+                .collect::<String>()
+        };
+        assert_eq!(row["question"], text("h2"));
+        assert_eq!(row["answer"], text("p"));
+        let ld = page
+            .select(&selector("script[type='application/ld+json']"))
+            .next()
+            .unwrap()
+            .inner_html();
+        let doc: serde_json::Value = serde_json::from_str(&ld).unwrap();
+        let entity = &doc["@graph"][0];
+        assert_eq!(entity["@type"], "FAQPage");
+        let question = entity["mainEntity"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|q| q["url"] == url.as_str())
+            .unwrap();
+        assert_eq!(question["name"], row["question"]);
+        assert_eq!(question["acceptedAnswer"]["text"], row["answer"]);
+        let links: Vec<_> = part
+            .select(&selector("li a"))
+            .map(|a| url.join(a.attr("href").unwrap()).unwrap().to_string())
+            .collect();
+        assert_eq!(row["citations"], serde_json::json!(links));
+        let citations = &question["acceptedAnswer"]["citation"];
+        assert_eq!(citations.as_array().unwrap().len(), links.len());
+        for (i, href) in links.iter().enumerate() {
+            assert_eq!(citations[i]["url"], *href);
+        }
+        assert!(index
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|r| r["u"] == relative && r["t"] == row["question"] && r["x"] == row["answer"]));
+        check_layout(
+            files,
+            &format!("{path}index.md"),
+            &[url.as_str(), row["answer"].as_str().unwrap()],
+        );
+    }
+}
+
+fn check_models(files: &BTreeMap<String, Vec<u8>>) {
+    let models: serde_json::Value = serde_json::from_slice(&files["cards/models.json"]).unwrap();
+    let page = scraper::Html::parse_document(
+        std::str::from_utf8(&files["model-pricing/index.html"]).unwrap(),
+    );
+    let selector = |s: &str| scraper::Selector::parse(s).unwrap();
+    let models = models.as_array().unwrap();
+    let cards =
+        scraper::Html::parse_document(std::str::from_utf8(&files["cards/index.html"]).unwrap());
+    assert_eq!(models.len(), cards.select(&selector(".tiles a")).count());
+    for row in page.select(&selector("tbody tr")) {
+        let link = row.select(&selector("a")).next().unwrap();
+        let name = link.text().collect::<String>();
+        let model = models.iter().find(|m| m["name"] == name).unwrap();
+        let rates = &model["release_usd_per_million_tokens"];
+        for (cell, key) in row
+            .select(&selector("td"))
+            .zip(["input", "cached_input", "output"])
+        {
+            let value = cell.text().collect::<String>();
+            if value == "N/A" {
+                assert!(rates[key].is_null());
+            } else {
+                assert_eq!(
+                    rates[key],
+                    value.strip_prefix('$').unwrap().parse::<f64>().unwrap()
+                );
+            }
+        }
     }
 }

@@ -1,12 +1,45 @@
 use super::{escape_html, prose, Card, Deck, Page, WebCard};
 use crate::site::html::front::{label, LEFT, RIGHT};
 use crate::site::html::Layout;
+use serde_json::{json, Value};
+
+pub(in crate::site) fn models(deck: &Deck, root: &str) -> Value {
+    deck.cards.iter().map(|item| {
+        let card = &item.card;
+        let usd = |key| rate(card,key)?.strip_prefix('$')?.parse::<f64>().ok().filter(|n| n.is_finite());
+        json!({
+            "name":card.name, "lab":card.lab, "model_id":card.model_id, "released":item.released,
+            "url":format!("{root}cards/{}/",item.slug),
+            "source":item.source.as_ref().map(|s| &s.url),
+            "traits":card.traits,
+            "release_usd_per_million_tokens":{"input":usd("in"), "cached_input":usd("cached"), "output":usd("out")}
+        })
+    }).collect()
+}
 
 const COLUMNS: [(&str, &str, &str); 3] = [
     ("in", "Input", "Entrada"),
     ("cached", "Cached input", "Entrada en caché"),
     ("out", "Output", "Salida"),
 ];
+
+pub(in crate::site) const DESCRIPTION: &str = "Compare AI model API prices per million tokens and estimate the cost of a workload using input, cached input and output rates at release from the magazine’s model cards.";
+
+pub(in crate::site) fn summary(card: &Card, language: &str) -> String {
+    let unit = label(
+        language,
+        "API pricing at release in USD per million tokens",
+        "Precios de lanzamiento de la API en USD por millón de tokens",
+    );
+    let prices = COLUMNS
+        .iter()
+        .filter_map(|(key, en, es)| {
+            Some(format!("{} {}", label(language, en, es), rate(card, key)?))
+        })
+        .collect::<Vec<_>>()
+        .join(", ");
+    format!(" {unit}. {prices}.")
+}
 
 fn rate<'a>(card: &'a Card, key: &str) -> Option<&'a str> {
     card.cost
@@ -83,7 +116,6 @@ pub(super) fn page(deck: &Deck, name: &str) -> Page {
         .filter(|item| !item.card.cost.is_empty())
         .map(row)
         .collect();
-    let description = "Compare AI model API prices per million tokens and estimate the cost of a workload using input, cached input and output rates from the magazine’s model cards.";
     let body = format!(
         r#"<section class="section pricing"><a class="back-link mono" href="../cards/">{LEFT} Model cards</a>
 <h1 class="section-title">AI model API pricing</h1>
@@ -98,13 +130,14 @@ pub(super) fn page(deck: &Deck, name: &str) -> Page {
 <table><caption>Release prices in USD per million tokens</caption>
 <thead><tr><th scope="col">Model and release</th><th scope="col">Input</th><th scope="col">Cached input</th><th scope="col">Output</th><th scope="col" hidden>Estimate (USD)</th></tr></thead>
 <tbody>{rows}</tbody></table></div>
-<p class="note">N/A means the card lacks a rate for that category. Models without recorded prices are omitted. Estimates exclude discounts, extra fees and promotional periods.</p></section>"#
+<p class="note">N/A means the card lacks a rate for that category. Models without recorded prices are omitted. Estimates exclude discounts, extra fees and promotional periods.</p>
+<a class="text-button" href="../cards/models.json" type="application/json">Model data and release prices (JSON) {RIGHT}</a></section>"#
     );
     Page {
         path: "model-pricing/".into(),
         language: "en".into(),
         title: format!("AI model API pricing and token cost calculator · {name}"),
-        description: description.into(),
+        description: DESCRIPTION.into(),
         schema: serde_json::json!({"@type":"WebPage"}),
         image: None,
         alternate: None,

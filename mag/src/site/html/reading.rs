@@ -14,7 +14,7 @@ pub(super) struct Outline {
 }
 
 impl Outline {
-    pub(super) fn add(&mut self, top: bool, position: usize, title: &str) -> String {
+    pub(super) fn id(&mut self, title: &str) -> String {
         let slug = super::slugify(title);
         let stem = if slug.is_empty() {
             "section".to_string()
@@ -27,6 +27,11 @@ impl Outline {
             n += 1;
             id = format!("{stem}-{n}");
         }
+        id
+    }
+
+    pub(super) fn add(&mut self, top: bool, position: usize, title: &str) -> String {
+        let id = self.id(title);
         if top {
             self.headings.push((
                 position,
@@ -68,6 +73,47 @@ fn toolbar(issue: &Issued) -> String {
     )
 }
 
+fn sources(language: &str, piece: &Piece) -> String {
+    let Some(article) = piece.article else {
+        return String::new();
+    };
+    let date = |source: &crate::model::spec::SourceRecord| {
+        source
+            .published_at
+            .as_deref()
+            .filter(|v| !v.is_empty())
+            .map_or_else(String::new, |iso| {
+                format!(
+                    r#"<time class="dateline" datetime="{}">{}</time>"#,
+                    escape_html(iso),
+                    escape_html(&super::date(language, iso))
+                )
+            })
+    };
+    if let [source] = article.sources.as_slice() {
+        return source_link(language, piece) + &date(source);
+    }
+    if article.sources.is_empty() {
+        return String::new();
+    }
+    let heading = label(language, "Original sources", "Fuentes originales");
+    let links: String = article
+        .sources
+        .iter()
+        .map(|source| {
+            format!(
+                r#"<li><a href="{}">{}</a>{}</li>"#,
+                escape_html(&source.url),
+                prose(&source.title),
+                date(source)
+            )
+        })
+        .collect();
+    format!(
+        r#"<section class="source" id="sources"><h2 class="kicker">{heading}</h2><ol>{links}</ol></section>"#
+    )
+}
+
 pub(super) fn article(ctx: &Ctx, issue: &Issued, index: usize) -> Result<String> {
     let piece = &issue.pieces[index];
     let lang = &issue.edition.language;
@@ -77,13 +123,6 @@ pub(super) fn article(ctx: &Ctx, issue: &Issued, index: usize) -> Result<String>
         &piece.label
     };
     let read = label(lang, "min read", "min de lectura");
-    let dateline = piece
-        .article
-        .and_then(|a| a.dateline.as_deref())
-        .filter(|v| !v.is_empty())
-        .map_or_else(String::new, |s| {
-            format!("<span class=\"dateline\">{}</span>", escape_html(s))
-        });
     Ok(format!(
         r#"{toolbar}
 <article class="piece reading"><header class="article-head"><span class="mono">{kind} &nbsp; / &nbsp; {minutes} {read} &nbsp; / &nbsp; <time datetime="{iso}">{published}</time></span>
@@ -91,7 +130,7 @@ pub(super) fn article(ctx: &Ctx, issue: &Issued, index: usize) -> Result<String>
 {opener}
 <div class="prose">{content}
 {tail}
-{source}{dateline}</div></article>
+{source}</div></article>
 <div class="parts">{pager}{end}</div>"#,
         toolbar = toolbar(issue),
         kind = prose(kind),
@@ -103,7 +142,7 @@ pub(super) fn article(ctx: &Ctx, issue: &Issued, index: usize) -> Result<String>
         opener = opener(ctx, piece),
         content = body_inner(ctx, lang, piece, false)?,
         tail = article_tail(ctx, lang, piece.article),
-        source = source_link(lang, piece),
+        source = sources(lang, piece),
         pager = pager(issue, index),
         end = piece_end(issue)
     ))
@@ -171,7 +210,7 @@ fn intro(ctx: &Ctx, issue: &Issued, stories: &str, available: bool) -> String {
     )
 }
 
-pub(super) fn issue_page(issue: &Issued, images: &Images) -> Page {
+pub(super) fn issue_page(issue: &Issued, images: &Images, base: &str) -> Page {
     let path = issue.dir();
     let ctx = Ctx {
         root: depth_root(&path),
@@ -202,7 +241,7 @@ pub(super) fn issue_page(issue: &Issued, images: &Images) -> Page {
         path: path.clone(),
         language: lang.clone(),
         layout: Layout::Issue,
-        schema: super::metadata::issue(issue),
+        schema: super::metadata::issue(issue, base),
         title: format!(
             "{} · {} · {}",
             issue.issue_label(),

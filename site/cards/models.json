@@ -1,0 +1,253 @@
+[
+  {
+    "lab": "OpenAI",
+    "model_id": "gpt-6.3-astra",
+    "name": "GPT-6.3 Astra",
+    "release_usd_per_million_tokens": {
+      "cached_input": 0.4,
+      "input": 8.0,
+      "output": 40.0
+    },
+    "released": "2026-12-13",
+    "source": "https://openai.com/index/introducing-gpt-6-3-astra/",
+    "traits": [
+      "Processes sound directly as tokens, much as it does text and images.",
+      "Communicates clearly, uses your context effectively, and better gets what you mean.",
+      "More likely to investigate and resolve a test that won't run on its own."
+    ],
+    "url": "https://berreta.franleplant.com/cards/gpt-6-3-astra/"
+  },
+  {
+    "lab": "Google",
+    "model_id": "gemini-transcribe-1",
+    "name": "Gemini Transcribe 1",
+    "release_usd_per_million_tokens": {
+      "cached_input": null,
+      "input": 1.25,
+      "output": 7.5
+    },
+    "released": "2026-12-10",
+    "source": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-transcribe-1/",
+    "traits": [
+      "Batch speech-to-text model for pre-recorded audio up to 8 hours long.",
+      "Processes pre-recorded audio ~30% faster than Gemini 3.5 Transcribe.",
+      "Returns word-level timestamps and tags the spoken language automatically."
+    ],
+    "url": "https://berreta.franleplant.com/cards/gemini-transcribe-1/"
+  },
+  {
+    "lab": "Google",
+    "model_id": "gemini-transcribe-live-1",
+    "name": "Gemini Transcribe Live 1",
+    "release_usd_per_million_tokens": {
+      "cached_input": null,
+      "input": 2.5,
+      "output": 15.0
+    },
+    "released": "2026-12-10",
+    "source": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-transcribe-1/",
+    "traits": [
+      "Low-latency streaming speech-to-text model for 8 kHz and 16 kHz audio.",
+      "Stronger recognition for short, noisy spoken replies and alphanumerics.",
+      "Automatically identifies and returns language tags of the spoken audio."
+    ],
+    "url": "https://berreta.franleplant.com/cards/gemini-transcribe-live-1/"
+  },
+  {
+    "lab": "Meta",
+    "model_id": "muse-ember-1.1",
+    "name": "Muse Ember 1.1",
+    "release_usd_per_million_tokens": {
+      "cached_input": 0.002,
+      "input": 0.07,
+      "output": 0.35
+    },
+    "released": "2026-12-08",
+    "source": "https://research.meta.ai/blog/muse-ember-1-1",
+    "traits": [
+      "Builds on Muse Ember 1.0 with a more efficient architecture.",
+      "Longer contexts add much less to its cost per new token.",
+      "Reads long documents and picks out fine visual detail more accurately."
+    ],
+    "url": "https://berreta.franleplant.com/cards/muse-ember-1-1/"
+  },
+  {
+    "lab": "Alibaba Qwen Team",
+    "model_id": "Qwen/Qwen4-35B-A3B",
+    "name": "Qwen4-35B-A3B",
+    "release_usd_per_million_tokens": {
+      "cached_input": null,
+      "input": null,
+      "output": null
+    },
+    "released": "2026-12-04",
+    "source": "https://huggingface.co/blog/qwen4",
+    "traits": [
+      "Mixture-of-Experts model with ~3.8B of ~35B parameters active per token.",
+      "Takes native text, image, and video inputs and produces text output.",
+      "Brings the hybrid design previewed in Qwen3.8-Flash-Next into production."
+    ],
+    "url": "https://berreta.franleplant.com/cards/qwen4-35b-a3b/"
+  },
+  {
+    "lab": "Z.ai",
+    "model_id": "glm-5.4",
+    "name": "GLM-5.4",
+    "release_usd_per_million_tokens": {
+      "cached_input": null,
+      "input": null,
+      "output": null
+    },
+    "released": "2026-11-23",
+    "source": "https://z.ai/blog/glm-5.4",
+    "traits": [
+      "Loops 28 layers of the GLM-5 base model for two iterations.",
+      "Reasons more deeply without adding parameters.",
+      "Adds vision capabilities and stronger general coding abilities."
+    ],
+    "url": "https://berreta.franleplant.com/cards/glm-5-4/"
+  },
+  {
+    "lab": "Thinking Machines Lab",
+    "model_id": "thinkingmachines/Inkling-2-Mini",
+    "name": "Inkling 2 Mini",
+    "release_usd_per_million_tokens": {
+      "cached_input": 0.015,
+      "input": 0.15,
+      "output": 0.5
+    },
+    "released": "2026-11-20",
+    "source": "https://thinkingmachines.ai/news/inkling-2-mini/",
+    "traits": [
+      "Looped transformer that runs its middle layers three times for every token.",
+      "Mixture-of-Experts model with 26.4B total parameters, 3.4B active.",
+      "Trained and deployed natively in NVFP4, with the last four layers in MXFP8."
+    ],
+    "url": "https://berreta.franleplant.com/cards/inkling-2-mini/"
+  },
+  {
+    "lab": "Google",
+    "model_id": "gemini-4-neon",
+    "name": "Gemini 4 Neon",
+    "release_usd_per_million_tokens": {
+      "cached_input": 0.15,
+      "input": 3.0,
+      "output": 15.0
+    },
+    "released": "2026-11-18",
+    "source": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/",
+    "traits": [
+      "Cuts down on redundant file reads and shares progress as it works.",
+      "Handles context compaction reliably in long sessions.",
+      "Records the lowest fabrication rate yet in internal Google testing."
+    ],
+    "url": "https://berreta.franleplant.com/cards/gemini-4-neon/"
+  },
+  {
+    "lab": "OpenAI",
+    "model_id": "gpt-6.2-astra",
+    "name": "GPT-6.2 Astra",
+    "release_usd_per_million_tokens": {
+      "cached_input": 0.4,
+      "input": 8.0,
+      "output": 40.0
+    },
+    "released": "2026-11-17",
+    "source": "https://openai.com/index/introducing-gpt-6-2-astra-sol/",
+    "traits": [
+      "Delivers better results on demanding tasks with fewer output tokens.",
+      "Matches its tools and effort to the workflow.",
+      "Writes more directly, with fewer generic takeaways and less filler."
+    ],
+    "url": "https://berreta.franleplant.com/cards/gpt-6-2-astra/"
+  },
+  {
+    "lab": "OpenAI",
+    "model_id": "gpt-6.2-sol",
+    "name": "GPT-6.2 Sol",
+    "release_usd_per_million_tokens": {
+      "cached_input": 0.1,
+      "input": 2.0,
+      "output": 10.0
+    },
+    "released": "2026-11-17",
+    "source": "https://openai.com/index/introducing-gpt-6-2-astra-sol/",
+    "traits": [
+      "Smarter and more efficient than GPT-6.1 Sol.",
+      "Writes clearly and naturally, and is intuitive to collaborate with.",
+      "Delivers better results on demanding tasks with fewer output tokens."
+    ],
+    "url": "https://berreta.franleplant.com/cards/gpt-6-2-sol/"
+  },
+  {
+    "lab": "Anthropic",
+    "model_id": "claude-fable-5-2",
+    "name": "Claude Fable 5.2",
+    "release_usd_per_million_tokens": {
+      "cached_input": null,
+      "input": 8.0,
+      "output": 40.0
+    },
+    "released": "2026-11-09",
+    "source": "https://www.anthropic.com/claude-fable-and-mythos-5-2",
+    "traits": [
+      "Same underlying model as Claude Mythos 5.2.",
+      "Communicates more clearly than past Fable and Mythos models.",
+      "Generates outputs up to 30% faster than Claude Fable 5.1."
+    ],
+    "url": "https://berreta.franleplant.com/cards/claude-fable-5-2/"
+  },
+  {
+    "lab": "Anthropic",
+    "model_id": "claude-mythos-5-2",
+    "name": "Claude Mythos 5.2",
+    "release_usd_per_million_tokens": {
+      "cached_input": 0.2,
+      "input": 8.0,
+      "output": 40.0
+    },
+    "released": "2026-11-09",
+    "source": "https://www.anthropic.com/claude-fable-and-mythos-5-2",
+    "traits": [
+      "Same underlying model as Fable 5.2, without certain cyber or biology safeguards.",
+      "Communicates more clearly than past Mythos models.",
+      "Shows better judgment and calibration on the vulnerabilities it reports."
+    ],
+    "url": "https://berreta.franleplant.com/cards/claude-mythos-5-2/"
+  },
+  {
+    "lab": "Meta",
+    "model_id": null,
+    "name": "Muse Wonder",
+    "release_usd_per_million_tokens": {
+      "cached_input": null,
+      "input": null,
+      "output": null
+    },
+    "released": "2026-10-12",
+    "source": "https://research.meta.ai/blog/muse-wonder",
+    "traits": [
+      "Tries alternative approaches, works through blockers, and adapts to new information.",
+      "Asks for clarification when needed and checks in before taking important actions."
+    ],
+    "url": "https://berreta.franleplant.com/cards/muse-wonder/"
+  },
+  {
+    "lab": "Anthropic",
+    "model_id": "claude-opus-5-5",
+    "name": "Claude Opus 5.5",
+    "release_usd_per_million_tokens": {
+      "cached_input": 0.2,
+      "input": 4.0,
+      "output": 20.0
+    },
+    "released": "2026-09-22",
+    "source": "https://www.anthropic.com/claude-opus-5-5",
+    "traits": [
+      "Generates output more than 30% faster than Opus 5.",
+      "Puts the most important information up front.",
+      "Always thinks before it replies; thinking can no longer be switched off."
+    ],
+    "url": "https://berreta.franleplant.com/cards/claude-opus-5-5/"
+  }
+]

@@ -20,7 +20,7 @@ fn article(author: &str) -> Article {
         figures: Vec::new(),
         minimum_reader_pages: 0,
         tail_art: None,
-        source_url: None,
+        sources: Vec::new(),
         opener_art: None,
         key_ideas: Vec::new(),
         dateline: None,

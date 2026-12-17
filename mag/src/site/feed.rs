@@ -59,9 +59,8 @@ fn issue_entry(base: &str, issued: &Issued, images: &Images) -> Entry {
         .into_iter()
         .map(|(kind, asset)| {
             format!(
-                "<a href=\"{}?v={}\">{}</a>",
-                escape_html(&asset.url),
-                &asset.sha256[..8],
+                "<a href=\"{}\">{}</a>",
+                escape_html(&asset.download_url()),
                 kind.to_uppercase()
             )
         })

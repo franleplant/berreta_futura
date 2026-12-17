@@ -1,7 +1,8 @@
 use super::front::{LEFT, RIGHT};
-use super::{prose, Layout, Page};
+use super::{educate_reader_quotes, prose, Layout, Page};
 use anyhow::{ensure, Context, Result};
 use serde::Deserialize;
+use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Deserialize)]
@@ -10,19 +11,43 @@ struct Guides {
 }
 
 #[derive(Deserialize)]
-struct Guide {
-    slug: String,
-    title: String,
-    dek: String,
-    sections: Vec<Section>,
+pub(super) struct Guide {
+    pub slug: String,
+    pub title: String,
+    pub dek: String,
+    pub sections: Vec<Section>,
 }
 
 #[derive(Deserialize)]
-struct Section {
-    anchor: String,
-    question: String,
-    answer: String,
-    read: [String; 2],
+pub(super) struct Section {
+    pub anchor: String,
+    pub question: String,
+    pub answer: String,
+    pub read: [String; 2],
+}
+
+pub(super) fn load() -> Result<Vec<Guide>> {
+    let guides: Guides = toml::from_str(include_str!("../../../assets/guides.toml"))?;
+    Ok(guides.guide)
+}
+
+impl Guide {
+    pub fn path(&self) -> String {
+        format!("guides/{}/", self.slug)
+    }
+
+    fn schema(&self, base: &str) -> Value {
+        let questions: Vec<_> = self.sections.iter().map(|part| {
+            let url = format!("{base}/{}#{}",self.path(),part.anchor);
+            let citations = part.read.each_ref().map(|path| json!({"@type":"Article","@id":format!("{base}/{path}"),"url":format!("{base}/{path}")}));
+            json!({
+                "@type":"Question", "@id":url, "url":url,
+                "name":educate_reader_quotes(&part.question),
+                "acceptedAnswer":{"@type":"Answer", "text":educate_reader_quotes(&part.answer), "citation":citations}
+            })
+        }).collect();
+        json!({"@type":"FAQPage", "name":educate_reader_quotes(&self.title), "mainEntity":questions})
+    }
 }
 
 fn slug(value: &str) -> bool {
@@ -94,7 +119,7 @@ fn section(
     ))
 }
 
-pub(super) fn add(pages: &mut Vec<Page>, name: &str) -> Result<()> {
+pub(super) fn add(pages: &mut Vec<Page>, guides: &[Guide], base: &str, name: &str) -> Result<()> {
     let stories: BTreeMap<_, _> = pages
         .iter()
         .enumerate()
@@ -104,11 +129,10 @@ pub(super) fn add(pages: &mut Vec<Page>, name: &str) -> Result<()> {
     if stories.is_empty() {
         return Ok(());
     }
-    let guides: Guides = toml::from_str(include_str!("../../../assets/guides.toml"))?;
     let mut slugs = BTreeSet::new();
     let mut list = String::new();
     let mut home = String::new();
-    for (i, guide) in guides.guide.iter().enumerate() {
+    for (i, guide) in guides.iter().enumerate() {
         let id = &guide.slug;
         ensure!(
             slug(id) && slugs.insert(id),
@@ -117,9 +141,6 @@ pub(super) fn add(pages: &mut Vec<Page>, name: &str) -> Result<()> {
         let title = prose(&guide.title);
         let dek = prose(&guide.dek);
         let number = format!("{:02}", i + 1);
-        list += &format!(
-            r#"<li><a href="{id}/"><span class="kicker">Guide {number}</span><h2>{title}</h2><p class="quote">{dek}</p></a></li>"#
-        );
         home += &format!(
             r#"<a href="guides/{id}/"><span class="mono">{number}</span>{title} {RIGHT}</a>"#
         );
@@ -127,21 +148,32 @@ pub(super) fn add(pages: &mut Vec<Page>, name: &str) -> Result<()> {
             r#"<article class="section guide"><a href="../" class="back-link mono">{LEFT} Reading guides</a><h1 class="section-title">{title}</h1><p class="dek">{dek}</p>"#
         );
         let mut anchors = BTreeSet::new();
+        let mut questions = String::new();
         for part in &guide.sections {
             ensure!(
                 slug(&part.anchor) && anchors.insert(&part.anchor),
                 "Invalid or repeated section in {id}"
             );
             body += &section(guide, part, &stories, pages)?;
+            questions += &format!(
+                r#"<li><a href="{id}/#{}">{} {RIGHT}</a></li>"#,
+                part.anchor,
+                prose(&part.question)
+            );
         }
+        list += &format!(
+            r#"<li><a href="{id}/"><span class="kicker">Guide {number}</span><h2>{title}</h2><p class="quote">{dek}</p></a><ul class="questions">{questions}</ul></li>"#
+        );
         body += "</article>";
-        pages.push(entry(
-            &format!("guides/{id}/"),
+        let mut page = entry(
+            &guide.path(),
             &format!("{} · Reading guide · {name}", guide.title),
             &guide.dek,
             body,
             Layout::Topic,
-        ));
+        );
+        page.schema = guide.schema(base);
+        pages.push(page);
     }
     let front = pages
         .iter_mut()

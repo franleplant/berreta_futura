@@ -2,5 +2,12 @@
   Cache-Control: public, max-age=31536000, immutable
 /fonts/*
   Cache-Control: public, max-age=86400
-/search-index.json
+/*.json
   X-Robots-Tag: noindex
+  Access-Control-Allow-Origin: *
+/*index.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: </:splat>; rel="canonical"
+  Access-Control-Allow-Origin: *
+/llms.txt
+  Access-Control-Allow-Origin: *

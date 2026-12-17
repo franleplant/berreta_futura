@@ -1,4 +1,4 @@
-mod pricing;
+pub(super) mod pricing;
 use super::html::{date, depth_root, render_rewritten_piece, slugify, Issued, Page};
 use super::images::Image;
 use super::Issue;
